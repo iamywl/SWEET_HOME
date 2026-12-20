@@ -1,6 +1,6 @@
 /**
  * SWEET_HOME 청년 주거 자격 · 권리분석 · 세후 실부담 보정 정밀 연산 엔진
- * 기준일: 2026-12-19 (2026년 확정 기준 및 2027년 적용 기준 동시 지원)
+ * 기준일: 2026-12-20 (2026년 확정 기준 및 2027년 적용 기준 동시 지원)
  * 브라우저(window.SweetHomeEngine) 및 Node.js(module.exports) 겸용
  */
 (function (root, factory) {
@@ -74,6 +74,7 @@
     P8: '../personas/P08_전세사기방어_권리분석_보증법률실전형.md',
     P9: '../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md',
     P10: '../personas/P10_여의도선릉_온라인사전임장_실전동선_단지검증형.md',
+    P11: '../personas/P11_여의도선릉_7대권역_실제단지21선_온라인임장_실사판독리포트.md',
   };
 
   function safeNum(v, fallback) {
@@ -514,7 +515,7 @@
       personaLink: 'P1',
     });
 
-    // 4. 공공임대 100% 엄격 트랙 (매입·전세임대 3순위 미가산 · 안심 무이자 4,500만 · 민간특공 1순위)
+    // 4. 공공임대 100% 엄격 트랙 (매입·전세임대 3순위 미가산 · 민간특공 1순위 · ※ 구 안심 무이자 2025.7.1 신규 종료)
     const p100AgeOk = age >= 19 && age <= 39;
     const p100Margin = c.urban100 - effectiveMonthlyIncome;
     const p100Ok =
@@ -524,8 +525,8 @@
 
     results.push({
       id: 'public_100',
-      name: '공공임대 100% 엄격 (전세임대 3순위·안심 무이자·민간특공 1순위)',
-      category: '공공임대/무이자',
+      name: '공공임대 100% 엄격 (전세임대 3순위·민간특공 1순위 · ※ 구 무이자 25.7.1 신규종료)',
+      category: '공공임대/특공',
       status: p100Status,
       cutoffText: `만 19~39세 · 월 ${c.urban100.toLocaleString()}원 이하 (가산 미적용 공고) · 자산 2.51억`,
       marginText:
@@ -855,9 +856,10 @@
   function analyzePropertySafety(input) {
     input = input || {};
     const c = getConst(safeNum(input.baseYear, 2026));
-    const propertyType = input.propertyType || 'villa'; // apartment | villa | officetel_kb | officetel_base | dagagu | youth_private
+    const propertyType = input.propertyType || 'villa'; // apartment | villa | officetel_kb | officetel_base | dagagu | youth_private | public_rental
+    const isPublicRental = propertyType === 'public_rental';
     const officialPrice = Math.max(0, safeNum(input.officialPrice, 150000000));
-    const seniorMortgage = Math.max(0, safeNum(input.seniorMortgage, 0));
+    const seniorMortgage = isPublicRental ? 0 : Math.max(0, safeNum(input.seniorMortgage, 0));
     const otherSeniorDeposits =
       propertyType === 'dagagu' ? Math.max(0, safeNum(input.otherSeniorDeposits, 0)) : 0;
     const vacantOrJuniorUnits =
@@ -870,12 +872,13 @@
     const isTrust = Boolean(input.isTrust);
     const isIllegal = Boolean(input.isIllegal);
     const isGeunSaeng = Boolean(input.isGeunSaeng);
-    const isRegisteredLandlord = Boolean(input.isRegisteredLandlord);
-    const isCorpLandlord = Boolean(input.isCorpLandlord);
-    const isHugCombinedLoan = input.isHugCombinedLoan !== false;
+    const isRegisteredLandlord = isPublicRental ? false : Boolean(input.isRegisteredLandlord);
+    const isCorpLandlord = isPublicRental ? false : Boolean(input.isCorpLandlord);
+    const isHugCombinedLoan = isPublicRental ? false : input.isHugCombinedLoan !== false;
 
-    const effectiveCorpLandlord = isCorpLandlord || propertyType === 'youth_private';
-    const effectiveRegisteredLandlord = isRegisteredLandlord || propertyType === 'youth_private';
+    const effectiveCorpLandlord = !isPublicRental && (isCorpLandlord || propertyType === 'youth_private');
+    const effectiveRegisteredLandlord =
+      !isPublicRental && (isRegisteredLandlord || propertyType === 'youth_private');
 
     const hugDiscountEligible =
       input.hugDiscountEligible !== undefined
@@ -885,6 +888,66 @@
       input.seoulRefundEligible !== undefined
         ? Boolean(input.seoulRefundEligible)
         : input.youthEligible50M !== false;
+
+    // SH/LH 공공임대주택 전용 분기 (공공임대인 직접 임대 · 보증리스크 0원 · 민간 반환보증/40만 환급/안심특약 전부 0원)
+    if (isPublicRental) {
+      const publicBlockers = [];
+      if (isIllegal) {
+        publicBlockers.push('위반건축물 표기 확인 필요: 공고 원문·호실 일치 여부를 즉시 재확인하세요.');
+      }
+      if (isGeunSaeng) {
+        publicBlockers.push('근린생활시설 표기 확인 필요: 공공임대 공고상 임대인 SH·LH 및 주택 호실 여부를 확인하세요.');
+      }
+      if (isTrust) {
+        publicBlockers.push('신탁등기 표기 확인 필요: 공공임대 호실이 아닌 민간임대 호실과 혼동되지 않았는지 확인하세요.');
+      }
+      const publicInfoNotes = [
+        'SH 서울주택도시개발공사·LH 공공임대주택: 공공주택사업자 직접 임대로 보증금 미반환 리스크 0원 · 민간 HUG 반환보증료·안심결합 특약보증료·서울시 40만 환급 모두 해당 없음(0원).',
+        '공공임대 금융 유의: 서울시 청년 이자지원 및 청년전용 보증부월세대출(#03)은 공공임대 원천 취급 불가 → 청년전용 버팀목(HF 보증 80%) 또는 상호전환 제도를 활용하세요.',
+      ];
+      return {
+        housePrice: Math.max(officialPrice, deposit),
+        maxTotalCap90: deposit,
+        maxSeniorCap60: 0,
+        maxDagaguCap80: 0,
+        totalSeniorAll: 0,
+        totalClaim: deposit,
+        vacantOrJuniorUnits: 0,
+        vacantPriorityReserve: 0,
+        convertedDepositHug: deposit,
+        seniorRatioPct: 0,
+        dagaguSeniorRatioPct: 0,
+        debtRatioPct: 0,
+        hasStructuralBlocker: publicBlockers.length > 0,
+        isPublicRental: true,
+        effectiveCorpLandlord: false,
+        effectiveRegisteredLandlord: false,
+        hugDiscountEligible: false,
+        seoulRefundEligible: false,
+        verdict: publicBlockers.length === 0 ? 'SAFE_PASS' : 'REJECT',
+        blockers: publicBlockers,
+        warnings: [],
+        infoNotes: publicInfoNotes,
+        maxSafeDeposit: publicBlockers.length === 0 ? deposit : 0,
+        excessDeposit: 0,
+        suggestedRentLegal: 0,
+        suggestedRentHug: 0,
+        annualRatePct: 0,
+        seniorSurcharge: false,
+        rawFee: 0,
+        tenantFeeBeforeSupport: 0,
+        landlordFeeShare: 0,
+        seoulSupportRefund: 0,
+        netReturnFee: 0,
+        loanSpecialFee: 0,
+        totalOutOfPocketFee: 0,
+        days,
+        priorityEligible: deposit > 0 && deposit <= c.seoulPriorityDepositMax,
+        priorityAmount:
+          deposit > 0 && deposit <= c.seoulPriorityDepositMax ? c.seoulPriorityAmount : 0,
+        monthlyRent,
+      };
+    }
 
     // HUG 인정 주택가격
     const usesDirectPrice = propertyType === 'officetel_kb' || propertyType === 'apartment';
@@ -905,6 +968,7 @@
 
     const blockers = [];
     const warnings = [];
+    const infoNotes = [];
 
     if (housePrice <= 0) {
       blockers.push('공시가격·기준시가·KB시세가 0원 이하로 입력되어 HUG 인정 주택가격 산정이 불가합니다.');
@@ -976,7 +1040,17 @@
     }
     if (effectiveRegisteredLandlord) {
       warnings.push(
-        '등록임대사업자/민간 청년안심주택: 임대사업자 의무 임대보증금보증(임대인 75%·임차인 25%) 가입 여부를 렌트홈·HUG 보증서 번호로 직접 조회 필수. 민특법 제45조 제2항·시행령 제35조 제2항 제5호에 따라 보증 미가입 시 계약 해제·해지권 행사 및 구청 과태료 신고 가능하며, 일부보증 동의서(민특법 제49조 제3항) 서명 절대 금지. 서울시 40만 원 보증료 환급 대상에서 제외됨.'
+        '등록임대사업자/민간 청년안심주택: 임대사업자 의무 임대보증금보증(임대인 75%·임차인 25%) 가입 여부를 렌트홈·HUG(1566-9009) 보증서 번호로 직접 조회하고 1년 단위 갱신 만료 30일 전 재확인 필수(CX-06 교훈 · 2026.7.1 부채비율 90% 전환 및 신축 PF 공동근저당 점검). 민특법 제45조 제2항·시행령 제35조 제2항 제5호에 따라 보증 미가입·미갱신 시 계약 해제·해지권 행사 및 구청 과태료 신고 가능하며, 일부보증·미가입 동의서(민특법 제49조 제3항·제7항) 서명 절대 금지. 서울시 40만 원 보증료 환급 대상에서 제외됨.'
+      );
+    }
+    if (propertyType === 'officetel_kb' || propertyType === 'officetel_base') {
+      infoNotes.push(
+        '오피스텔 필수 검증: 계약서·중개대상물 확인설명서에 "주거용·전입신고 가능" 명시 필수(업무용·전입불가 특약 시 대항력·최우선변제·월세 세액공제 전부 소멸).'
+      );
+    }
+    if (blockers.length === 0 && debtRatioPct >= 90 && debtRatioPct <= 100) {
+      infoNotes.push(
+        `HUG 담보인정 한도 경계 구간(부채비율 ${debtRatioPct.toFixed(1)}%): 시세 소폭 하락 시 보증 거절 위험 → 실계약 직전 KB 하위평균가/기준시가 최신 조회 및 보증금 하향 협상 필수.`
       );
     }
 
@@ -1069,6 +1143,7 @@
       dagaguSeniorRatioPct: Number(dagaguSeniorRatioPct.toFixed(2)),
       debtRatioPct: Number(debtRatioPct.toFixed(2)),
       hasStructuralBlocker,
+      isPublicRental: false,
       effectiveCorpLandlord,
       effectiveRegisteredLandlord,
       hugDiscountEligible,
@@ -1076,6 +1151,7 @@
       verdict: blockers.length === 0 ? (warnings.length > 0 ? 'CAUTION_PASS' : 'SAFE_PASS') : 'REJECT',
       blockers,
       warnings,
+      infoNotes,
       maxSafeDeposit,
       excessDeposit,
       suggestedRentLegal,
@@ -1200,28 +1276,49 @@
       note: `월세 ${(wRent / 10000).toLocaleString()}만+관리 8만 − 세액공제 실환급 연 ${wolsePayroll.actualRentTotalRefund.toLocaleString()}원(월 ${wMonthlyTaxRefund.toLocaleString()}원 · 명목 대비 연 ${wolsePayroll.wastedRentCredit.toLocaleString()}원 소멸)`,
     });
 
-    // 4) 청년안심주택 특공 + 무이자 4,500만 (P3)
+    // 4) 청년안심주택 특공 + 소액 버팀목 50% (P3·P11 — ※ 구 보증금 무이자 0%는 2025.7.1 신규 종료)
     const yEligible = byId.public_100 ? byId.public_100.status !== 'FAIL' : true;
+    const yPublic120Ok = byId.public_120 ? byId.public_120.status !== 'FAIL' : false;
     const yDeposit = 80000000;
-    const yFreeLoan = yEligible ? 40000000 : 0; // 1억 이하 50% 무이자 (100% 기준 통과 시)
-    const yEquity = yDeposit - yFreeLoan;
+    const yRent = 450000;
+    // Track ④는 자체 보증금 8,000만 기준이므로 사용자 입력 targetDeposit(>3억)으로 오염되지 않도록 별도 버팀목 자격 판정
+    const yAge = Math.max(0, safeNum(input.age, 29));
+    const yNetAsset = Math.max(0, safeNum(input.netAsset, 30000000));
+    const yBeotimmokEligible =
+      input.isHouseholder !== false &&
+      yAge >= 19 &&
+      yAge <= 34 &&
+      eligibility.effectiveAnnualIncome <= 50000000 &&
+      yNetAsset <= c.assetGeneral;
+    const yLoan = yEligible && yBeotimmokEligible ? 40000000 : 0; // 자본 50% + 소액 버팀목 50%
+    const yEquity = yDeposit - yLoan;
     const yInitCash = yEquity + 500000;
-    const yMonthlyCash = 450000 + 120000;
+    const yAnnualInt = yLoan * (eligibility.beotimmokRate / 100);
+    const yMonthlyInt = Math.round(yAnnualInt / 12);
+    const yWolsePayroll = calculatePayrollAndTax({ ...input, monthlyRent: yRent });
+    const yMonthlyTaxRefund = Math.round(yWolsePayroll.actualRentTotalRefund / 12);
+    const yMonthlyCash = yMonthlyInt + yRent + 95000;
+    const yMonthlyNet = Math.max(0, yMonthlyCash - yMonthlyTaxRefund);
+    const yAnnualNet = Math.max(
+      0,
+      yAnnualInt + (yRent + 95000) * 12 - yWolsePayroll.actualRentTotalRefund
+    );
+    const yTwoYearCost = Math.round(yAnnualNet * 2 + 500000);
     tracks.push({
       id: 'youth_safe',
-      name: '④ 청년안심주택 + 무이자 지원 (P3)',
+      name: '④ 청년안심주택 특공 + 소액 버팀목 50% (P3·P11)',
       persona: 'P3',
       eligible: yEligible,
       deposit: yDeposit,
-      loan: yFreeLoan,
+      loan: yLoan,
       initCash: yInitCash,
       cashShortfall: Math.max(0, yInitCash - usableSeed),
       monthlyCash: yMonthlyCash,
-      monthlyNetWithOpp: yMonthlyCash + Math.round((yEquity * oppRate) / 12),
-      twoYearCost: Math.round(yMonthlyCash * 24 + 500000),
+      monthlyNetWithOpp: yMonthlyNet + Math.round((yEquity * oppRate) / 12),
+      twoYearCost: yTwoYearCost,
       note: yEligible
-        ? '예시 8,000만/45만(가정) · 무이자 4,000만 적용(100% 월 381.3만 이하) · 초역세권 신축'
-        : '자격 미충족(공공임대 100% 소득·연령·자산 기준 초과 → 무이자 지원 0원, 일반공급/민간임대 별도 확인)',
+        ? `예시 8,000만/45만+공용 9.5만(보증료 별도) · ※ 구 보증금 무이자(0%)는 2025.7.1 신규 종료(boardId=6253) → 자본 ${(yEquity / 10000).toLocaleString()}만+소액 버팀목 ${(yLoan / 10000).toLocaleString()}만(${eligibility.beotimmokRate.toFixed(2)}%)·세액환급 반영`
+        : `자격 미충족(공공임대 100% 기준 초과 → 특공 1순위 불가${yPublic120Ok ? ', 단 120% 통과로 민간특공 2·3순위(110~120%) 별도 확인 가능' : ', 일반공급/민간임대 별도 확인'} · 구 무이자 2025.7.1 신규 종료)`,
     });
 
     // 5) 공공임대 청년 매입임대 3순위 (P1)
@@ -1329,7 +1426,7 @@
     },
     {
       id: 'noryangjin',
-      name: '노량진 · 동작 · 흑석 (동작구)',
+      name: '노량진 · 상도 · 사당 (동작구)',
       lines: '1호선 · 4호선 · 9호선 급행',
       ybdMin: 5,
       gbdMin: 22,
@@ -1386,7 +1483,7 @@
       id: 'wangsimni',
       name: '왕십리 · 행당 (성동구)',
       lines: '2호선 · 5호선 · 수인분당선',
-      ybdMin: 26,
+      ybdMin: 30,
       gbdMin: 12,
       ybdTransfers: 0,
       gbdTransfers: 0,
@@ -1395,7 +1492,7 @@
       congestionScore: 1.5,
       costScore: 3.5,
       transfers:
-        '왕십리역 기준 양방향 무환승(여의도 5호선 26~29분 / 선릉 수인분당선 12분 · 행당역은 선릉 1환승 16~19분)',
+        '왕십리역 기준 양방향 무환승(여의도 5호선 30~35분 / 선릉 수인분당선 11~12분 · 행당역은 선릉 1환승 20~25분)',
       marketRent: '월 55~120만 / 전세 1.8~3.0억',
       caution:
         '9호선 지옥철 완전 회피 + 수인분당선 대부분 왕십리 시발. 청년안심 청아진·라봄성동 공고 모니터링.',
@@ -1403,7 +1500,7 @@
     },
     {
       id: 'sillim',
-      name: '신림 · 봉천 · 낙성대 (관악구)',
+      name: '신림 · 봉천 · 벤처 (관악구)',
       lines: '2호선 · 신림선',
       ybdMin: 24,
       gbdMin: 20,
@@ -1422,7 +1519,7 @@
     },
     {
       id: 'seonjeongneung',
-      name: '선정릉 · 언주 (강남구)',
+      name: '선정릉 · 선릉 · 역삼 (강남구)',
       lines: '9호선 급행 · 수인분당선',
       ybdMin: 19,
       gbdMin: 6,
@@ -1436,7 +1533,7 @@
       marketRent:
         '일반 월 90~150만+ / 전세 2.5~3.5억+ (공공임대 월 30.9만 vs 강남 민간 특공 월 70~110만 추정)',
       caution:
-        '일반 시세는 예산 초과 · 9호선 하선 개편 전 192.5% → 2026.11.16 개편 후 4일 실측 156%(잠정) 주의. 삼성동 마에스트로 등 공공임대(월 30.9만)와 강남 민간 특공(월 70~110만 추정·소득 100% 경계)은 부담 격차가 크므로 공고별 구분 필수.',
+        '일반 시세는 예산 초과 · 9호선 하선 개편 전 추정 192.5%→172.1%, 2026.11.16 개편 후 4일 실측 188%→156%(잠정) 주의. 삼성동 마에스트로 등 공공임대(월 30.9만)와 강남 민간 특공(월 70~110만 추정·소득 100% 경계)은 부담 격차가 크므로 공고별 구분 필수.',
       bestPersonas: ['P3', 'P6'],
     },
   ];
@@ -1562,7 +1659,7 @@
         addRec(
           'P3',
           '보증금 1.875억 초과 최적',
-          `청년안심주택 무이자(4,500만) 또는 서울시 이자지원(최대 2억·90%·추정 연 ${seoulRateDynamic.toFixed(2)}%, COFIX ${cofix.toFixed(2)}%)으로 버팀목 한도(1.5억) 초과 신축 역세권 진입 최적.`
+          `청년안심주택(소액 버팀목·서울시 이자지원 — ※ 구 무이자 25.7.1 신규종료) 또는 서울시 이자지원(최대 2억·90%·추정 연 ${seoulRateDynamic.toFixed(2)}%, COFIX ${cofix.toFixed(2)}%)으로 버팀목 한도(1.5억) 초과 신축 역세권 진입 최적.`
         );
         if (beotimmokEligible && seedMoney >= 36000000) {
           addRec(
@@ -1580,7 +1677,7 @@
         addRec(
           'P3',
           '종잣돈 1,500~3,600만',
-          `청년안심주택 무이자(4,500만) 또는 서울시 이자지원(최대 2억·90%·추정 연 ${seoulRateDynamic.toFixed(2)}%, COFIX ${cofix.toFixed(2)}%)으로 신축 역세권 진입 최적.`
+          `청년안심주택(소액 버팀목·서울시 이자지원 — ※ 구 무이자 25.7.1 신규종료) 또는 서울시 이자지원(최대 2억·90%·추정 연 ${seoulRateDynamic.toFixed(2)}%, COFIX ${cofix.toFixed(2)}%)으로 신축 역세권 진입 최적.`
         );
         addRec(
           'P1',
@@ -1598,7 +1695,7 @@
         addRec(
           'P3',
           '신축·이자지원 병행',
-          `청년안심주택 무이자(4,500만) 또는 서울시 이자지원(최대 2억·90%·추정 연 ${seoulRateDynamic.toFixed(2)}%, COFIX ${cofix.toFixed(2)}%) 비교 선택.`
+          `청년안심주택(소액 버팀목·서울시 이자지원 — ※ 구 무이자 25.7.1 신규종료) 또는 서울시 이자지원(최대 2억·90%·추정 연 ${seoulRateDynamic.toFixed(2)}%, COFIX ${cofix.toFixed(2)}%) 비교 선택.`
         );
         addRec(
           'P1',
@@ -2188,11 +2285,11 @@
       "num": 26,
       "layer": "L1",
       "instrument": "I4",
-      "name": "청년미래적금 (2026.06 출시, 중소기업 신규취업자 우대형 12%)",
+      "name": "청년미래적금 (2026.06 출시 · 2027 예산 중기 우대형 15% 확정)",
       "status": "S",
       "statusLabel": "[S]",
       "tier": null,
-      "detail": "3년 만기·월 최대 50만 납입·이자비과세. 일반형(총급여 6,000만↓·중위 200%↓) 정부기여금 6%(월 3만·3년 108만), 중소기업 신규취업자 우대형(동일 소득기준 충족 + 중기 신규취업·29개월 유지)은 12%(월 6만·3년 216만) → 적격(핵심)",
+      "detail": "3년 만기·월 최대 50만 납입·이자비과세. 2026.12.2 국회 확정 2027 예산(1.4조): 일반형 소득요건 폐지(정부기여금 6%, 월 3만·3년 108만), 중소기업 신규취업자 우대형(29개월 유지)은 12%→15% 상향(기존 가입자 소급 · 월 7.5만·3년 270만, 지방 중기 25% 신설) → 적격(핵심)",
       "docLinks": [
         {
           "label": "P1",
@@ -2400,7 +2497,7 @@
       "status": "S",
       "statusLabel": "[S]",
       "tier": null,
-      "detail": "2026-12-02 국회 본회의 통과: 일몰기한 2029년 12월 31일까지 3년 연장 확정! 청년(15~34세) 5년간 근로소득세 90% 감면(연 200만 한도). 금융·보험 등 제외 업종 확인 필수",
+      "detail": "2026-12-02 국회 본회의 통과(일몰기한 2029년 12월 31일까지 3년 연장안) — 2026.12.31 이전 취업·취득 시 현행법 5년 감면 확정, 2027년 입사자는 최종 관보 공포 조문 확인 필요. 청년(15~34세) 5년간 근로소득세 90% 감면(연 200만 한도). 금융·보험 등 제외 업종 확인 필수",
       "docLinks": [
         {
           "label": "P5",
@@ -3049,11 +3146,11 @@
       "num": 70,
       "layer": "L3",
       "instrument": "I1",
-      "name": "서울시 청년안심주택 (공공/민간 특공·일반 + 보증금 무이자 4,500만)",
+      "name": "서울시 청년안심주택 (공공/민간 특공·일반 · ※ 구 무이자 25.7.1 신규종료)",
       "status": "S",
       "statusLabel": "[S]",
       "tier": null,
-      "detail": "입주: 공공 3순위(457.6만) 여유, 민간 특공 1순위(381.3만) 경계·3순위(457.6만) 여유. ※ 보증금 무이자 최대 4,500만 지원은 별도로 청년 본인 소득 100%(3,813,363원) 이하 경계 충족 필수(서울시 이자지원 중복 불가) → 적격",
+      "detail": "입주: 공공 3순위(457.6만) 여유, 민간 특공 1순위(381.3만) 경계·3순위(457.6만) 여유 → 적격 (※ 보증금 무이자 최대 4,500만 지원은 SOCO boardId=6253 공지에 따라 2025.7.1 신규 신청 공식 종료·기존 수혜자 연장만 유지)",
       "docLinks": [
         {
           "label": "P3",
@@ -3914,19 +4011,19 @@
       name: '당산 · 선유도',
       district: '영등포구',
       exits: '당산역 3~5·11·12번 출구 (2·9급행)',
-      bonus: '영등포구 만 29세 중개보수 20% 감면(#93, 만 29세·환산 9,500만↓) · 안심홈세트(#95)',
+      bonus: '영등포구 만 29세 중개보수 20% 감면(#93, 환산 9,500만 미만·SH/1억+ 비적용·27 생일 전 한정) · 안심홈세트(#95)',
     },
     yeongdeungpo_gucheong: {
       name: '영등포구청 · 문래',
       district: '영등포구',
       exits: '영등포구청역 4·6번 출구 (2·5호선 · 포레나당산 6번 출구)',
-      bonus: '영등포구 만 29세 중개보수 20% 감면(#93, 만 29세·환산 9,500만↓) · 안심홈세트(#95)',
+      bonus: '영등포구 만 29세 중개보수 20% 감면(#93, 환산 9,500만 미만·SH/1억+ 비적용·27 생일 전 한정) · 안심홈세트(#95)',
     },
     noryangjin: {
-      name: '노량진 · 상도 · 흑석',
+      name: '노량진 · 상도 · 사당',
       district: '동작구',
       exits: '노량진역 4·6번 출구 (1·9급행 · 더써밋/한강 방면 평지; 1번 지상철길·본동 언덕/3번 학원가 구분)',
-      bonus: '동작구 소득무관 추첨 월세 200만/전세이자 150만 택1(#89) · 안심홈세트(#97)',
+      bonus: '동작구 소득무관 추첨 월세 200만/전세이자 150만 택1(#89, 공공임대·서울이자 중복 제외 확인) · 안심홈세트(#97)',
     },
     yeomchang: {
       name: '염창 · 등촌 · 가양',
@@ -3937,20 +4034,20 @@
     wangsimni: {
       name: '왕십리 · 행당',
       district: '성동구',
-      exits: '왕십리역 1·6·9·11번 출구 (양방향 무환승; 행당역은 5호선 단독 1환승)',
-      bonus: '성동형 청년월세 240만(#90) · 성동 웰컴 이음이사(#101, 서울 내 이동)',
+      exits: '왕십리역 1·2·6번 출구 (양방향 100% 무환승; 행당역은 5호선 단독 1환승)',
+      bonus: '성동형 청년월세 240만(#90, 재산 1.3억↓·청년안심/서울이자 중복 제외 확인) · 성동 웰컴 이음이사(#101, 서울 내 이동)',
     },
     sillim: {
-      name: '신림 · 봉천 · 낙성대',
+      name: '신림 · 봉천 · 벤처',
       district: '관악구',
-      exits: '신림역 1·2·7·8번(도림천 평지·유흥골목 회피) · 봉천역 (샛강 9급행 미정차 주의)',
-      bonus: '관악형 청년월세 240만(#91) · 주거환경개선비 20만(#92) · 안심장비(#98)',
+      exits: '신림역 1·2·7·8번(도림천 평지·유흥골목 회피) · 서울대입구역 1·2번(BX201, 봉천역 아님) · 샛강 9일반 전용',
+      bonus: '관악형 청년월세 240만(#91, 60점 배점 열위) · 주거환경개선비 20만(#92, 중위 150%↓·자부담 10%) · 관악 중개감면(7,500만↓) · 안심장비(#98)',
     },
     seonjeongneung: {
-      name: '선정릉 · 역삼 · 선릉',
+      name: '선정릉 · 선릉 · 역삼',
       district: '강남구',
       exits: '선정릉역 1·2번 · 선릉역 10번 출구 (9급행·수인분당)',
-      bonus: '강남구 대출이자 연 180만(#87, 시중/HF · 기금·서울시 중복 불가) · 강남 직장인 STAY.G 무료(#96)',
+      bonus: '강남구 대출이자 연 180만(#87, 시중 일반대출 한정 · 공공임대·기금·서울시 중복 불가) · 강남 직장인 STAY.G 무료(#96)',
     },
   };
 
@@ -4089,7 +4186,8 @@
     const isGeunSaeng = Boolean(propInput.isGeunSaeng);
     const isRegisteredLandlord = Boolean(propInput.isRegisteredLandlord);
     const isCorpLandlord = Boolean(propInput.isCorpLandlord);
-    const isCorpOrYouthPrivate = isCorpLandlord || propertyType === 'youth_private';
+    const isPublicRental = propertyType === 'public_rental';
+    const isCorpOrYouthPrivate = !isPublicRental && (isCorpLandlord || propertyType === 'youth_private');
     const neighborhoodId = IMJANG_NEIGHBORHOOD_META[propInput.neighborhoodId]
       ? propInput.neighborhoodId
       : 'dangsan';
@@ -4130,6 +4228,24 @@
       loanTrackType = 'none';
       isHugCombinedLoan = false;
       loanTrackName = '보증금 없음 (무보증)';
+    } else if (isPublicRental) {
+      // SH/LH 공공임대: 서울시 이자지원 및 #03 보증부월세대출 원천 취급 불가 → 청년버팀목(HF 80%) 전용 배정
+      if (canBeotimmok) {
+        estimatedLoan = eligibility.beotimmokLimit;
+        loanRatePct = eligibility.beotimmokRate;
+        loanTrackType = 'beotimmok';
+        isHugCombinedLoan = false;
+        loanTrackName = `${getBeotimmokTrackLabel(prof)} · SH/LH 공공 HF 80%`;
+      } else {
+        estimatedLoan = 0;
+        loanRatePct = 0;
+        loanTrackType = 'none';
+        isHugCombinedLoan = false;
+        loanTrackName = '자기자본 충당 (공공임대 · 버팀목 자격 미충족 / 서울이자·#03 불가)';
+      }
+      loanWarnings.push(
+        'SH·LH 공공임대주택 규정: 공공임대인 직접 임대로 민간 HUG 반환보증료·안심특약·서울시 40만 환급은 모두 0원입니다. 단, 서울시 이자지원 및 청년전용 보증부월세대출(#03)은 공공임대 원천 취급 불가(청년버팀목 HF 80% 또는 상호전환만 가능).'
+      );
     } else if (monthlyRent > 0 && deposit <= 20000000) {
       estimatedLoan = 0;
       loanRatePct = 0;
@@ -4141,15 +4257,17 @@
       deposit > 20000000 &&
       deposit <= 65000000 &&
       monthlyRent <= 700000 &&
-      canBeotimmok
+      canBeotimmok &&
+      !isCorpOrYouthPrivate &&
+      !isPublicRental
     ) {
-      estimatedLoan = Math.min(45000000, Math.floor(deposit * 0.7));
+      estimatedLoan = Math.min(45000000, Math.floor((deposit * 7) / 10));
       loanRatePct = 1.3;
       loanTrackType = 'bosung_wolse';
       isHugCombinedLoan = false;
       loanTrackName = '청년전용 보증부월세대출 (#03 · LTV 70%, 연 1.3%)';
       loanWarnings.push(
-        '청년전용 보증부월세대출(#03): 전용면적 60㎡ 이하·보증금 최대 4,500만 원(연 1.3%) + 월세 최대 1,200만 원(연 0~1.0%) 한도 적용 — 전용면적·임대인 요건 사전 확인 필수.'
+        '청년전용 보증부월세대출(#03): 개인 임대인 일반 민간주택·전용 60㎡ 이하 한정(공공임대·법인 임대인 취급 불가), 보증금 최대 4,500만 원(연 1.3%) + 월세 최대 1,200만 원(연 0~1.0%) — 전용면적·HUG 안심대출보증 요건 사전 확인 필수.'
       );
     } else if (canBeotimmok || canSeoul) {
       const ansimMaxLoan = Math.floor(Math.max(0, deposit - monthlyRent * 24) * 0.8);
@@ -4260,14 +4378,19 @@
     }
 
     if (loanTrackType === 'seoul_interest' && estimatedLoan > 0) {
-      hfGuaranteeFeeRef = floor10(estimatedLoan * 0.0004 * 2);
+      hfGuaranteeFeeRef = floor10(estimatedLoan * 0.8 * 0.0004 * 2);
       loanWarnings.push(
-        `서울시 이자지원(하나은행·HF 보증 90%): 버팀목·공공임대·자치구 이자지원과 중복 불가, 생애 1회·6개월 COFIX 변동금리. HUG 특약보증료는 0원이며 별도 HF 대출보증료(연 0.04~0.10%, 2년 약 ${hfGuaranteeFeeRef.toLocaleString('ko-KR')}원~ 비환급) 참고.`
+        `서울시 이자지원(하나은행·HF 보증 90%): 버팀목·공공임대·자치구 이자지원과 중복 불가, 생애 1회·6개월 COFIX 변동금리. HUG 특약보증료는 0원이며 별도 HF 대출보증료(수도권 보증비율 80%·연 0.04% 기준 2년 약 ${hfGuaranteeFeeRef.toLocaleString('ko-KR')}원 비환급) 반영.`
+      );
+    } else if (loanTrackType === 'beotimmok' && !isHugCombinedLoan && estimatedLoan > 0) {
+      hfGuaranteeFeeRef = floor10(estimatedLoan * 0.8 * 0.0004 * 2);
+      loanWarnings.push(
+        `버팀목 HF 보증 경로(${isPublicRental ? 'SH·LH 공공임대' : '법인·민간 청년안심'}): HUG 안심결합 특약보증료는 0원이며 HF 대출보증료(수도권 80%·연 0.04% 기준 2년 약 ${hfGuaranteeFeeRef.toLocaleString('ko-KR')}원)를 월 실질비에 반영했습니다.`
       );
     } else if (loanTrackType === 'bank_hf' && estimatedLoan > 0) {
-      hfGuaranteeFeeRef = floor10(estimatedLoan * 0.0002 * 2);
+      hfGuaranteeFeeRef = floor10(estimatedLoan * 0.8 * 0.0002 * 2);
       loanWarnings.push(
-        `HF 무주택 청년 특례(#50): 대출상환 신용보증(보증료율 연 0.02%대, 2년 약 ${hfGuaranteeFeeRef.toLocaleString('ko-KR')}원)이며 보증금 반환보증이 아니므로 HUG 반환보증(#49) 또는 HF 전세지킴보증(#51) 별도 가입 필수.`
+        `HF 무주택 청년 특례(#50): 대출상환 신용보증(수도권 80%·연 0.02%대, 2년 약 ${hfGuaranteeFeeRef.toLocaleString('ko-KR')}원)이며 보증금 반환보증이 아니므로 HUG 반환보증(#49) 또는 HF 전세지킴보증(#51) 별도 가입 필수.`
       );
     }
 
@@ -4316,16 +4439,17 @@
     if (redFlagCount > 0 || physicalScore100 <= 64) physicalGrade = 'DROP';
     else if (physicalScore100 >= 80) physicalGrade = 'PASS';
 
-    // 월 실질 주거비 및 초기 자금 과부족 산출
+    // 월 실질 주거비 및 초기 자금 과부족 산출 (반환보증/특약 + HF 대출보증료 포함 24개월 환산)
     const monthlyInterest = Math.round((estimatedLoan * (loanRatePct / 100)) / 12);
     const monthlyTaxRefund = Math.round(payroll.actualRentTotalRefund / 12);
-    const monthlyFeeAmortized = Math.round(safety.totalOutOfPocketFee / 24);
+    const monthlyFeeAmortized = Math.round((safety.totalOutOfPocketFee + hfGuaranteeFeeRef) / 24);
     const grossMonthlyCashOut = monthlyInterest + monthlyRent + maintenanceFee;
     const netMonthlyHousingCost = Math.max(
       0,
       grossMonthlyCashOut + monthlyFeeAmortized - monthlyTaxRefund
     );
-    const requiredInitCash = Math.max(0, deposit - estimatedLoan) + safety.totalOutOfPocketFee + 600000;
+    const requiredInitCash =
+      Math.max(0, deposit - estimatedLoan) + safety.totalOutOfPocketFee + hfGuaranteeFeeRef + 600000;
     const cashShortfall = Math.max(0, requiredInitCash - usableSeed);
 
     if (cashShortfall >= 30000000) {
@@ -4514,7 +4638,10 @@
     const pType = propInput.propertyType || 'villa';
 
     let step3;
-    if (pType === 'officetel_base') {
+    if (pType === 'public_rental') {
+      step3 =
+        '③ SH 서울주택도시개발공사(https://www.i-sh.co.kr) 및 서울시 청년안심주택 SOCO(https://soco.seoul.go.kr/youth/main/main.do) 모집공고문에서 임대인 SH·LH 공공임대 여부·공공임대 호실·보증금/월세 확정표와 상호전환 조건을 점검해줘.';
+    } else if (pType === 'officetel_base') {
       step3 =
         '③ 국세청 홈택스(https://www.hometax.go.kr)에서 오피스텔 기준시가를 조회해 기준시가 126% 통과 여부를 점검해줘.';
     } else if (pType === 'officetel_kb' || pType === 'apartment') {
@@ -4536,6 +4663,878 @@
     return `/browser "${label}${memo}" 온라인 가상 임장을 진행해줘. 조건: 보증금 ${depMan.toLocaleString('ko-KR')}만 원 / 월세 ${rentMan.toLocaleString('ko-KR')}만 원 / 관리비 ${maintMan.toLocaleString('ko-KR')}만 원, 권역: ${meta.name}(${meta.district}, ${meta.exits}). ① 카카오맵(https://map.kakao.com) 로드뷰로 역 출구→단지 경사도·밤길 가로등·유흥가/철길 소음 여부를 확인·캡처하고, ② 국토부 실거래가 공개시스템(https://rt.molit.go.kr)에서 최근 6개월 동일 동·유형 전월세 실거래가 시세를 대조하며, ${step3}${extraPortal} (※ 로봇 방지 CAPTCHA가 나타나면 우회하지 말고 멈춰서 사용자에게 알려줘.)`;
   }
 
+  /**
+   * 7-2. P11 AI 자율 온라인 임장 7대 권역 실제 단지 21선 마스터 카탈로그 (CX-01 ~ CX-21)
+   * personas/P11_여의도선릉_7대권역_실제단지21선_온라인임장_실사판독리포트.md 제2장 1:1 동기화
+   */
+  const ALL_25_CK = IMJANG_QUALITY_CHECKS.map((q) => q.code);
+  const CK_S_23 = ALL_25_CK.slice(0, 23); // 92점 PASS
+  const CK_A_21 = ALL_25_CK.slice(0, 21); // 84점 PASS
+  const CK_B_18 = ALL_25_CK.slice(0, 18); // 72점 HOLD
+  const CK_X_14 = ALL_25_CK.slice(0, 14); // 56점 DROP
+
+  const REAL_COMPLEX_IMJANG_CATALOG = [
+    {
+      id: 'CX-01',
+      neighborhoodId: 'dangsan',
+      neighborhoodLabel: '① 당산·선유도',
+      name: '당산역 효성해링턴 타워',
+      typeLabel: '주거용 오피스텔',
+      address: '영등포구 당산로 205 (당산동5가 9-3)',
+      exitInfo: '2·9급 당산역 11번 도보 1~2분 (선유도역 아님)',
+      builtAndUnits: '2015년 · 총 734실',
+      rentSummary: '23㎡ 전세 1.9억 [2026 참고범위] (공용관리 11.5만)',
+      optimalTrack: '버팀목 1.5억(2.60%) / 대안: 서울이자 1.71억(2.47%)',
+      initCashWon: 40000000,
+      monthlyCostWon: 443100,
+      rirPct: 13.4,
+      verdict: 'S',
+      verdictBadge: 'S (자력 1픽)',
+      hugRiskNote: 'KB 하위평균가 최소 2.11억↑ 필수(1.8억↓ 협상 권장) · 주거용/전입 명시',
+      pinpointCheck: 'KB 90%·선순위 60%·2015년식 보일러/에어컨·당산로/2호선 고가 방음',
+      slotPreset: {
+        nickname: '[CX-01] 당산역 효성해링턴 타워 (23㎡ 전세 1.9억)',
+        neighborhoodId: 'dangsan',
+        locationMemo: '2·9급 당산역 11번 도보 1~2분 · 734실 대단지 (KB 2.15억 가정)',
+        propertyType: 'officetel_kb',
+        officialPrice: 215000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 190000000,
+        monthlyRent: 0,
+        maintenanceFee: 115000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_S_23,
+      },
+    },
+    {
+      id: 'CX-02',
+      neighborhoodId: 'dangsan',
+      neighborhoodLabel: '① 당산·선유도',
+      name: '당산역 데시앙 루브',
+      typeLabel: '주거용 오피스텔',
+      address: '영등포구 당산로 203 (당산동5가 8)',
+      exitInfo: '2·9급 당산역 11번 약 100~130m (도보 1~2분)',
+      builtAndUnits: '2014.01 · 총 350실',
+      rentSummary: '25~28㎡ 전세 2.0억 [2026 참고범위] (공용관리 15만)',
+      optimalTrack: '버팀목 1.5억(2.60%, 부대 포함 5,182만 → 1.95억↓ 협상)',
+      initCashWon: 50000000,
+      monthlyCostWon: 478100,
+      rirPct: 14.5,
+      verdict: 'A',
+      verdictBadge: 'A (우수 추천)',
+      hugRiskNote: 'KB 하위평균가 최소 2.22억↑ 필수 · 2.0억 초과 시 HUG 요율 상승',
+      pinpointCheck: 'KB 90%·2014년식 보일러/결로·공용관리 15만 실고지서 확인',
+      slotPreset: {
+        nickname: '[CX-02] 당산역 데시앙 루브 (26㎡ 전세 2.0억)',
+        neighborhoodId: 'dangsan',
+        locationMemo: '2·9급 당산역 11번 100~130m · 350실 (KB 2.25억 가정)',
+        propertyType: 'officetel_kb',
+        officialPrice: 225000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 200000000,
+        monthlyRent: 0,
+        maintenanceFee: 150000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_A_21,
+      },
+    },
+    {
+      id: 'CX-03',
+      neighborhoodId: 'dangsan',
+      neighborhoodLabel: '① 당산·선유도',
+      name: '선유도 더채움',
+      typeLabel: '단지형 오피스텔',
+      address: '영등포구 양평로28길 5 (양평동6가 2-3·2-4)',
+      exitInfo: '9호선 선유도역 1번 도보 3~5분',
+      builtAndUnits: '2022.04 · 3동 총 143실',
+      rentSummary: '21.9㎡ 전세 2.3억 [2026 참고범위] (28㎡ 3.2~3.6억 역전세 경고)',
+      optimalTrack: '서울이자 2.0억(2.47%, 부대 포함 총 약 3,208만 유보)',
+      initCashWon: 30000000,
+      monthlyCostWon: 527000,
+      rirPct: 16.0,
+      verdict: 'A',
+      verdictBadge: 'A (신축 1.5룸)',
+      hugRiskNote: '21.9㎡ 기준시가 1.83억↑(126%) 필수 · HF–HUG 미스매치 차단 특약',
+      pinpointCheck: '21.9㎡ 126%·복층 위반건축물 없음·양평동6가 차수판 실물',
+      slotPreset: {
+        nickname: '[CX-03] 선유도 더채움 (21.9㎡ 전세 2.3억)',
+        neighborhoodId: 'dangsan',
+        locationMemo: '9호선 선유도역 1번 도보 3~5분 · 2022 신축 143실 (기준시가 1.9억 가정)',
+        propertyType: 'officetel_base',
+        officialPrice: 190000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 230000000,
+        monthlyRent: 0,
+        maintenanceFee: 110000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_A_21,
+      },
+    },
+    {
+      id: 'CX-04',
+      neighborhoodId: 'yeongdeungpo_gucheong',
+      neighborhoodLabel: '② 영등포구청·문래',
+      name: '영등포구청역 포레나당산',
+      typeLabel: '청년안심주택 (SH 공공 87·민간 409)',
+      address: '영등포구 당산로 83 (당산동2가 45-5)',
+      exitInfo: '2·5호선 영등포구청역 6번 146m (도보 2분)',
+      builtAndUnits: '2022.12 · 총 496세대',
+      rentSummary: 'SH 공공 17㎡ 4,725만/20.8만 [공고확정] (민간 7,962/37만: 60.0만)',
+      optimalTrack: 'SH 공공 + 버팀목 80%(3,780만·2.60%)',
+      initCashWon: 9450000,
+      monthlyCostWon: 367435,
+      rirPct: 11.1,
+      verdict: 'S',
+      verdictBadge: 'S (SH 공공 1픽)',
+      hugRiskNote: 'SH 서울주택도시개발공사 공공임대 안전(0원) / 민간 409세대 대규모 근저당 대출한도 주의',
+      pinpointCheck: '공고상 임대인 SH 여부 1초 확인·민간 409세대는 대규모 근저당 한도 및 HUG 조회',
+      slotPreset: {
+        nickname: '[CX-04] 영등포구청역 포레나당산 (SH 공공 17㎡)',
+        neighborhoodId: 'yeongdeungpo_gucheong',
+        locationMemo: '영등포구청역 6번 146m · SH 서울주택도시개발공사 공공임대 87세대(보증리스크 0원) · ※ 민간 409세대는 대규모 근저당 한도 주의',
+        propertyType: 'public_rental',
+        officialPrice: 180000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 47250000,
+        monthlyRent: 208000,
+        maintenanceFee: 90000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_S_23,
+      },
+    },
+    {
+      id: 'CX-05',
+      neighborhoodId: 'yeongdeungpo_gucheong',
+      neighborhoodLabel: '② 영등포구청·문래',
+      name: '문래 롯데캐슬',
+      typeLabel: '공공지원민간임대 복합',
+      address: '영등포구 선유로9길 30 (문래동6가 21)',
+      exitInfo: '2호선 도림천역 도보 8~10분 (문래 10~12분)',
+      builtAndUnits: '2020.04 · 737세대 (OT 238)',
+      rentSummary: 'OT 23~24㎡ 반전세 1억/40만 [공고범위 예시] (엘리스 확인)',
+      optimalTrack: '버팀목 HF 80%(8,000만 · 대기업 법인임대)',
+      initCashWon: 20000000,
+      monthlyCostWon: 677598,
+      rirPct: 20.5,
+      verdict: 'B',
+      verdictBadge: 'B (역 이격·환승)',
+      hugRiskNote: '롯데건설·엘리스 운영 안정 · 단 도림천→신도림 40~45분 · 분양전환 미보장',
+      pinpointCheck: '도림천/문래/양평 실측 도보·엘리스 전환율표·HUG 보증서 확인',
+      slotPreset: {
+        nickname: '[CX-05] 문래 롯데캐슬 (OT 23㎡ 반전세 1억/40만)',
+        neighborhoodId: 'yeongdeungpo_gucheong',
+        locationMemo: '2호선 도림천역 도보 8~10분 · 롯데건설 공공지원민간임대',
+        propertyType: 'youth_private',
+        officialPrice: 220000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 100000000,
+        monthlyRent: 400000,
+        maintenanceFee: 110000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_B_18,
+      },
+    },
+    {
+      id: 'CX-06',
+      neighborhoodId: 'yeongdeungpo_gucheong',
+      neighborhoodLabel: '② 영등포구청·문래',
+      name: '도림브라보 (민간임대분 경보)',
+      typeLabel: '청년안심주택 (공공 18·민간 81)',
+      address: '영등포구 도신로 59 (도림동 250-20)',
+      exitInfo: '1·2호선 신도림역 2번 약 900~910m (11~15분)',
+      builtAndUnits: '2021.11 · 총 99세대',
+      rentSummary: '민간 41세대 HUG 갱신 거절·과태료 3천만·경매 개시',
+      optimalTrack: '민간 100% 계약 금지(X) · SH 공공 18세대만 안전 분리',
+      initCashWon: 0,
+      monthlyCostWon: 0,
+      rirPct: 0,
+      verdict: 'X',
+      verdictBadge: 'X (민간 사고 경보)',
+      hugRiskNote: '가입 후 HUG 갱신 거절형 실증 사고 단지 (서울시 26.03.19·11.12 확인)',
+      pinpointCheck: '민간 매물 발견 시 1초 즉시 패스 · 타 단지 1년 갱신 확인 교본',
+      slotPreset: {
+        nickname: '[CX-06] 도림브라보 민간임대분 (X · HUG 갱신 거절 경보)',
+        neighborhoodId: 'yeongdeungpo_gucheong',
+        locationMemo: '영등포구 도신로 59 · 민간 41세대 HUG 미갱신·경매 개시 실증 경보',
+        propertyType: 'youth_private',
+        officialPrice: 140000000,
+        seniorMortgage: 120000000,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 80000000,
+        monthlyRent: 400000,
+        maintenanceFee: 100000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: ['RF-02', 'RF-05'],
+        qualityChecks: CK_X_14,
+      },
+    },
+    {
+      id: 'CX-07',
+      neighborhoodId: 'noryangjin',
+      neighborhoodLabel: '③ 노량진·상도·사당',
+      name: '노량진역 더써밋타워',
+      typeLabel: '청년안심주택 (SH 공공 40·민간 259)',
+      address: '동작구 장승배기로 174 (노량진동 54-1)',
+      exitInfo: '1·9급 노량진역 4번 바로 앞 (도보 1분)',
+      builtAndUnits: '2024.04 · 총 299세대',
+      rentSummary: 'SH 공공 18㎡ 5,275만/23.3만 [공고확정] (소액버팀목 1천: 33.1만)',
+      optimalTrack: 'SH 공공 + 버팀목 80%(4,220만·2.60%)',
+      initCashWon: 10550000,
+      monthlyCostWon: 402085,
+      rirPct: 12.2,
+      verdict: 'S',
+      verdictBadge: 'S (SH 최단 공공)',
+      hugRiskNote: 'SH 서울주택도시개발공사 공공 안전(0원) / 9급 최혼잡(노량진 187%) 주의',
+      pinpointCheck: '1호선 지상철·장승배기로 소음 실측 · 민간은 HUG 보증서 유선 확인',
+      slotPreset: {
+        nickname: '[CX-07] 노량진역 더써밋타워 (SH 공공 18㎡)',
+        neighborhoodId: 'noryangjin',
+        locationMemo: '노량진역 4번 바로 앞 · SH 서울주택도시개발공사 공공임대 (보증리스크 0원)',
+        propertyType: 'public_rental',
+        officialPrice: 190000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 52750000,
+        monthlyRent: 233000,
+        maintenanceFee: 90000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_S_23,
+      },
+    },
+    {
+      id: 'CX-08',
+      neighborhoodId: 'noryangjin',
+      neighborhoodLabel: '③ 노량진·상도·사당',
+      name: '노량진역 한강더퍼스트타워',
+      typeLabel: '청년안심주택 (공공 72·민간 188)',
+      address: '동작구 노량진로10길 15 (노량진동 39-20)',
+      exitInfo: '1·9급 노량진역 6번 약 180m (도보 1~2분)',
+      builtAndUnits: '2026.10 신축 · 총 260세대',
+      rentSummary: '민간 일반 18㎡ 9,700만/56만 [공고확정] (공공 72세대 재공급 대기)',
+      optimalTrack: '서울이자 90%(8,730만·2.47%) · 동작 #89 중복제외 확인',
+      initCashWon: 9700000,
+      monthlyCostWon: 833984,
+      rirPct: 25.3,
+      verdict: 'A',
+      verdictBadge: 'A (26 초신축)',
+      hugRiskNote: '2026.10 준공 직후 보존등기·신축 PF 근저당·HUG 보증서 완료 필수 확인',
+      pinpointCheck: '소유권보존등기·PF 근저당·가압류 0건·1호선 북측 소음 대조',
+      slotPreset: {
+        nickname: '[CX-08] 노량진역 한강더퍼스트 (민간 일반 18㎡)',
+        neighborhoodId: 'noryangjin',
+        locationMemo: '노량진역 6번 180m · 2026.10 초신축 청년안심주택',
+        propertyType: 'youth_private',
+        officialPrice: 200000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 97000000,
+        monthlyRent: 560000,
+        maintenanceFee: 100000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_A_21,
+      },
+    },
+    {
+      id: 'CX-09',
+      neighborhoodId: 'noryangjin',
+      neighborhoodLabel: '③ 노량진·상도·사당',
+      name: '사당역 코브(COVE) (민간임대분 경보)',
+      typeLabel: '청년안심주택 (공공 24·민간 128)',
+      address: '동작구 남부순환로269길 8 (사당동 1044-1)',
+      exitInfo: '2·4호선 사당역 7번 약 250~266m (도보 3~4분)',
+      builtAndUnits: '2024년 · 총 152세대',
+      rentSummary: '민간 85세대(104억) 강제경매·80명 사기피해·선지급 10명',
+      optimalTrack: '민간 100% 계약 금지(X) · SH 공공 24세대만 안전 분리',
+      initCashWon: 0,
+      monthlyCostWon: 0,
+      rirPct: 0,
+      verdict: 'X',
+      verdictBadge: 'X (강제경매 경보)',
+      hugRiskNote: '당초 보증 미가입·선순위 근저당·가압류 강제경매 실증 사고 (서울시 26.11.12)',
+      pinpointCheck: '민간 호실 어떤 할인 조건에도 100% 즉시 제외 · 일부보증 동의서 금지',
+      slotPreset: {
+        nickname: '[CX-09] 사당역 코브 민간임대분 (X · 104억 강제경매 경보)',
+        neighborhoodId: 'noryangjin',
+        locationMemo: '동작구 사당동 1044-1 · 민간 85세대 104억 강제경매 실증 사고 단지',
+        propertyType: 'youth_private',
+        officialPrice: 150000000,
+        seniorMortgage: 140000000,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 90000000,
+        monthlyRent: 450000,
+        maintenanceFee: 100000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: ['RF-02', 'RF-05'],
+        qualityChecks: CK_X_14,
+      },
+    },
+    {
+      id: 'CX-10',
+      neighborhoodId: 'yeomchang',
+      neighborhoodLabel: '④ 염창·등촌·가양',
+      name: '염창역 한강 투웨니퍼스트',
+      typeLabel: '투룸형 오피스텔',
+      address: '강서구 공항대로81길 36 (염창동 261)',
+      exitInfo: '9급 염창역 1번 도보 3~5분 (강서 염창 평지)',
+      builtAndUnits: '2022년 · 3동 총 156실',
+      rentSummary: '28~29㎡ 전세 2.6억 [2026 참고범위] (공용관리 11만)',
+      optimalTrack: '서울이자 2.0억(2.47%, 자본 6,000만 + 40만 초과 9,760원)',
+      initCashWon: 60000000,
+      monthlyCostWon: 527407,
+      rirPct: 16.0,
+      verdict: 'B',
+      verdictBadge: 'B (자본 6천 제약)',
+      hugRiskNote: 'KB 90%·기준시가 126%·선순위 60%·신탁 검증 필수 · 초기현금 6천 부담',
+      pinpointCheck: 'KB 90%/126%·신탁/체납 0건·출근 07:45~08:15 염창 급행 체감',
+      slotPreset: {
+        nickname: '[CX-10] 염창역 한강 투웨니퍼스트 (28㎡ 전세 2.6억)',
+        neighborhoodId: 'yeomchang',
+        locationMemo: '9급 염창역 1번 도보 3~5분 · 강서 염창 평지 투룸 (KB 2.95억 가정)',
+        propertyType: 'officetel_kb',
+        officialPrice: 295000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 260000000,
+        monthlyRent: 0,
+        maintenanceFee: 110000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_B_18,
+      },
+    },
+    {
+      id: 'CX-11',
+      neighborhoodId: 'yeomchang',
+      neighborhoodLabel: '④ 염창·등촌·가양',
+      name: '등촌역 아르체움',
+      typeLabel: '청년안심주택 (공공 52·민간 104)',
+      address: '강서구 공항대로 555 (염창동 275)',
+      exitInfo: '9일반 등촌역 3번 바로 앞 (도보 1분)',
+      builtAndUnits: '2025년 신축 · 총 156세대',
+      rentSummary: '특공 20㎡ 8,400만/44만 [공고확정] (공용 7.5만 · 일반 9,900/54만)',
+      optimalTrack: '자본 50%+소액버팀목 4,200만(59.8만) / 서울이자 7,560만(66.4만)',
+      initCashWon: 42000000,
+      monthlyCostWon: 598355,
+      rirPct: 18.1,
+      verdict: 'A',
+      verdictBadge: 'A (25 신축 특공)',
+      hugRiskNote: '공공비율 33% 우수 · 공항대로 8~10차로 정면 방음 & 민간 HUG 1년 갱신 확인',
+      pinpointCheck: '공항대로 정면 이중창 방음·HUG 보증서 만기 유선 조회·일부보증 거부',
+      slotPreset: {
+        nickname: '[CX-11] 등촌역 아르체움 (특공 20㎡ 8,400/44만)',
+        neighborhoodId: 'yeomchang',
+        locationMemo: '9일반 등촌역 3번 도보 1분 · 2025 신축 청년안심주택',
+        propertyType: 'youth_private',
+        officialPrice: 190000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 84000000,
+        monthlyRent: 440000,
+        maintenanceFee: 75000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_A_21,
+      },
+    },
+    {
+      id: 'CX-12',
+      neighborhoodId: 'yeomchang',
+      neighborhoodLabel: '④ 염창·등촌·가양',
+      name: '동양트레벨스카이',
+      typeLabel: '주거용 오피스텔 (지역난방)',
+      address: '강서구 양천로57길 9-19 (가양동 1479-8)',
+      exitInfo: '9급 가양역 1번 약 400~460m (도보 5~7분)',
+      builtAndUnits: '2003.12 · 총 221실',
+      rentSummary: '전세 9,000만 [2026 참고범위] (버팀목 7,200만) / 브릿지 500/55만(총 631만)',
+      optimalTrack: '전세 9천 버팀목 80%(월 24.2만) / 무대출 브릿지(월 62.2만)',
+      initCashWon: 18000000,
+      monthlyCostWon: 242488,
+      rirPct: 7.3,
+      verdict: 'A',
+      verdictBadge: 'A (최저 RIR 7.3%)',
+      hugRiskNote: '매매 1.0~1.1억 대비 KB 하위평균가 90%(0.90~0.99억) 엄수 필수',
+      pinpointCheck: 'KB 90% 통과선·2003년식 지역난방 온수 분배기/구동기/샷시 외풍 점검',
+      slotPreset: {
+        nickname: '[CX-12] 동양트레벨스카이 (가양 전세 9,000만 · RIR 7.3%)',
+        neighborhoodId: 'yeomchang',
+        locationMemo: '9급 가양역 1번 400~460m · 지역난방 221실 (KB 1.05억 가정)',
+        propertyType: 'officetel_kb',
+        officialPrice: 105000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 90000000,
+        monthlyRent: 0,
+        maintenanceFee: 85000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_A_21,
+      },
+    },
+    {
+      id: 'CX-13',
+      neighborhoodId: 'wangsimni',
+      neighborhoodLabel: '⑤ 왕십리·행당',
+      name: '왕십리역 라봄성동',
+      typeLabel: '청년안심주택 (공공 165·민간 181)',
+      address: '성동구 마조로 66 (마장동 836)',
+      exitInfo: '2·5·분당 왕십리역 6번 약 450m (도보 6분)',
+      builtAndUnits: '2025.08 · 총 346세대',
+      rentSummary: '특공 19㎡ 50% 9,600만/41만 [공고확정] (일반 50% 1.14억/49만: 79.7만 A)',
+      optimalTrack: '서울이자 90%(특공 8,640만·68.2만) + 공공 165세대 병행',
+      initCashWon: 9600000,
+      monthlyCostWon: 682051,
+      rirPct: 20.7,
+      verdict: 'S',
+      verdictBadge: 'S (공공·특공)',
+      hugRiskNote: '공공비율 47.7%(165세대) 최상 · 양방향 100% 무환승(9호선 0%)',
+      pinpointCheck: '왕십리 6번↔5호선/분당선 승강장 실측 · 마장 방향 환기/냄새 체크',
+      slotPreset: {
+        nickname: '[CX-13] 왕십리역 라봄성동 (특공 19㎡ 9,600/41만)',
+        neighborhoodId: 'wangsimni',
+        locationMemo: '왕십리역 6번 450m · 2025.08 신축 · 공공비율 47.7% 양방향 무환승',
+        propertyType: 'youth_private',
+        officialPrice: 210000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 96000000,
+        monthlyRent: 410000,
+        maintenanceFee: 100000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_S_23,
+      },
+    },
+    {
+      id: 'CX-14',
+      neighborhoodId: 'wangsimni',
+      neighborhoodLabel: '⑤ 왕십리·행당',
+      name: '왕십리역 청아진',
+      typeLabel: '청년안심주택 (공공 133·민간 133)',
+      address: '성동구 무학로6길 41 (홍익동 150)',
+      exitInfo: '2·5·분당 왕십리역 1·2번 도보 약 7분 (450m)',
+      builtAndUnits: '2026년 신축 · 총 266세대',
+      rentSummary: '18㎡ 특공 7,000만/47만 [공고확정] · 일반 8,000만/53만 (공고 8.43만·보수 9.5만)',
+      optimalTrack: '자본 50%+소액버팀목 3,500만(63.2만) / 서울이자 6,300만(68.7만)',
+      initCashWon: 35000000,
+      monthlyCostWon: 632216,
+      rirPct: 19.2,
+      verdict: 'S',
+      verdictBadge: 'S (26 신축 특공)',
+      hugRiskNote: '공공 50%(133세대)·26 신축 PF 근저당/등기 및 성동월세 중복제외 사전확인',
+      pinpointCheck: '18㎡ 원룸 3m 줄자 실측·신축 보존등기/HUG 보증서·야간 귀갓길 조도',
+      slotPreset: {
+        nickname: '[CX-14] 왕십리역 청아진 (26 신축 특공 18㎡ 7,000/47만)',
+        neighborhoodId: 'wangsimni',
+        locationMemo: '왕십리역 1·2번 450m · 2026 초신축 공공 50% 양방향 무환승',
+        propertyType: 'youth_private',
+        officialPrice: 190000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 70000000,
+        monthlyRent: 470000,
+        maintenanceFee: 95000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_S_23,
+      },
+    },
+    {
+      id: 'CX-15',
+      neighborhoodId: 'wangsimni',
+      neighborhoodLabel: '⑤ 왕십리·행당',
+      name: '왕십리역 요진 와이하우스',
+      typeLabel: '복층 오피스텔',
+      address: '성동구 고산자로 277 (도선동 2)',
+      exitInfo: '2·5·분당 왕십리역 2번 약 300m (도보 4분)',
+      builtAndUnits: '2022.06 · 총 112실',
+      rentSummary: '29㎡ 전세 3.0~3.3억 [2026 참고범위](3.1억+ 시 3억 캡 이탈) / 반전세 1억/95만(월 90 캡 이탈)',
+      optimalTrack: '버팀목 HF 80%(8,000만 · 월 123.2만 RIR 37.3% 고비용)',
+      initCashWon: 20000000,
+      monthlyCostWon: 1231993,
+      rirPct: 37.3,
+      verdict: 'B',
+      verdictBadge: 'B (정책캡 이탈)',
+      hugRiskNote: '전세 3.1억+ 버팀목·서울이자 불가 · 반전세 95만 서울이자 불가 · 복층 위반 확인',
+      pinpointCheck: '전세 3.0억↓ 협상 가능 여부·3.6m 복층 위반건축물·냉난방비 실고지서',
+      slotPreset: {
+        nickname: '[CX-15] 왕십리역 요진 와이하우스 (반전세 1억/95만)',
+        neighborhoodId: 'wangsimni',
+        locationMemo: '왕십리역 2번 300m · 29㎡ 복층 (정책캡 이탈·RIR 37.3% 비교군)',
+        propertyType: 'officetel_kb',
+        officialPrice: 350000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 100000000,
+        monthlyRent: 950000,
+        maintenanceFee: 120000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_B_18,
+      },
+    },
+    {
+      id: 'CX-16',
+      neighborhoodId: 'sillim',
+      neighborhoodLabel: '⑥ 신림·봉천·벤처',
+      name: '신림역 최강타워',
+      typeLabel: '청년안심주택 (공공 79·민간 220)',
+      address: '관악구 남부순환로180길 6 (신림동 1745)',
+      exitInfo: '2·신림선 신림역 1번 도보 1~2분 (도림천 평지)',
+      builtAndUnits: '2023.07 · 총 299세대',
+      rentSummary: '17~18㎡ 5,500만/38만 [공고범위 예시] (공용 9만 · 관악 주거개선비 20만 연계)',
+      optimalTrack: '서울이자 90%(4,950만·2.47%, 2년+ 장기거주 확정 시)',
+      initCashWon: 5500000,
+      monthlyCostWon: 562817,
+      rirPct: 17.1,
+      verdict: 'A',
+      verdictBadge: 'A (1천 구간 5:5)',
+      hugRiskNote: '신림 1번 평지(3~6번 유흥 회피) · 도림천 차수판 및 민간 HUG 보증서 확인',
+      pinpointCheck: '1층·지하주차장 차수판 실물·HUG 보증서 만기 유선 조회·남부순환로 방음',
+      slotPreset: {
+        nickname: '[CX-16] 신림역 최강타워 (18㎡ 5,500/38만)',
+        neighborhoodId: 'sillim',
+        locationMemo: '2·신림선 신림역 1번 1~2분 평지 · 2023.07 신축 청년안심',
+        propertyType: 'youth_private',
+        officialPrice: 170000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 55000000,
+        monthlyRent: 380000,
+        maintenanceFee: 90000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_A_21,
+      },
+    },
+    {
+      id: 'CX-17',
+      neighborhoodId: 'sillim',
+      neighborhoodLabel: '⑥ 신림·봉천·벤처',
+      name: '센터스퀘어 서울대점',
+      typeLabel: '청년안심주택 (공공 89·민간 324)',
+      address: '관악구 신림로 99 (신림동 1747)',
+      exitInfo: '신림선 서울대벤처타운역 2번 도보 5~7분',
+      builtAndUnits: '2024.08 · 총 413세대',
+      rentSummary: '민간 22~28형 6,500만/70만 [공고확정] (공용 10만 · 월 91.2만 부담)',
+      optimalTrack: '서울이자 90%(5,850만) — SH 공공 89세대만 선별 공략 권장',
+      initCashWon: 6500000,
+      monthlyCostWon: 912143,
+      rirPct: 27.6,
+      verdict: 'B',
+      verdictBadge: 'B (환승·월세 부담)',
+      hugRiskNote: '선릉 2호선 환승 + 샛강 9일반 전용 통근 피로 · 민간 월세 70만 열위',
+      pinpointCheck: '출근 신림선 3량 혼잡도·신림역 2호선 환승시간·HUG 보증서 확인',
+      slotPreset: {
+        nickname: '[CX-17] 센터스퀘어 서울대점 (민간 6,500/70만)',
+        neighborhoodId: 'sillim',
+        locationMemo: '신림선 서울대벤처타운역 2번 5~7분 · 선릉 2호선 환승 필요',
+        propertyType: 'youth_private',
+        officialPrice: 185000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 65000000,
+        monthlyRent: 700000,
+        maintenanceFee: 100000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_B_18,
+      },
+    },
+    {
+      id: 'CX-18',
+      neighborhoodId: 'sillim',
+      neighborhoodLabel: '⑥ 신림·봉천·벤처',
+      name: 'BX201 (서울대청년안심)',
+      typeLabel: '청년안심주택 (공공 31·민간 170)',
+      address: '관악구 남부순환로224길 25 (봉천동 854-3)',
+      exitInfo: '★ 2호선 서울대입구역 1·2번 도보 1~2분 (봉천역 아님!)',
+      builtAndUnits: '2022.05 · 총 201세대',
+      rentSummary: '15형 5,500만/35만 [공고범위 예시] (수시 추가모집 · 공용 8.5만)',
+      optimalTrack: '2년+ 장기거주 확정 시 서울이자 90%(4,950만 · 단기 브릿지 투입 금지)',
+      initCashWon: 5500000,
+      monthlyCostWon: 527817,
+      rirPct: 16.0,
+      verdict: 'A',
+      verdictBadge: 'A (선릉 18분 초역세)',
+      hugRiskNote: '선릉 2호선 직통 17~19분 최강 · 단기 SH 청약 병행 시 생애 1회 카드 보존',
+      pinpointCheck: '15형 원룸 3m 실측·야간 상권 방음·민간 HUG 보증서 만기 유선 조회',
+      slotPreset: {
+        nickname: '[CX-18] BX201 서울대청년안심 (15㎡ 5,500/35만)',
+        neighborhoodId: 'sillim',
+        locationMemo: '2호선 서울대입구역 1·2번 도보 1~2분 (법정동 봉천동 팩트 교정)',
+        propertyType: 'youth_private',
+        officialPrice: 165000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 55000000,
+        monthlyRent: 350000,
+        maintenanceFee: 85000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_A_21,
+      },
+    },
+    {
+      id: 'CX-19',
+      neighborhoodId: 'seonjeongneung',
+      neighborhoodLabel: '⑦ 선정릉·선릉·역삼',
+      name: '삼성동 마에스트로',
+      typeLabel: '청년안심주택 (SH 공공 82·민간 217)',
+      address: '강남구 선릉로94길 15 (삼성동 140-32)',
+      exitInfo: '2·분당 선릉역 10번 도보 2분 (8번 약 200m)',
+      builtAndUnits: '2023년 · 총 299세대',
+      rentSummary: 'SH 공공 20㎡ 8,868만/30.9만 [공고확정] (민간 60% 1.44억/41~43.4만: 78.5~80.9만)',
+      optimalTrack: 'SH 공공 + 버팀목 80%(7,094만: 56.1만 / 소액 4천: 49.3만)',
+      initCashWon: 17740000,
+      monthlyCostWon: 561122,
+      rirPct: 17.0,
+      verdict: 'S',
+      verdictBadge: 'S (강남 SH 최강)',
+      hugRiskNote: 'SH 서울주택도시개발공사 공공 안전(0원) · 강남 #87 제외 · STAY.G 무료',
+      pinpointCheck: '공고상 임대인 SH 여부·선정릉 9급 도보 10분 동선·민간 HUG 유선 확인',
+      slotPreset: {
+        nickname: '[CX-19] 삼성동 마에스트로 (SH 공공 20㎡ · 선릉 2분)',
+        neighborhoodId: 'seonjeongneung',
+        locationMemo: '선릉역 10번 도보 2분 · SH 서울주택도시개발공사 공공임대 (보증리스크 0원)',
+        propertyType: 'public_rental',
+        officialPrice: 280000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 88680000,
+        monthlyRent: 309000,
+        maintenanceFee: 110000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_S_23,
+      },
+    },
+    {
+      id: 'CX-20',
+      neighborhoodId: 'seonjeongneung',
+      neighborhoodLabel: '⑦ 선정릉·선릉·역삼',
+      name: '선정릉역 모아엘가 퍼스트홈',
+      typeLabel: '청년안심주택 (공공 38·민간 245)',
+      address: '강남구 봉은사로 333 (논현동 278-4)',
+      exitInfo: '9급·분당 선정릉역 1번 도보 2분 (1·2번 평지)',
+      builtAndUnits: '2023.01.13 사용승인 · 총 283세대',
+      rentSummary: '14A 일반 50% 6,700만/31만 [공고확정] (상위평형 예시 1억/55만: 84.0만)',
+      optimalTrack: '서울이자 90%(14A 6,030만: 51.6만 / 상위 9,000만: 84.0만)',
+      initCashWon: 6700000,
+      monthlyCostWon: 516008,
+      rirPct: 15.6,
+      verdict: 'A',
+      verdictBadge: 'A (강남 양방향 최강)',
+      hugRiskNote: '여의도 9급 16~18분·선릉 도보 10분 · 14㎡ 극소형 주의 · 강남 #87은 일반대출 한정',
+      pinpointCheck: '14㎡ vs 상위평형 수납 실측·봉은사로 저층 방음·민간 HUG 보증서 조회',
+      slotPreset: {
+        nickname: '[CX-20] 선정릉역 모아엘가 퍼스트홈 (14A 6,700/31만)',
+        neighborhoodId: 'seonjeongneung',
+        locationMemo: '선정릉역 1번 도보 2분 · 2023.01.13 사용승인 · 여의도 9급 17분',
+        propertyType: 'youth_private',
+        officialPrice: 220000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 67000000,
+        monthlyRent: 310000,
+        maintenanceFee: 90000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: true,
+        isCorpLandlord: true,
+        redFlags: [],
+        qualityChecks: CK_A_21,
+      },
+    },
+    {
+      id: 'CX-21',
+      neighborhoodId: 'seonjeongneung',
+      neighborhoodLabel: '⑦ 선정릉·선릉·역삼',
+      name: '역삼역 센트럴푸르지오시티',
+      typeLabel: '대단지 오피스텔 (강남 한계 비교군)',
+      address: '강남구 언주로85길 32 (역삼동 719-24)',
+      exitInfo: '2호선 역삼역 1번 도보 6~9분 (선릉 12~15분)',
+      builtAndUnits: '2019.04 · 총 736실',
+      rentSummary: '17㎡ 월세 1,000/100만 [2026 참고범위](공용 15만) · 전세 1.9억(KB 90% 초과 위험)',
+      optimalTrack: '현금 월세(월 113.7만 · RIR 34.4%) — 타 권역+STAY.G 대비 월 69만 열위',
+      initCashWon: 10000000,
+      monthlyCostWon: 1136527,
+      rirPct: 34.4,
+      verdict: 'B',
+      verdictBadge: 'B (RIR 34.4% 한계)',
+      hugRiskNote: '전세 1.9억 KB 90% 초과 HUG 거절 위험 · 업무용/전입불가 시 대항력·세액공제 소멸',
+      pinpointCheck: '전세 시 KB 90%(1.75억↓) 대조·주거용 전입 명시·타 권역과 월 저축액 비교',
+      slotPreset: {
+        nickname: '[CX-21] 역삼역 센트럴푸르지오시티 (17㎡ 월세 1,000/100만)',
+        neighborhoodId: 'seonjeongneung',
+        locationMemo: '역삼역 1번 도보 6~9분 · 강남 일반 오피스텔 고비용 한계 비교군',
+        propertyType: 'officetel_kb',
+        officialPrice: 200000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 10000000,
+        monthlyRent: 1000000,
+        maintenanceFee: 150000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: CK_B_18,
+      },
+    },
+  ];
+
+  function filterRealComplexCatalog(opts) {
+    opts = opts || {};
+    const nb = opts.neighborhood || 'ALL';
+    const verdict = opts.verdict || 'ALL';
+    const q = String(opts.query || '').trim().toLowerCase();
+
+    const items = REAL_COMPLEX_IMJANG_CATALOG.filter((item) => {
+      if (nb !== 'ALL' && item.neighborhoodId !== nb) return false;
+      if (verdict === 'SA') {
+        if (item.verdict !== 'S' && item.verdict !== 'A') return false;
+      } else if (verdict !== 'ALL' && item.verdict !== verdict) {
+        return false;
+      }
+      if (q) {
+        const hay = [
+          item.id,
+          item.neighborhoodLabel,
+          item.name,
+          item.typeLabel,
+          item.address,
+          item.exitInfo,
+          item.rentSummary,
+          item.optimalTrack,
+          item.hugRiskNote,
+          item.verdictBadge,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const counts = { total: items.length, S: 0, A: 0, B: 0, X: 0 };
+    items.forEach((it) => {
+      if (counts[it.verdict] !== undefined) counts[it.verdict] += 1;
+    });
+    return { items, counts };
+  }
+
   return {
     CONSTANTS,
     PERSONA_FILES,
@@ -4545,6 +5544,7 @@
     IMJANG_QUALITY_CHECKS,
     IMJANG_NEIGHBORHOOD_META,
     IMJANG_SAMPLE_PRESETS,
+    REAL_COMPLEX_IMJANG_CATALOG,
     safeNum,
     floor10,
     calculatePayrollAndTax,
@@ -4557,5 +5557,6 @@
     evaluateImjangProperty,
     compareImjangProperties,
     buildBrowserImjangPrompt,
+    filterRealComplexCatalog,
   };
 });

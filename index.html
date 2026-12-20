@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWEET_HOME — 2026·2027 서울 청년 주거·금융·임장 올인원 라이브 포털</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy2: #1e293b;
+      --blue: #2563eb;
+      --green: #047857;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: linear-gradient(155deg, #0b1220 0%, #0f172a 55%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 18px 56px;
+    }
+    .hero {
+      border-left: 6px solid #3b82f6;
+      padding-left: 20px;
+      margin-bottom: 30px;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.3);
+      border: 1px solid #60a5fa;
+      color: #dbeafe;
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #60a5fa;
+    }
+    .card.c-green { border-top-color: #10b981; }
+    .card.c-amber { border-top-color: #f59e0b; }
+    .card.c-indigo { border-top-color: #818cf8; }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .card.c-green .cta { background: #047857; }
+    .card.c-amber .cta { background: #b45309; }
+    .card.c-indigo .cta { background: #4338ca; }
+    .summary-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .summary-box h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #93c5fd;
+    }
+    .doc-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .doc-link {
+      display: block;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.84rem;
+    }
+    .doc-link:hover { border-color: #60a5fa; }
+    .doc-link strong { display: block; color: #ffffff; margin-bottom: 2px; }
+    .doc-link span { font-size: 0.76rem; color: #94a3b8; }
+    .foot {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 28px;
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 1.5rem; }
+      .wrap { padding: 26px 14px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <span class="pill">SWEET_HOME · 2026-12-20 최종 검증 · GitHub Pages 라이브</span>
+      <h1>2026·2027 서울 청년 주거·금융·절세<br>&amp; 여의도×선릉 실제 단지 21선 임장 포털</h1>
+      <p class="sub">
+        1997년생 · 중소기업 신입 · 연봉 4,500만(과세 4,260만) · 여의도×선릉 양방향 출퇴근 기준.<br>
+        서버 포트 개방 없이 스마트폰·PC 브라우저에서 PPT 브리핑, .pptx 원본 다운로드, 7대 탭 시뮬레이터를 바로 사용할 수 있습니다.
+      </p>
+    </header>
+
+    <section class="cards" aria-label="핵심 바로가기">
+      <a class="card" href="./ppt/index.html">
+        <div>
+          <h2>📽️ 16장 종합 전략 웹 PPT</h2>
+          <p>핵심 결론 · 111건 정책 100% 증명 · 중기 90% 절세 함정 · 7대 권역 21개 실제 단지 실사 · 전세사기 0% 방어 · 5년 내집마련을 16장 슬라이드로 바로 열람합니다.</p>
+        </div>
+        <span class="cta">16장 웹 슬라이드 바로 열기 →</span>
+      </a>
+
+      <a class="card c-amber" href="./ppt/SWEET_HOME_%EC%84%9C%EC%9A%B8%EC%B2%AD%EB%85%84%EC%A3%BC%EA%B1%B0_%EC%9E%84%EC%9E%A5_%EC%A2%85%ED%95%A9%EC%A0%84%EB%9E%B5_%EB%B8%8C%EB%A6%AC%ED%95%91.pptx" download="SWEET_HOME_서울청년주거_임장_종합전략_브리핑.pptx">
+        <div>
+          <h2>📥 PowerPoint (.pptx) 원본 다운로드</h2>
+          <p>오프라인 열람·편집·발표·PDF 변환용 16장 PowerPoint 파일(발표자 노트에 공식 포털 URL 수록)을 즉시 내려받습니다.</p>
+        </div>
+        <span class="cta">.pptx 파일 바로 다운로드 ↓</span>
+      </a>
+
+      <a class="card c-green" href="./web/index.html">
+        <div>
+          <h2>🧮 7대 탭 웹 시뮬레이터 (21선 내장)</h2>
+          <p>본인 연봉·종잣돈 입력 → 10대 자격 · HUG 126%/90%/60% 권리분석 · 111건 필터 원장 · 21개 실제 단지 원클릭 A/B/C 비교까지 실시간 검산합니다.</p>
+        </div>
+        <span class="cta">웹 시뮬레이터 실행하기 →</span>
+      </a>
+    </section>
+
+    <section class="summary-box">
+      <h3>📚 검증 완료 원문 문서 (GitHub 렌더링)</h3>
+      <div class="doc-links">
+        <a class="doc-link" href="https://github.com/iamywl/SWEET_HOME/blob/main/personas/P11_%EC%97%AC%EC%9D%98%EB%8F%84%EC%84%A0%EB%A6%89_7%EB%8C%80%EA%B6%8C%EC%97%AD_%EC%8B%A4%EC%A0%9C%EB%8B%A8%EC%A7%8021%EC%84%A0_%EC%98%A8%EB%9D%BC%EC%9D%B8%EC%9E%84%EC%9E%A5_%EC%8B%A4%EC%82%AC%ED%8C%90%EB%8F%85%EB%A6%AC%ED%8F%AC%ED%8A%B8.md" target="_blank" rel="noopener noreferrer">
+          <strong>P11 21개 실제 단지 자율 임장 리포트</strong>
+          <span>7대 권역 × 3곳 = S6/A8/B5/X2 · 1원 검산 (신빙성 98/100)</span>
+        </a>
+        <a class="doc-link" href="https://github.com/iamywl/SWEET_HOME/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">
+          <strong>ROADMAP.md (종합 실행 로드맵)</strong>
+          <span>입사 D-day ~ 5년 내 집 마련 시간순 마스터 플랜</span>
+        </a>
+        <a class="doc-link" href="https://github.com/iamywl/SWEET_HOME/blob/main/COVERAGE_COMPLETENESS_PROOF.md" target="_blank" rel="noopener noreferrer">
+          <strong>111개 정책 100% 커버리지 증명서</strong>
+          <span>5대 계층 × 6대 수단 30셀 · 적격 69/69 (신빙성 99/100)</span>
+        </a>
+        <a class="doc-link" href="https://github.com/iamywl/SWEET_HOME/blob/main/personas/README.md" target="_blank" rel="noopener noreferrer">
+          <strong>11대 실전 페르소나 인덱스 (P01~P11)</strong>
+          <span>상황별 플레이북 · 의사결정 트리 · 6인 감사 기록</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="foot">
+      SWEET_HOME (기준일 2026-12-20) · 모든 문서·PPT·코드는 6대 페르소나 교차검토·로그 감사·신빙성 판정을 통과했습니다.
+    </footer>
+  </main>
+</body>
+</html>

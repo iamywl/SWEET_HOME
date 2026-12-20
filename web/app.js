@@ -7,6 +7,8 @@
   const IMJANG_STORAGE_KEY = 'sweet_home_imjang_v1';
   let activeImjangSlot = 0;
   let imjangHugTransferNotice = '';
+  let checklistCache = null;
+  let imjangSlotsCache = null;
 
   const PRESETS = {
     default: {
@@ -43,6 +45,7 @@
       chkGeunSaeng: false,
       chkRegLandlord: false,
       chkCorpLandlord: false,
+      chkHugCombined: true,
     },
     low_seed_prehire: {
       baseYear: '2026',
@@ -78,6 +81,7 @@
       chkGeunSaeng: false,
       chkRegLandlord: false,
       chkCorpLandlord: false,
+      chkHugCombined: true,
     },
     jeonse_independent: {
       baseYear: '2026',
@@ -113,6 +117,7 @@
       chkGeunSaeng: false,
       chkRegLandlord: false,
       chkCorpLandlord: false,
+      chkHugCombined: true,
     },
     seoul_safe_new: {
       baseYear: '2026',
@@ -148,6 +153,7 @@
       chkGeunSaeng: false,
       chkRegLandlord: false,
       chkCorpLandlord: false,
+      chkHugCombined: false,
     },
     career_raise: {
       baseYear: '2027',
@@ -183,6 +189,7 @@
       chkGeunSaeng: false,
       chkRegLandlord: false,
       chkCorpLandlord: false,
+      chkHugCombined: true,
     },
   };
 
@@ -197,6 +204,37 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function resolveDocUrl(href) {
+    if (!href || typeof href !== 'string') return '#';
+    const hashIdx = href.indexOf('#');
+    const pathPart = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+    const hashPart = hashIdx >= 0 ? href.slice(hashIdx + 1) : '';
+    if (
+      typeof window !== 'undefined' &&
+      window.location &&
+      window.location.hostname &&
+      window.location.hostname.endsWith('github.io') &&
+      pathPart.startsWith('../') &&
+      pathPart.endsWith('.md')
+    ) {
+      const encodedPath = pathPart
+        .slice(3)
+        .split('/')
+        .map((seg) => encodeURIComponent(seg))
+        .join('/');
+      return (
+        'https://github.com/iamywl/SWEET_HOME/blob/main/' +
+        encodedPath +
+        (hashPart ? '#' + encodeURIComponent(hashPart) : '')
+      );
+    }
+    return href;
+  }
+
+  function fmtManInput(val) {
+    return String(Number((E.safeNum(val, 0) / 10000).toFixed(2)));
   }
 
   function fmtWon(val) {
@@ -252,19 +290,20 @@
     return {
       baseYear: profile.baseYear,
       propertyType: $('propType').value,
-      officialPrice: Math.max(0, E.safeNum($('propOfficialPrice').value, 0)) * 10000,
-      seniorMortgage: Math.max(0, E.safeNum($('propSeniorMortgage').value, 0)) * 10000,
-      otherSeniorDeposits: Math.max(0, E.safeNum($('propOtherSenior').value, 0)) * 10000,
+      officialPrice: Math.round(Math.max(0, E.safeNum($('propOfficialPrice').value, 0)) * 10000),
+      seniorMortgage: Math.round(Math.max(0, E.safeNum($('propSeniorMortgage').value, 0)) * 10000),
+      otherSeniorDeposits: Math.round(Math.max(0, E.safeNum($('propOtherSenior').value, 0)) * 10000),
       vacantOrJuniorUnits: Math.max(0, Math.floor(E.safeNum($('propVacantUnits').value, 0))),
-      deposit: Math.max(0, E.safeNum($('propDeposit').value, 0)) * 10000,
-      loanAmount: Math.max(0, E.safeNum($('propLoanAmount').value, 0)) * 10000,
+      deposit: Math.round(Math.max(0, E.safeNum($('propDeposit').value, 0)) * 10000),
+      loanAmount: Math.round(Math.max(0, E.safeNum($('propLoanAmount').value, 0)) * 10000),
       days: Math.max(365, Math.floor(E.safeNum($('propDays').value, 730))),
-      monthlyRent: Math.max(0, E.safeNum($('propMonthlyRent').value, 0)) * 10000,
+      monthlyRent: Math.round(Math.max(0, E.safeNum($('propMonthlyRent').value, 0)) * 10000),
       isTrust: $('chkTrust').checked,
       isIllegal: $('chkIllegal').checked,
       isGeunSaeng: $('chkGeunSaeng').checked,
       isRegisteredLandlord: $('chkRegLandlord').checked,
       isCorpLandlord: $('chkCorpLandlord').checked,
+      isHugCombinedLoan: $('chkHugCombined') ? $('chkHugCombined').checked : true,
       hugDiscountEligible,
       seoulRefundEligible,
       youthEligible50M: seoulRefundEligible,
@@ -273,17 +312,23 @@
 
   function loadChecklistState() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        checklistCache = Object.assign({}, raw);
+        return checklistCache;
+      }
     } catch (_) {
-      return {};
+      // file://·사파리 개인정보 보호 모드 등 storage 차단 시 메모리 캐시 폴백
     }
+    return checklistCache ? Object.assign({}, checklistCache) : {};
   }
 
   function saveChecklistState(state) {
+    checklistCache = Object.assign({}, state || {});
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(checklistCache));
     } catch (_) {
-      // file:// 등에서 storage 차단 시 무시
+      // storage 차단 시 메모리 캐시(checklistCache) 유지
     }
   }
 
@@ -346,7 +391,7 @@
       },
       {
         id: 'prop_clauses',
-        text: `[계약서 특약 3종] ① 대출·HUG 반환보증 부결 시 계약금 전액 반환, ② 잔금 익일까지 근저당 등 권리변동 금지, ③ 전입신고·확정일자 협조 삽입.`,
+        text: `[본계약 필수 보호 특약 5종] ① 대출·HUG 반환보증 거절 시 계약 무효·계약금 전액 반환, ② 잔금 익일 24시 권리변동 금지(+채권적 한계 보완: 잔금 직전·익일 등기부+접수현황 0건 재열람), ③ 미납국세·지방세(법인 4대보험) 체납 시 해제(보증 1천 초과 단독 열람), ④ 임대기간 중 매매 14일 전 서면통지·바지임대인 승계 거부, ⑤ 반환채권 양도금지 특약 배제.`,
       },
       {
         id: 'seoul_free_expert',
@@ -381,7 +426,7 @@
     if (safety.effectiveRegisteredLandlord) {
       items.push({
         id: 'cond_reg_landlord',
-        text: `[조건부 · 등록임대/안심주택] 렌트홈·HUG 보증서 번호로 의무 임대보증금보증(임대인 75%·임차인 25%) 가입 여부 직접 확인, 미가입 시 민특법 제45조 제2항 해지권 행사 및 일부보증 동의서(제49조 제3항) 서명 금지.`,
+        text: `[조건부 · 등록임대/안심주택] 렌트홈·HUG(1566-9009) 보증서 번호로 의무 임대보증금보증(임대인 75%·임차인 25%) 가입 여부 및 1년 단위 보증 만료 30일 전 갱신 재확인(CX-06 교훈 · 2026.7.1 부채비율 90% 전환·신축 PF 근저당 확인). 미가입·미갱신 시 민특법 제45조 제2항 해지권 행사 및 일부보증·미가입 동의서(제49조 제3항·제7항) 서명 절대 금지.`,
       });
     }
 
@@ -424,7 +469,9 @@
     const c = E.CONSTANTS[profile.baseYear === 2027 ? 2027 : 2026];
 
     // Update official price label dynamically
-    if (propInput.propertyType === 'apartment') {
+    if (propInput.propertyType === 'public_rental') {
+      $('propOfficialLabel').textContent = 'SH/LH 공공임대 공고 참고가액 (만 원 · 보증리스크 0원)';
+    } else if (propInput.propertyType === 'apartment') {
       $('propOfficialLabel').textContent = '아파트 KB시세 하위평균가 (만 원 · 90% 룰 · 아파트 전용 요율)';
     } else if (propInput.propertyType === 'officetel_kb') {
       $('propOfficialLabel').textContent = '오피스텔 KB시세 하위평균가 (만 원 · 90% 룰 직접 적용)';
@@ -504,7 +551,7 @@
         <td>${badgeHtml(item.status)}</td>
         <td>${escapeHtml(item.cutoffText)}</td>
         <td><strong>${escapeHtml(item.marginText)}</strong><br>${escapeHtml(item.detail)}</td>
-        <td><a href="${escapeHtml(PERSONA_FILES[item.personaLink] || '../personas/README.md')}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.personaLink)}</a></td>
+        <td><a href="${escapeHtml(resolveDocUrl(PERSONA_FILES[item.personaLink] || '../personas/README.md'))}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.personaLink)}</a></td>
       </tr>`
       )
       .join('');
@@ -517,7 +564,9 @@
         ? 'alert-warn'
         : 'alert-fail';
     const bannerTitle =
-      safety.verdict === 'SAFE_PASS'
+      safety.isPublicRental && safety.verdict === 'SAFE_PASS'
+        ? '✅ SH/LH 공공임대주택 — 공공임대인 직접 임대 (민간 보증리스크 0원 · 반환보증료 0원)'
+        : safety.verdict === 'SAFE_PASS'
         ? '✅ HUG 반환보증 · 권리분석 통과 (계약 전 등기부·건축물대장 실물 재확인 필수)'
         : safety.verdict === 'CAUTION_PASS'
         ? '⚠️ 조건부 통과 — 아래 임대인·매물 유형 주의사항을 반드시 확인하세요'
@@ -525,11 +574,16 @@
     const transferNoticeHtml = imjangHugTransferNotice
       ? `<div class="alert alert-warn"><strong>${escapeHtml(imjangHugTransferNotice)}</strong></div>`
       : '';
+    const infoNotesListHtml =
+      Array.isArray(safety.infoNotes) && safety.infoNotes.length
+        ? '<ul>' + safety.infoNotes.map((n) => `<li>ℹ️ ${escapeHtml(n)}</li>`).join('') + '</ul>'
+        : '';
     $('hugVerdictBanner').innerHTML = `${transferNoticeHtml}
       <div class="alert ${bannerClass}">
         <strong>${escapeHtml(bannerTitle)}</strong>
         ${safety.blockers.length ? '<ul>' + safety.blockers.map((b) => `<li>${escapeHtml(b)}</li>`).join('') + '</ul>' : ''}
         ${safety.warnings.length ? '<ul>' + safety.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('') + '</ul>' : ''}
+        ${infoNotesListHtml}
       </div>`;
 
     const seniorSubText =
@@ -565,7 +619,12 @@
         <div class="kpi-sub">반환보증 ${escapeHtml(fmtWon(safety.netReturnFee))} + 특약 ${escapeHtml(fmtWon(safety.loanSpecialFee))}</div>
       </div>`;
 
-    if (safety.hasStructuralBlocker) {
+    if (safety.isPublicRental && safety.verdict === 'SAFE_PASS') {
+      $('hugAdviceBox').innerHTML = `
+        <div class="alert alert-pass">
+          <strong>SH 서울주택도시개발공사·LH 공공임대주택 안내:</strong> 공공주택사업자가 임대인이므로 민간 HUG 반환보증 가입 및 서울시 40만 원 환급 대상이 아니며(실부담 0원), 전세대출은 <strong>청년전용 버팀목(HF 보증 80%)</strong> 경로만 이용 가능합니다(서울시 이자지원·#03 보증부월세대출 취급 불가).
+        </div>`;
+    } else if (safety.hasStructuralBlocker) {
       $('hugAdviceBox').innerHTML = `
         <div class="alert alert-fail">
           <strong>🚨 구조적 거절 사유 존재 — 보증금 감액만으로 HUG 가입 해결 불가 (계약 포기 필수)</strong><br>
@@ -596,29 +655,35 @@
         </div>`;
     }
 
-    const rateTypeDesc =
-      propInput.propertyType === 'apartment'
-        ? '2025.03.31 개편 아파트 전용 요율 · 10원 미만 절사'
-        : propInput.propertyType === 'youth_private'
-        ? '민간임대 법인(BBB- 90%↓) 대표 예시 요율 · 10원 미만 절사'
-        : '2025.03.31 개편 기타주택 요율 · 10원 미만 절사';
+    const rateTypeDesc = safety.isPublicRental
+      ? 'SH/LH 공공임대주택 — 민간 HUG 반환보증 불필요 (0%)'
+      : propInput.propertyType === 'apartment'
+      ? '2025.03.31 개편 아파트 전용 요율 · 10원 미만 절사'
+      : propInput.propertyType === 'youth_private'
+      ? '민간임대 법인(BBB- 90%↓) 대표 예시 요율 · 10원 미만 절사'
+      : '2025.03.31 개편 기타주택 요율 · 10원 미만 절사';
 
-    const rawFeeDesc =
-      propInput.propertyType === 'youth_private'
-        ? '민간 청년안심주택 법인 의무보증 총액 기준'
-        : propInput.propertyType === 'apartment'
-        ? '아파트 보증금 구간·부채비율 기준'
-        : safety.effectiveRegisteredLandlord
-        ? '등록임대사업자 의무보증 총액 기준 (선순위 개인 할증 미적용)'
-        : '기타주택 보증금 구간·부채비율 기준';
+    const rawFeeDesc = safety.isPublicRental
+      ? '공공임대주택은 민간 반환보증 가입 불필요 (0원)'
+      : propInput.propertyType === 'youth_private'
+      ? '민간 청년안심주택 법인 의무보증 총액 기준'
+      : propInput.propertyType === 'apartment'
+      ? '아파트 보증금 구간·부채비율 기준'
+      : safety.effectiveRegisteredLandlord
+      ? '등록임대사업자 의무보증 총액 기준 (선순위 개인 할증 미적용)'
+      : '기타주택 보증금 구간·부채비율 기준';
 
-    const tenantShareDesc = safety.effectiveRegisteredLandlord
+    const tenantShareDesc = safety.isPublicRental
+      ? '공공임대인 직접 임대 — 임차인 반환보증료 부담 0원'
+      : safety.effectiveRegisteredLandlord
       ? `등록임대 의무보증 법정 분담: 임차인 25% (${fmtWon(safety.tenantFeeBeforeSupport)}) · 임대인 75% (${fmtWon(safety.landlordFeeShare)})`
       : safety.hugDiscountEligible
       ? '무주택·연소득 5,000만 이하 HUG 60% 할인 적용 (청약홈 무주택 확인서 필수 · 연령 무관)'
       : 'HUG 60% 할인 미적용 (연소득 5,000만 초과 또는 무주택 세대주 요건 미충족 → 기본 보증료 전액 부담)';
 
-    const refundDesc = safety.effectiveRegisteredLandlord
+    const refundDesc = safety.isPublicRental
+      ? 'SH/LH 공공임대주택은 민간 반환보증료가 없어 서울시 40만 원 환급 대상 제외 (0원)'
+      : safety.effectiveRegisteredLandlord
       ? '⚠️ 등록임대사업자·민간 청년안심주택 매물은 서울시·국토부 보증료 환급 원천 제외'
       : !safety.seoulRefundEligible
       ? '만 19~39세·무주택 세대주·연소득 5,000만 이하 요건 미충족으로 환급 제외'
@@ -626,7 +691,11 @@
       ? '보증금 3억 원 초과 또는 HUG 보증 거절 상태로 환급 불가'
       : '만 19~39세·보증금 3억·연소득 5,000만 이하 일반 임대인 대상 (동일구 2년 내 이전 재지원 제한)';
 
-    const specialFeeDesc = safety.effectiveCorpLandlord
+    const specialFeeDesc = safety.isPublicRental
+      ? 'SH/LH 공공임대주택은 HUG 안심결합 미적용 — 특약보증료 0원 (버팀목 HF 보증 경로)'
+      : !propInput.isHugCombinedLoan
+      ? 'HF 전세대출보증·서울시 이자지원 등 HUG 안심결합 미적용 — 특약보증료 0원'
+      : safety.effectiveCorpLandlord
       ? '법인 임대인·민간 청년안심주택은 HUG 안심대출 결합 불가 (대출특약보증료 0원 → HF 전세대출보증 경로)'
       : '대출금 × 수도권 보증비율 80% × 연 0.031% (60% 할인·40만 환급 미적용)';
 
@@ -731,7 +800,7 @@
       .map(
         (p) => `
       <div class="alert alert-pass" style="margin-bottom:8px;">
-        <span class="badge badge-info">${escapeHtml(p.badge)}</span> <strong><a href="${escapeHtml(p.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.id)} 상세 가이드 열기</a></strong><br>
+        <span class="badge badge-info">${escapeHtml(p.badge)}</span> <strong><a href="${escapeHtml(resolveDocUrl(p.file))}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.id)} 상세 가이드 열기</a></strong><br>
         <span>${escapeHtml(p.reason)}</span>
       </div>`
       )
@@ -748,7 +817,7 @@
         <td><strong>${escapeHtml(n.marketRent)}</strong><br>${escapeHtml(n.caution)}<br><small>추천: ${n.bestPersonas
           .map(
             (pid) =>
-              `<a href="${escapeHtml(PERSONA_FILES[pid])}" target="_blank" rel="noopener noreferrer">${escapeHtml(pid)}</a>`
+              `<a href="${escapeHtml(resolveDocUrl(PERSONA_FILES[pid]))}" target="_blank" rel="noopener noreferrer">${escapeHtml(pid)}</a>`
           )
           .join(' · ')}</small></td>
       </tr>`
@@ -780,7 +849,7 @@
         raw.length === 3 &&
         raw.every((s) => s && typeof s === 'object' && !Array.isArray(s))
       ) {
-        return raw.map((s, idx) =>
+        const normalized = raw.map((s, idx) =>
           Object.assign({}, defaults[idx], s, {
             slotId: ['A', 'B', 'C'][idx],
             isTrust: Boolean(s.isTrust),
@@ -796,18 +865,41 @@
               : [],
           })
         );
+        imjangSlotsCache = normalized.map((s) =>
+          Object.assign({}, s, {
+            redFlags: s.redFlags.slice(),
+            qualityChecks: s.qualityChecks.slice(),
+          })
+        );
+        return normalized;
       }
     } catch (_) {
-      // ignore storage errors
+      // storage 차단 환경(iOS 사파리 개인정보 보호·인앱 웹뷰 등)은 메모리 캐시 폴백
+    }
+    if (Array.isArray(imjangSlotsCache) && imjangSlotsCache.length === 3) {
+      return imjangSlotsCache.map((s) =>
+        Object.assign({}, s, {
+          redFlags: (s.redFlags || []).slice(),
+          qualityChecks: (s.qualityChecks || []).slice(),
+        })
+      );
     }
     return defaults;
   }
 
   function saveImjangSlots(slots) {
+    imjangSlotsCache = Array.isArray(slots)
+      ? slots.map((s) =>
+          Object.assign({}, s, {
+            redFlags: Array.isArray(s.redFlags) ? s.redFlags.slice() : [],
+            qualityChecks: Array.isArray(s.qualityChecks) ? s.qualityChecks.slice() : [],
+          })
+        )
+      : null;
     try {
       localStorage.setItem(IMJANG_STORAGE_KEY, JSON.stringify(slots));
     } catch (_) {
-      // ignore storage errors
+      // storage 차단 시 메모리 캐시(imjangSlotsCache) 유지
     }
   }
 
@@ -816,7 +908,9 @@
     const labelEl = $('imjOfficialLabel');
     if (!typeEl || !labelEl) return;
     const t = typeEl.value;
-    if (t === 'apartment') {
+    if (t === 'public_rental') {
+      labelEl.textContent = 'SH/LH 공공임대 공고 참고가액 (만 원 · 보증리스크 0원)';
+    } else if (t === 'apartment') {
       labelEl.textContent = '아파트 KB시세 하위평균가 (만 원 · 90% 룰)';
     } else if (t === 'officetel_kb') {
       labelEl.textContent = '오피스텔 KB시세 하위평균가 (만 원 · 90% 룰)';
@@ -834,13 +928,13 @@
     $('imjNeighborhood').value = slot.neighborhoodId || 'yeomchang';
     $('imjLocationMemo').value = slot.locationMemo || '';
     $('imjPropType').value = slot.propertyType || 'officetel_kb';
-    $('imjOfficialPrice').value = String(Math.round(E.safeNum(slot.officialPrice, 0) / 10000));
-    $('imjSeniorMortgage').value = String(Math.round(E.safeNum(slot.seniorMortgage, 0) / 10000));
-    $('imjOtherSenior').value = String(Math.round(E.safeNum(slot.otherSeniorDeposits, 0) / 10000));
+    $('imjOfficialPrice').value = fmtManInput(slot.officialPrice);
+    $('imjSeniorMortgage').value = fmtManInput(slot.seniorMortgage);
+    $('imjOtherSenior').value = fmtManInput(slot.otherSeniorDeposits);
     $('imjVacantUnits').value = String(Math.max(0, Math.floor(E.safeNum(slot.vacantOrJuniorUnits, 0))));
-    $('imjDeposit').value = String(Math.round(E.safeNum(slot.deposit, 0) / 10000));
-    $('imjMonthlyRent').value = String(Math.round(E.safeNum(slot.monthlyRent, 0) / 10000));
-    $('imjMaintenanceFee').value = String(Math.round(E.safeNum(slot.maintenanceFee, 0) / 10000));
+    $('imjDeposit').value = fmtManInput(slot.deposit);
+    $('imjMonthlyRent').value = fmtManInput(slot.monthlyRent);
+    $('imjMaintenanceFee').value = fmtManInput(slot.maintenanceFee);
     $('imjChkRegLandlord').checked = Boolean(slot.isRegisteredLandlord);
     $('imjChkCorpLandlord').checked = Boolean(slot.isCorpLandlord);
     $('imjChkTrust').checked = Boolean(slot.isTrust);
@@ -858,13 +952,13 @@
       neighborhoodId: $('imjNeighborhood').value,
       locationMemo: $('imjLocationMemo').value.trim(),
       propertyType: $('imjPropType').value,
-      officialPrice: Math.max(0, E.safeNum($('imjOfficialPrice').value, 0)) * 10000,
-      seniorMortgage: Math.max(0, E.safeNum($('imjSeniorMortgage').value, 0)) * 10000,
-      otherSeniorDeposits: Math.max(0, E.safeNum($('imjOtherSenior').value, 0)) * 10000,
+      officialPrice: Math.round(Math.max(0, E.safeNum($('imjOfficialPrice').value, 0)) * 10000),
+      seniorMortgage: Math.round(Math.max(0, E.safeNum($('imjSeniorMortgage').value, 0)) * 10000),
+      otherSeniorDeposits: Math.round(Math.max(0, E.safeNum($('imjOtherSenior').value, 0)) * 10000),
       vacantOrJuniorUnits: Math.max(0, Math.floor(E.safeNum($('imjVacantUnits').value, 0))),
-      deposit: Math.max(0, E.safeNum($('imjDeposit').value, 0)) * 10000,
-      monthlyRent: Math.max(0, E.safeNum($('imjMonthlyRent').value, 0)) * 10000,
-      maintenanceFee: Math.max(0, E.safeNum($('imjMaintenanceFee').value, 0)) * 10000,
+      deposit: Math.round(Math.max(0, E.safeNum($('imjDeposit').value, 0)) * 10000),
+      monthlyRent: Math.round(Math.max(0, E.safeNum($('imjMonthlyRent').value, 0)) * 10000),
+      maintenanceFee: Math.round(Math.max(0, E.safeNum($('imjMaintenanceFee').value, 0)) * 10000),
       isTrust: $('imjChkTrust').checked,
       isIllegal: $('imjChkIllegal').checked,
       isGeunSaeng: $('imjChkGeunSaeng').checked,
@@ -919,6 +1013,7 @@
       .concat(
         (activeEval.safety.blockers || []).map((b) => `<li>🚨 [HUG 차단] ${escapeHtml(b)}</li>`),
         (activeEval.safety.warnings || []).map((w) => `<li>⚠️ [권리·보증 주의] ${escapeHtml(w)}</li>`),
+        (activeEval.safety.infoNotes || []).map((n) => `<li>ℹ️ [실무 확인] ${escapeHtml(n)}</li>`),
         (activeEval.loanWarnings || []).map((lw) => `<li>💡 [금융·자금 안내] ${escapeHtml(lw)}</li>`)
       );
 
@@ -1094,6 +1189,12 @@
       { title: '서울시 1인가구 안심계약', url: 'https://1in.seoul.go.kr', sub: `${activeEval.neighborhoodMeta.district} 주거안심매니저 무료 동행 예약` },
       { title: '서울주거포털 전세가격 상담', url: 'https://housing.seoul.go.kr', sub: '감정평가사 무료 시세 검증 (2영업일)' },
     ];
+    if (activeSlot.propertyType === 'public_rental' || activeSlot.propertyType === 'youth_private') {
+      portals.unshift(
+        { title: 'SH 서울주택도시개발공사', url: 'https://www.i-sh.co.kr', sub: '공공임대·행복주택·안심주택 공식 모집공고 원문 확인' },
+        { title: '서울시 청년안심주택 SOCO', url: 'https://soco.seoul.go.kr/youth/main/main.do', sub: '단지별 공공/민간 구분·임대료 공고확정표 조회' }
+      );
+    }
     $('imjangPortalLinks').innerHTML = portals
       .map(
         (p) =>
@@ -1146,7 +1247,7 @@
         const docLinksHtml = (item.docLinks || [])
           .map(
             (d) =>
-              `<a href="${escapeHtml(d.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(d.label)}</a>`
+              `<a href="${escapeHtml(resolveDocUrl(d.href))}" target="_blank" rel="noopener noreferrer">${escapeHtml(d.label)}</a>`
           )
           .join('');
 
@@ -1262,7 +1363,99 @@
     renderAll();
   }
 
+  function renderRealComplexTable() {
+    const nbEl = $('cxNeighborhood');
+    const vEl = $('cxVerdict');
+    const qEl = $('cxSearch');
+    const metaEl = $('cxResultMeta');
+    const bodyEl = $('realComplexTableBody');
+    if (!nbEl || !vEl || !qEl || !metaEl || !bodyEl) return;
+
+    const filtered = E.filterRealComplexCatalog({
+      neighborhood: nbEl.value,
+      verdict: vEl.value,
+      query: qEl.value,
+    });
+    const c = filtered.counts;
+
+    metaEl.innerHTML = `
+      <span>표시 중: <strong>${c.total} / ${E.REAL_COMPLEX_IMJANG_CATALOG.length}곳</strong></span>
+      <span class="badge badge-pass">S 최우선 ${c.S}곳</span>
+      <span class="badge badge-info">A 우수 ${c.A}곳</span>
+      <span class="badge badge-warn">B 조건부 ${c.B}곳</span>
+      <span class="badge badge-fail">X 경보 ${c.X}곳</span>`;
+
+    if (filtered.items.length === 0) {
+      bodyEl.innerHTML =
+        '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">조건에 맞는 실제 단지가 없습니다. 필터를 초기화하거나 다른 검색어를 입력하세요.</td></tr>';
+      return;
+    }
+
+    bodyEl.innerHTML = filtered.items
+      .map((item) => {
+        const vBadgeClass =
+          item.verdict === 'S'
+            ? 'badge-pass'
+            : item.verdict === 'A'
+            ? 'badge-info'
+            : item.verdict === 'B'
+            ? 'badge-warn'
+            : 'badge-fail';
+        const costCell =
+          item.verdict === 'X'
+            ? '<span class="badge badge-fail">민간 진입 금지(X)</span><br><small>SH 공공분 별도 분리</small>'
+            : `<strong>${escapeHtml(fmtWon(item.monthlyCostWon))}</strong><br><small>RIR ${escapeHtml(item.rirPct.toFixed(1))}% · 초기 ${escapeHtml(fmtMan(item.initCashWon))}</small>`;
+
+        return `
+      <tr class="${item.verdict === 'X' ? 'tr-danger' : ''}">
+        <td><strong>${escapeHtml(item.id)}</strong><br><span class="badge ${vBadgeClass}">${escapeHtml(item.verdictBadge)}</span></td>
+        <td><small>${escapeHtml(item.neighborhoodLabel)}</small><br><strong>${escapeHtml(item.name)}</strong><br><small>${escapeHtml(item.typeLabel)}</small></td>
+        <td>${escapeHtml(item.exitInfo)}<br><small>${escapeHtml(item.builtAndUnits)}</small></td>
+        <td>${escapeHtml(item.rentSummary)}<br><small>${escapeHtml(item.optimalTrack)}</small></td>
+        <td class="num">${costCell}</td>
+        <td>${escapeHtml(item.hugRiskNote)}<br><small>체크: ${escapeHtml(item.pinpointCheck)}</small></td>
+        <td>
+          <div class="cx-slot-btns">
+            <button type="button" class="cx-load-btn" data-cx-id="${escapeHtml(item.id)}" data-target-slot="0" title="매물 A 슬롯에 대입">A</button>
+            <button type="button" class="cx-load-btn" data-cx-id="${escapeHtml(item.id)}" data-target-slot="1" title="매물 B 슬롯에 대입">B</button>
+            <button type="button" class="cx-load-btn" data-cx-id="${escapeHtml(item.id)}" data-target-slot="2" title="매물 C 슬롯에 대입">C</button>
+          </div>
+        </td>
+      </tr>`;
+      })
+      .join('');
+  }
+
+  function loadComplexIntoSlot(cxId, slotIdx) {
+    const item = E.REAL_COMPLEX_IMJANG_CATALOG.find((x) => x.id === cxId);
+    if (!item || !item.slotPreset) return;
+    const idx = Math.max(0, Math.min(2, Number(slotIdx) || 0));
+    const slots = loadImjangSlots();
+    slots[idx] = Object.assign({}, item.slotPreset, {
+      slotId: ['A', 'B', 'C'][idx],
+      redFlags: (item.slotPreset.redFlags || []).slice(),
+      qualityChecks: (item.slotPreset.qualityChecks || []).slice(),
+    });
+    saveImjangSlots(slots);
+    activeImjangSlot = idx;
+    syncImjangFormFromSlot(slots[idx]);
+    renderImjangTab();
+    const banner = $('imjangVerdictBanner');
+    if (banner && banner.scrollIntoView) {
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
   function init() {
+    // Rewrite static relative .md links to GitHub Blob when hosted on github.io
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const rawHref = a.getAttribute('href');
+      const resolved = resolveDocUrl(rawHref);
+      if (resolved !== rawHref) {
+        a.setAttribute('href', resolved);
+      }
+    });
+
     // Tabs with WAI-ARIA aria-selected sync
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1395,19 +1588,22 @@
       const profile = readProfileInput();
       const evalRes = E.evaluateImjangProperty(cur, profile);
       $('propType').value = cur.propertyType;
-      $('propOfficialPrice').value = String(Math.round(cur.officialPrice / 10000));
-      $('propSeniorMortgage').value = String(Math.round(cur.seniorMortgage / 10000));
-      $('propOtherSenior').value = String(Math.round(cur.otherSeniorDeposits / 10000));
+      $('propOfficialPrice').value = fmtManInput(cur.officialPrice);
+      $('propSeniorMortgage').value = fmtManInput(cur.seniorMortgage);
+      $('propOtherSenior').value = fmtManInput(cur.otherSeniorDeposits);
       $('propVacantUnits').value = String(cur.vacantOrJuniorUnits);
-      $('propDeposit').value = String(Math.round(cur.deposit / 10000));
-      $('propLoanAmount').value = String(Math.round(evalRes.estimatedLoan / 10000));
-      $('propMonthlyRent').value = String(Math.round(cur.monthlyRent / 10000));
+      $('propDeposit').value = fmtManInput(cur.deposit);
+      $('propLoanAmount').value = fmtManInput(evalRes.estimatedLoan);
+      $('propMonthlyRent').value = fmtManInput(cur.monthlyRent);
       $('propDays').value = '730';
       $('chkTrust').checked = Boolean(cur.isTrust);
       $('chkIllegal').checked = Boolean(cur.isIllegal);
       $('chkGeunSaeng').checked = Boolean(cur.isGeunSaeng);
       $('chkRegLandlord').checked = Boolean(cur.isRegisteredLandlord);
       $('chkCorpLandlord').checked = Boolean(cur.isCorpLandlord);
+      if ($('chkHugCombined')) {
+        $('chkHugCombined').checked = Boolean(evalRes.isHugCombinedLoan);
+      }
 
       const curRedFlags = Array.isArray(cur.redFlags) ? cur.redFlags : [];
       const hasRf0102 = curRedFlags.includes('RF-01') || curRedFlags.includes('RF-02');
@@ -1490,6 +1686,32 @@
       }
     });
 
+    // Tab 7: 21 Real Complexes Catalog filters & 1-click A/B/C loader
+    if ($('cxNeighborhood')) {
+      $('cxNeighborhood').addEventListener('change', renderRealComplexTable);
+    }
+    if ($('cxVerdict')) {
+      $('cxVerdict').addEventListener('change', renderRealComplexTable);
+    }
+    if ($('cxSearch')) {
+      $('cxSearch').addEventListener('input', renderRealComplexTable);
+    }
+    if ($('btnResetCxFilter')) {
+      $('btnResetCxFilter').addEventListener('click', () => {
+        $('cxNeighborhood').value = 'ALL';
+        $('cxVerdict').value = 'ALL';
+        $('cxSearch').value = '';
+        renderRealComplexTable();
+      });
+    }
+    if ($('realComplexTableBody')) {
+      $('realComplexTableBody').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.cx-load-btn');
+        if (!btn) return;
+        loadComplexIntoSlot(btn.dataset.cxId, Number(btn.dataset.targetSlot));
+      });
+    }
+
     // Buttons
     $('btnPrint').addEventListener('click', () => window.print());
     $('btnResetChecklist').addEventListener('click', () => {
@@ -1499,6 +1721,7 @@
 
     renderAll();
     renderCoverageTab();
+    renderRealComplexTable();
   }
 
   if (document.readyState === 'loading') {

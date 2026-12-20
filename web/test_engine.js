@@ -876,7 +876,7 @@ test('여의도×선릉 9대 통근 조합 동점 역전 0건 및 핵심 권역 
 
 // 30. 페르소나 매칭 검증 (5,000만 초과 P9 1순위 & P2 제외, 3,600만 P2 포함, COFIX 동적 금리)
 test('페르소나 매칭: 연 5,000만 초과 P9 최우선·P2 제외, 3,600만 P2 포함, COFIX 동적 반영', () => {
-  assert.strictEqual(Object.keys(E.PERSONA_FILES).length, 10);
+  assert.strictEqual(Object.keys(E.PERSONA_FILES).length, 11);
 
   // 1) 연봉 5,400만(과세 5,160만 > 5,000만): P9 1위 & P2 미포함
   const highInput = {
@@ -1569,9 +1569,10 @@ test('[P0-4] compareImjangProperties: physicalGrade=DROP(64점) 매물이 PASS/H
 test('[P1-1] 권역 출구·자치구 단서 교정 및 commuteScore 순수 통근 산출(low_cost 전환 시 선정릉 통근점수 불변)', () => {
   const m = E.IMJANG_NEIGHBORHOOD_META;
   assert.ok(m.sillim.exits.includes('1·2·7·8번'));
+  assert.ok(m.sillim.exits.includes('서울대입구역 1·2번'));
   assert.ok(m.noryangjin.exits.includes('4·6번'));
-  assert.ok(m.yeongdeungpo_gucheong.bonus.includes('환산 9,500만↓'));
-  assert.ok(m.dangsan.bonus.includes('환산 9,500만↓'));
+  assert.ok(m.yeongdeungpo_gucheong.bonus.includes('환산 9,500만 미만'));
+  assert.ok(m.dangsan.bonus.includes('환산 9,500만 미만'));
   assert.ok(m.seonjeongneung.bonus.includes('중복 불가'));
 
   const seonProp = {
@@ -1598,6 +1599,286 @@ test('[P1-1] 권역 출구·자치구 단서 교정 및 commuteScore 순수 통�
     'low_cost 전환 시 선정릉 commuteScore 불변 (비용 이중반영 제거)'
   );
   assert.ok(evalBal.scores.commuteScore >= 10, '여의도 19분·선릉 6분 선정릉 순수 통근 점수 정상 산출');
+});
+
+// 47. P11 실제 단지 21선 카탈로그 구조(7권역×3곳, S6/A8/B5/X2) 및 필터링 검증
+test('REAL_COMPLEX_IMJANG_CATALOG 21선(7권역×3곳, S6/A8/B5/X2) 및 filterRealComplexCatalog 정확성', () => {
+  assert.strictEqual(E.REAL_COMPLEX_IMJANG_CATALOG.length, 21);
+  const all = E.filterRealComplexCatalog({});
+  assert.deepStrictEqual(all.counts, { total: 21, S: 6, A: 8, B: 5, X: 2 });
+
+  const nbCounts = {};
+  E.REAL_COMPLEX_IMJANG_CATALOG.forEach((item, idx) => {
+    assert.strictEqual(item.id, `CX-${String(idx + 1).padStart(2, '0')}`);
+    assert.ok(E.IMJANG_NEIGHBORHOOD_META[item.neighborhoodId], `${item.id} valid neighborhoodId`);
+    nbCounts[item.neighborhoodId] = (nbCounts[item.neighborhoodId] || 0) + 1;
+  });
+  assert.strictEqual(Object.keys(nbCounts).length, 7);
+  Object.values(nbCounts).forEach((cnt) => assert.strictEqual(cnt, 3));
+
+  assert.strictEqual(E.filterRealComplexCatalog({ verdict: 'SA' }).items.length, 14);
+  assert.strictEqual(E.filterRealComplexCatalog({ verdict: 'X' }).items.length, 2);
+  assert.strictEqual(E.filterRealComplexCatalog({ neighborhood: 'wangsimni' }).items.length, 3);
+  const q1 = E.filterRealComplexCatalog({ query: '효성해링턴' });
+  assert.strictEqual(q1.items.length, 1);
+  assert.strictEqual(q1.items[0].id, 'CX-01');
+  const q2 = E.filterRealComplexCatalog({ query: '사당역 코브' });
+  assert.strictEqual(q2.items.length, 1);
+  assert.strictEqual(q2.items[0].verdict, 'X');
+});
+
+// 48. P11 디스크 마스터 표 21개 단지 ID · 등급(S/A/B/X) 1:1 동기화 검증
+test('P11 실사 리포트 제2-1장 마스터 판독표 21선 ID 및 등급 1:1 일치 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const p11Path = path.resolve(__dirname, E.PERSONA_FILES.P11);
+  assert.ok(fs.existsSync(p11Path), 'P11 file must exist');
+  const md = fs.readFileSync(p11Path, 'utf8');
+  const sec2 = md.split('### 2-1.')[1].split('### 2-2.')[0];
+  const parsed = [];
+  sec2.split('\n').forEach((line) => {
+    if (line.startsWith('| `CX-')) {
+      const parts = line
+        .trim()
+        .replace(/^\||\|$/g, '')
+        .split('|')
+        .map((s) => s.trim());
+      const id = parts[0].replace(/`/g, '');
+      const verdictMatch = parts[9].match(/\*\*([SABX])\*\*/);
+      assert.ok(verdictMatch, `Verdict match missing on ${id}`);
+      parsed.push({ id, verdict: verdictMatch[1] });
+    }
+  });
+  assert.strictEqual(parsed.length, 21);
+  parsed.forEach((row, idx) => {
+    assert.strictEqual(E.REAL_COMPLEX_IMJANG_CATALOG[idx].id, row.id);
+    assert.strictEqual(E.REAL_COMPLEX_IMJANG_CATALOG[idx].verdict, row.verdict);
+  });
+});
+
+// 49. 21개 단지 slotPreset 전원 evaluateImjangProperty 호환성 & X 경보 즉시 계약금지 검증
+test('21개 실제 단지 slotPreset evaluateImjangProperty 호환성 · X 2곳 CONTRACT_FORBIDDEN · S 6곳 정상 통과', () => {
+  const prof = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 45000000,
+    emergencyReserve: 2000000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+  };
+  E.REAL_COMPLEX_IMJANG_CATALOG.forEach((item) => {
+    const res = E.evaluateImjangProperty(item.slotPreset, prof);
+    assert.ok(Number.isFinite(res.totalImjangScore), `${item.id} finite score`);
+    assert.ok(Number.isFinite(res.netMonthlyHousingCost), `${item.id} finite monthly cost`);
+    if (item.verdict === 'X') {
+      assert.strictEqual(res.isDisqualified, true, `${item.id} must be disqualified`);
+      assert.strictEqual(res.finalGrade, 'CONTRACT_FORBIDDEN', `${item.id} must be CONTRACT_FORBIDDEN`);
+    } else if (item.verdict === 'S') {
+      assert.strictEqual(res.isDisqualified, false, `${item.id} S-grade preset must not be disqualified`);
+    }
+  });
+});
+
+// 50. 21선 카탈로그 금지 패턴 0건 & 2025.7.1 청년안심 무이자 종료 정합화 검증
+test('21선 카탈로그 금지 패턴 0건 · 구 무이자 2025.7.1 신규 종료 문구 정합화 검증', () => {
+  const serialized = JSON.stringify(E.REAL_COMPLEX_IMJANG_CATALOG);
+  ['vertexaisearch', 'grounding-api-redirect', '서울주택도시공사', 'http://'].forEach((bad) => {
+    assert.ok(!serialized.includes(bad), `Banned substring in REAL_COMPLEX_IMJANG_CATALOG: ${bad}`);
+  });
+  const prof = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 50000000,
+    emergencyReserve: 2000000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+  };
+  const pr = E.calculatePayrollAndTax(prof);
+  const el = E.evaluateEligibility(prof, pr);
+  const cmp = E.compareHousingTracks(prof, pr, el);
+  const tY = cmp.tracks.find((t) => t.id === 'youth_safe');
+  assert.ok(tY.note.includes('2025.7.1'), 'youth_safe track must reflect 2025.7.1 zero-interest termination');
+  assert.ok(el.items.find((x) => x.id === 'public_100').name.includes('25.7.1'));
+});
+
+// 51. [v3 P0-1 회귀] SH/LH 공공임대(public_rental) CX-04·07·19 보증료/환급 0원 · #03/서울이자 차단 · 버팀목 HF 80% · 프롬프트 분기
+test('[v3 P0-1] public_rental(CX-04/07/19): 반환보증·환급·특약 0원, #03/서울이자 차단, 버팀목 HF 80%, SH/SOCO 프롬프트', () => {
+  const pubIds = ['CX-04', 'CX-07', 'CX-19'];
+  const seeds = [10000000, 15000000, 20000000, 30000000, 50000000];
+  pubIds.forEach((id) => {
+    const item = E.REAL_COMPLEX_IMJANG_CATALOG.find((x) => x.id === id);
+    assert.strictEqual(item.slotPreset.propertyType, 'public_rental', `${id} must be public_rental`);
+    const prompt = E.buildBrowserImjangPrompt(item.slotPreset);
+    assert.ok(prompt.includes('https://www.i-sh.co.kr'), `${id} prompt must reference i-sh.co.kr`);
+    assert.ok(prompt.includes('https://soco.seoul.go.kr/youth/main/main.do'), `${id} prompt must reference SOCO`);
+    assert.ok(!prompt.includes('KB시세 90%'), `${id} prompt must not check KB시세 90%`);
+
+    seeds.forEach((seedMoney) => {
+      const res = E.evaluateImjangProperty(item.slotPreset, {
+        baseYear: 2026,
+        age: 29,
+        annualSalary: 45000000,
+        mealNonTaxMonthly: 200000,
+        seedMoney,
+        emergencyReserve: 2000000,
+        joinTiming: '2026_hired_full',
+        companyType: 'sme_eligible',
+      });
+      assert.strictEqual(res.safety.isPublicRental, true);
+      assert.strictEqual(res.safety.verdict, 'SAFE_PASS');
+      assert.strictEqual(res.safety.rawFee, 0);
+      assert.strictEqual(res.safety.seoulSupportRefund, 0);
+      assert.strictEqual(res.safety.loanSpecialFee, 0);
+      assert.strictEqual(res.safety.totalOutOfPocketFee, 0);
+      assert.strictEqual(res.loanTrackType, 'beotimmok', `${id}@${seedMoney} must use beotimmok`);
+      assert.strictEqual(res.isHugCombinedLoan, false);
+      assert.strictEqual(res.estimatedLoan, Math.floor(item.slotPreset.deposit * 0.8));
+      assert.strictEqual(res.hfGuaranteeFeeRef, Math.floor((res.estimatedLoan * 0.8 * 0.0004 * 2) / 10) * 10);
+    });
+  });
+});
+
+// 52. [v3 P0-2 & IEEE-754 회귀] 법인 민간 청년안심(CX-16/17/18) #03 보증부월세 원천 차단 & 4725만×7/10 정확 정수
+test('[v3 P0-2] 법인 민간 청년안심(CX-16/17/18) #03 보증부월세 배제 & IEEE-754 Math.floor((deposit*7)/10) 정밀도', () => {
+  const profs = [10000000, 30000000, 50000000].map((seedMoney) => ({
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney,
+    emergencyReserve: 2000000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+  }));
+  ['CX-16', 'CX-17', 'CX-18'].forEach((id) => {
+    const item = E.REAL_COMPLEX_IMJANG_CATALOG.find((x) => x.id === id);
+    profs.forEach((p) => {
+      const res = E.evaluateImjangProperty(item.slotPreset, p);
+      assert.notStrictEqual(res.loanTrackType, 'bosung_wolse', `${id} (법인 임대인) must never get #03 bosung_wolse`);
+    });
+  });
+
+  // 개인 임대인 일반 빌라 보증금 4,725만 원 → #03 LTV 70% 정확히 33,075,000원 (-1원 오차 제거)
+  const privRes = E.evaluateImjangProperty(
+    {
+      slotId: 'P',
+      neighborhoodId: 'sillim',
+      propertyType: 'villa',
+      officialPrice: 120000000,
+      deposit: 47250000,
+      monthlyRent: 208000,
+      maintenanceFee: 80000,
+      isRegisteredLandlord: false,
+      isCorpLandlord: false,
+    },
+    profs[1]
+  );
+  assert.strictEqual(privRes.loanTrackType, 'bosung_wolse');
+  assert.strictEqual(privRes.estimatedLoan, 33075000, '47,250,000 * 7 / 10 must be exact 33,075,000 (no IEEE-754 -1원)');
+});
+
+// 53. [v3 P1-3 회귀] HF 대출보증료 수도권 80% 반영 & CX-01/03/10/12 P11 1원 단위 일치 검증
+test('[v3 P1-3] hfGuaranteeFeeRef 수도권 80% 보증비율 반영 및 CX-01/03/10/12 P11 1원 일치 검증', () => {
+  const prof30 = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 30000000,
+    emergencyReserve: 2000000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+  };
+  const cx01 = E.evaluateImjangProperty(E.REAL_COMPLEX_IMJANG_CATALOG[0].slotPreset, prof30);
+  assert.strictEqual(cx01.loanTrackType, 'seoul_interest');
+  assert.strictEqual(cx01.hfGuaranteeFeeRef, 109440, '1.71억 × 80% × 0.04% × 2년 = 109,440원');
+  assert.strictEqual(cx01.netMonthlyHousingCost, 471535, 'CX-01 서울이자 월 실질비 P11 1원 일치');
+
+  const cx03 = E.evaluateImjangProperty(E.REAL_COMPLEX_IMJANG_CATALOG[2].slotPreset, prof30);
+  assert.strictEqual(cx03.hfGuaranteeFeeRef, 128000);
+  assert.strictEqual(cx03.netMonthlyHousingCost, 527000, 'CX-03 월 실질비 P11 1원 일치');
+
+  const cx10 = E.evaluateImjangProperty(E.REAL_COMPLEX_IMJANG_CATALOG[9].slotPreset, prof30);
+  assert.strictEqual(cx10.hfGuaranteeFeeRef, 128000);
+  assert.strictEqual(cx10.netMonthlyHousingCost, 527407, 'CX-10 월 실질비 P11 1원 일치');
+
+  const cx12 = E.evaluateImjangProperty(E.REAL_COMPLEX_IMJANG_CATALOG[11].slotPreset, prof30);
+  assert.strictEqual(cx12.netMonthlyHousingCost, 242488, 'CX-12 월 실질비 P11 1원 일치');
+});
+
+// 54. [v3 R2 P1-3 회귀] compareHousingTracks Track ④ 연 단위 2년 비용 정밀성 & targetDeposit > 3억 독립성
+test('[v3 R2 P1-3] Track ④(youth_safe) 2년 총비용 연 단위 정밀 산식 및 targetDeposit=3.2억 시 yLoan 4천만 보존', () => {
+  const base2026 = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    subscriptionAnnual: 3000000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+    seedMoney: 50000000,
+    emergencyReserve: 2000000,
+    netAsset: 50000000,
+    targetDeposit: 180000000,
+    targetRent: 0,
+  };
+  const pr26 = E.calculatePayrollAndTax(base2026);
+  const el26 = E.evaluateEligibility(base2026, pr26);
+  const cmp26 = E.compareHousingTracks(base2026, pr26, el26);
+  const tY26 = cmp26.tracks.find((t) => t.id === 'youth_safe');
+  assert.strictEqual(tY26.twoYearCost, 15093780, '2026 Track ④ 정밀 2년 총비용 15,093,780원 (월 반올림 오차 0원)');
+
+  const base2027 = { ...base2026, baseYear: 2027 };
+  const pr27 = E.calculatePayrollAndTax(base2027);
+  const el27 = E.evaluateEligibility(base2027, pr27);
+  const cmp27 = E.compareHousingTracks(base2027, pr27, el27);
+  const tY27 = cmp27.tracks.find((t) => t.id === 'youth_safe');
+  assert.strictEqual(tY27.twoYearCost, 15123398, '2027 Track ④ 정밀 2년 총비용 15,123,398원');
+
+  // targetDeposit = 3.2억 입력 시 Track ①은 FAIL이지만 Track ④(자체 8,000만)는 yLoan 4,000만 정상 유지
+  const over300 = { ...base2026, targetDeposit: 320000000 };
+  const prOver = E.calculatePayrollAndTax(over300);
+  const elOver = E.evaluateEligibility(over300, prOver);
+  const cmpOver = E.compareHousingTracks(over300, prOver, elOver);
+  assert.strictEqual(cmpOver.tracks.find((t) => t.id === 'beotimmok').loan, 0);
+  assert.strictEqual(
+    cmpOver.tracks.find((t) => t.id === 'youth_safe').loan,
+    40000000,
+    'targetDeposit>3억 입력 시에도 Track ④ yLoan 4천만 오염 금지'
+  );
+});
+
+// 55. [v3 R1/R5 회귀] 권역 메타 중복제외·서울대입구·왕십리 30~35분·선정릉 188→156% · #26 15% · #37 관보 확인
+test('[v3 R1/R5] 자치구 중복제외 단서·왕십리 30~35분·#26 15%·#37 관보 확인·안전 infoNotes 검증', () => {
+  const m = E.IMJANG_NEIGHBORHOOD_META;
+  assert.ok(m.sillim.exits.includes('서울대입구역 1·2번'));
+  assert.ok(m.noryangjin.bonus.includes('중복 제외'));
+  assert.ok(m.wangsimni.bonus.includes('재산 1.3억↓'));
+  assert.ok(m.sillim.bonus.includes('60점'));
+  assert.ok(m.seonjeongneung.bonus.includes('공공임대'));
+
+  const comm = E.recommendNeighborhoodsAndPersonas({ ybdWeightPct: 50, commutePriority: 'balanced' });
+  const wang = comm.neighborhoods.find((n) => n.id === 'wangsimni');
+  assert.ok(wang.transfers.includes('30~35분') && wang.transfers.includes('20~25분'));
+  const seon = comm.neighborhoods.find((n) => n.id === 'seonjeongneung');
+  assert.ok(seon.caution.includes('188%→156%'));
+
+  const p26 = E.POLICY_UNIVERSE_LEDGER.find((x) => x.id === '#26');
+  assert.ok(p26.name.includes('15%') && p26.detail.includes('15%'));
+  const p37 = E.POLICY_UNIVERSE_LEDGER.find((x) => x.id === '#37');
+  assert.ok(p37.detail.includes('관보 공포'));
+
+  // analyzePropertySafety infoNotes 및 등록임대 경고 보강 검증
+  const sCx01 = E.analyzePropertySafety(E.REAL_COMPLEX_IMJANG_CATALOG[0].slotPreset);
+  assert.strictEqual(sCx01.verdict, 'SAFE_PASS');
+  assert.ok(sCx01.infoNotes.some((n) => n.includes('주거용·전입신고 가능')));
+  assert.ok(sCx01.infoNotes.some((n) => n.includes('경계 구간')));
+  const sYouth = E.analyzePropertySafety({ propertyType: 'youth_private', officialPrice: 200000000, deposit: 90000000 });
+  assert.ok(sYouth.warnings.some((w) => w.includes('제7항') && w.includes('2026.7.1')));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);

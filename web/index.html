@@ -11,8 +11,14 @@
     <div class="container">
       <h1>SWEET_HOME 청년 주거 자격 · 권리분석 · 실부담 보정 시뮬레이터</h1>
       <p class="subtitle">
-        기준일: 2026-12-19 · 1997년생 · 연봉 4,500만 원 · 중소기업 신규 입사 · 서울(여의도·선릉) 맞춤형 실시간 검산 웹 앱
+        기준일: 2026-12-20 · 1997년생 · 연봉 4,500만 원 · 중소기업 신규 입사 · 서울(여의도·선릉) 실제 단지 21선 &amp; 111건 정책 검산 웹 앱
       </p>
+      <div class="topbar-links">
+        <a class="topbar-link-btn topbar-link-primary" href="../ppt/index.html">📽️ 16장 웹 PPT 슬라이드 보기</a>
+        <a class="topbar-link-btn" href="../ppt/SWEET_HOME_%EC%84%9C%EC%9A%B8%EC%B2%AD%EB%85%84%EC%A3%BC%EA%B1%B0_%EC%9E%84%EC%9E%A5_%EC%A2%85%ED%95%A9%EC%A0%84%EB%9E%B5_%EB%B8%8C%EB%A6%AC%ED%95%91.pptx" download="SWEET_HOME_서울청년주거_임장_종합전략_브리핑.pptx">📥 PowerPoint (.pptx) 원본 다운로드</a>
+        <a class="topbar-link-btn" href="../personas/P11_여의도선릉_7대권역_실제단지21선_온라인임장_실사판독리포트.md" target="_blank" rel="noopener noreferrer">📄 P11 실제 단지 21선 리포트</a>
+        <a class="topbar-link-btn" href="https://github.com/iamywl/SWEET_HOME" target="_blank" rel="noopener noreferrer">🐙 GitHub 저장소</a>
+      </div>
       <div class="preset-bar">
         <button type="button" class="preset-btn active" data-preset="default">기본: 97년·4,500만·종잣돈 3,000만</button>
         <button type="button" class="preset-btn" data-preset="low_seed_prehire">P1/P4/P7: 입사직전·종잣돈 1,000만</button>
@@ -53,7 +59,7 @@
       <button type="button" class="tab-btn active" id="tab-btn-eligibility" role="tab" aria-selected="true" aria-controls="tab-eligibility" data-tab="tab-eligibility">1. 스펙 입력 · 10대 자격 보정</button>
       <button type="button" class="tab-btn" id="tab-btn-hug" role="tab" aria-selected="false" aria-controls="tab-hug" data-tab="tab-hug">2. 매물 권리분석 · HUG 126%/60%</button>
       <button type="button" class="tab-btn" id="tab-btn-compare" role="tab" aria-selected="false" aria-controls="tab-compare" data-tab="tab-compare">3. 전세·월세·사택 실부담 · 세금 비교</button>
-      <button type="button" class="tab-btn" id="tab-btn-commute" role="tab" aria-selected="false" aria-controls="tab-commute" data-tab="tab-commute">4. 여의도×선릉 입지 · P1~P10 매칭</button>
+      <button type="button" class="tab-btn" id="tab-btn-commute" role="tab" aria-selected="false" aria-controls="tab-commute" data-tab="tab-commute">4. 여의도×선릉 입지 · P1~P11 매칭</button>
       <button type="button" class="tab-btn" id="tab-btn-checklist" role="tab" aria-selected="false" aria-controls="tab-checklist" data-tab="tab-checklist">5. 계약 전 0% 보정 체크리스트 · 포털</button>
       <button type="button" class="tab-btn" id="tab-btn-coverage" role="tab" aria-selected="false" aria-controls="tab-coverage" data-tab="tab-coverage">6. 전수 정책 100% 커버리지 증명 원장 (111건)</button>
       <button type="button" class="tab-btn" id="tab-btn-imjang" role="tab" aria-selected="false" aria-controls="tab-imjang" data-tab="tab-imjang">7. 현장 임장 스코어카드 · 매물 A/B/C 비교</button>
@@ -213,22 +219,23 @@
               <option value="officetel_kb">주거용 오피스텔 (KB시세 하위평균가 90%)</option>
               <option value="dagagu">다가구주택 (단독건물 내 원룸 — 60%/80%/90% 3중)</option>
               <option value="youth_private">청년안심주택 민간임대 (법인 임대보증금보증)</option>
+              <option value="public_rental">SH/LH 공공임대 (공공임대인 · 보증리스크 0원)</option>
             </select>
           </div>
 
           <div class="form-group">
             <label for="propOfficialPrice" id="propOfficialLabel">공동주택 공시가격 / 기준시가 (만 원)</label>
-            <input type="number" id="propOfficialPrice" value="15000" min="0" max="200000" step="500" />
+            <input type="number" id="propOfficialPrice" value="15000" min="0" max="200000" step="any" />
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label for="propSeniorMortgage">등기부 선순위 근저당 (만 원)</label>
-              <input type="number" id="propSeniorMortgage" value="0" min="0" max="200000" step="500" />
+              <input type="number" id="propSeniorMortgage" value="0" min="0" max="200000" step="any" />
             </div>
             <div class="form-group">
               <label for="propOtherSenior">다가구 타세입자 보증금 (만 원)</label>
-              <input type="number" id="propOtherSenior" value="0" min="0" max="200000" step="500" />
+              <input type="number" id="propOtherSenior" value="0" min="0" max="200000" step="any" />
             </div>
           </div>
 
@@ -240,11 +247,11 @@
           <div class="form-row">
             <div class="form-group">
               <label for="propDeposit">내 계약 보증금 (만 원)</label>
-              <input type="number" id="propDeposit" value="18000" min="0" max="80000" step="500" />
+              <input type="number" id="propDeposit" value="18000" min="0" max="80000" step="any" />
             </div>
             <div class="form-group">
               <label for="propLoanAmount">버팀목/전세대출 예정액 (만 원)</label>
-              <input type="number" id="propLoanAmount" value="14400" min="0" max="30000" step="500" />
+              <input type="number" id="propLoanAmount" value="14400" min="0" max="30000" step="any" />
             </div>
           </div>
 
@@ -255,18 +262,19 @@
             </div>
             <div class="form-group">
               <label for="propMonthlyRent">반전세 월세 (만 원)</label>
-              <input type="number" id="propMonthlyRent" value="0" min="0" max="200" step="5" />
+              <input type="number" id="propMonthlyRent" value="0" min="0" max="200" step="any" />
             </div>
           </div>
 
           <div class="form-group">
-            <label>등기부 · 건축물대장 · 임대인 위험 체크</label>
+            <label>등기부 · 건축물대장 · 임대인 · 대출보증 위험 체크</label>
             <div class="checkbox-grid">
               <label class="checkbox-item"><input type="checkbox" id="chkTrust" /> 신탁등기 물건</label>
               <label class="checkbox-item"><input type="checkbox" id="chkIllegal" /> 위반건축물 표기</label>
               <label class="checkbox-item"><input type="checkbox" id="chkGeunSaeng" /> 근린생활시설(근생)</label>
               <label class="checkbox-item"><input type="checkbox" id="chkRegLandlord" /> 등록임대사업자 매물</label>
               <label class="checkbox-item"><input type="checkbox" id="chkCorpLandlord" /> 법인 임대인</label>
+              <label class="checkbox-item"><input type="checkbox" id="chkHugCombined" checked /> HUG 안심대출 결합 (HF·서울이자·공공 해제)</label>
             </div>
           </div>
         </div>
@@ -410,21 +418,23 @@
       </div>
 
       <div class="card">
-        <h2>저장소 심층 문서 (P1~P10 · ROADMAP) &amp; 공식 검증 포털 바로가기</h2>
+        <h2>저장소 심층 문서 (P1~P11 · 16장 PPT · ROADMAP) &amp; 공식 검증 포털 바로가기</h2>
         <h3>저장소 내부 문서</h3>
         <div class="portal-grid">
+          <a class="portal-card" href="../ppt/index.html"><strong>📊 16장 종합 전략 PPT 슬라이드</strong><span>웹 브리핑 뷰어 &amp; .pptx 원본 다운로드</span></a>
           <a class="portal-card" href="../ROADMAP.md" target="_blank" rel="noopener noreferrer"><strong>ROADMAP.md</strong><span>입사 D-day ~ 5년 종합 실행 로드맵</span></a>
-          <a class="portal-card" href="../personas/README.md" target="_blank" rel="noopener noreferrer"><strong>personas/README.md</strong><span>10대 페르소나 마스터 인덱스 · 공식 링크 총람</span></a>
+          <a class="portal-card" href="../personas/README.md" target="_blank" rel="noopener noreferrer"><strong>personas/README.md</strong><span>11대 페르소나 마스터 인덱스 · 공식 링크 총람</span></a>
           <a class="portal-card" href="../personas/P01_최저주거비_공공임대_중기전용주택형.md" target="_blank" rel="noopener noreferrer"><strong>P1 최저주거비 공공임대형</strong><span>매입임대·행복주택·일자리연계형 (신빙성 98점)</span></a>
           <a class="portal-card" href="../personas/P02_자력전세독립_청년버팀목_중기우대형.md" target="_blank" rel="noopener noreferrer"><strong>P2 자력전세 청년버팀목형</strong><span>1.5억·연 2.6%·40만 환급·2027 결합보증</span></a>
-          <a class="portal-card" href="../personas/P03_초역세권신축_청년안심주택_서울시이자지원형.md" target="_blank" rel="noopener noreferrer"><strong>P3 청년안심·서울시 이자지원형</strong><span>무이자 4,500만 · 이자지원 2억</span></a>
+          <a class="portal-card" href="../personas/P03_초역세권신축_청년안심주택_서울시이자지원형.md" target="_blank" rel="noopener noreferrer"><strong>P3 청년안심·서울시 이자지원형</strong><span>청년안심 공공·민간 · 서울시 이자지원 2억 (※ 구 무이자 25.7.1 신규종료)</span></a>
           <a class="portal-card" href="../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md" target="_blank" rel="noopener noreferrer"><strong>P4 입사 전후·전세임대·월세지원형</strong><span>전세임대 1.2억 · 월세 240만 · 이사비 40만</span></a>
-          <a class="portal-card" href="../personas/P05_중소기업풀패키지_절세_5년내집마련형.md" target="_blank" rel="noopener noreferrer"><strong>P5 중기 풀패키지·5년 내집마련형</strong><span>90% 감면·우대저축·중기특공·드림대출</span></a>
+          <a class="portal-card" href="../personas/P05_중소기업풀패키지_절세_5년내집마련형.md" target="_blank" rel="noopener noreferrer"><strong>P5 중기 풀패키지·5년 내집마련형</strong><span>90% 감면·우대저축·중기특공·드림청약/대출</span></a>
           <a class="portal-card" href="../personas/P06_여의도_선릉_양방향출퇴근_골든입지형.md" target="_blank" rel="noopener noreferrer"><strong>P6 여의도·선릉 골든입지형</strong><span>7대 권역 노선·혼잡도·시세 매트릭스</span></a>
           <a class="portal-card" href="../personas/P07_입사초기공백기_단기브릿지_사택코리빙형.md" target="_blank" rel="noopener noreferrer"><strong>P7 입사 초기 공백기·법인사택형</strong><span>0~6개월 브릿지·사택 비과세 (신빙성 98점)</span></a>
           <a class="portal-card" href="../personas/P08_전세사기방어_권리분석_보증법률실전형.md" target="_blank" rel="noopener noreferrer"><strong>P8 전세사기·권리분석 실전형</strong><span>126%/60%/다가구·보증사고 (신빙성 98점)</span></a>
           <a class="portal-card" href="../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md" target="_blank" rel="noopener noreferrer"><strong>P9 연봉인상·이직·결혼 미리내집형</strong><span>이직 손익·신혼·미리내집 (신빙성 99점)</span></a>
           <a class="portal-card" href="../personas/P10_여의도선릉_온라인사전임장_실전동선_단지검증형.md" target="_blank" rel="noopener noreferrer"><strong>P10 온라인 사전임장·실전동선형</strong><span>7대 권역 단지·4시간 코스·30대 체크리스트 (신빙성 98점)</span></a>
+          <a class="portal-card" href="../personas/P11_여의도선릉_7대권역_실제단지21선_온라인임장_실사판독리포트.md" target="_blank" rel="noopener noreferrer"><strong>P11 실제 단지 21선 자율 온라인 임장 실사</strong><span>7대 권역 × 3곳 = 21선 1원 검산 · S6/A8/B5/X2 (신빙성 98점)</span></a>
           <a class="portal-card" href="../reviews/personas/PERSONA_FRAMEWORK_REVIEW.md" target="_blank" rel="noopener noreferrer"><strong>PERSONA_FRAMEWORK_REVIEW.md</strong><span>페르소나 MECE 감사 보고서</span></a>
           <a class="portal-card" href="../COVERAGE_COMPLETENESS_PROOF.md" target="_blank" rel="noopener noreferrer"><strong>COVERAGE_COMPLETENESS_PROOF.md</strong><span>전수 정책 100% 커버리지 완결성 증명서 · 111건 원장 (신빙성 99점)</span></a>
         </div>
@@ -440,7 +450,7 @@
           <a class="portal-card" href="https://www.eais.go.kr" target="_blank" rel="noopener noreferrer"><strong>세움터 건축물대장</strong><span>위반건축물·근생 용도 확인</span></a>
           <a class="portal-card" href="https://www.renthome.go.kr" target="_blank" rel="noopener noreferrer"><strong>국토교통부 렌트홈</strong><span>등록임대사업자·의무보증 조회 (☎ 1670-8004)</span></a>
           <a class="portal-card" href="https://housing.seoul.go.kr" target="_blank" rel="noopener noreferrer"><strong>서울주거포털</strong><span>이자지원·월세지원·보증료 40만·전세가격 상담</span></a>
-          <a class="portal-card" href="https://soco.seoul.go.kr/youth/main/main.do" target="_blank" rel="noopener noreferrer"><strong>서울시 청년안심주택 SOCO</strong><span>공공/민간 모집공고·무이자 4,500만</span></a>
+          <a class="portal-card" href="https://soco.seoul.go.kr/youth/main/main.do" target="_blank" rel="noopener noreferrer"><strong>서울시 청년안심주택 SOCO</strong><span>공공/민간 모집공고 · 단지정보 원장 (※ 구 무이자 25.7.1 신규종료)</span></a>
           <a class="portal-card" href="https://www.i-sh.co.kr" target="_blank" rel="noopener noreferrer"><strong>SH 서울주택도시개발공사</strong><span>행복주택·매입/전세임대·미리내집</span></a>
           <a class="portal-card" href="https://apply.lh.or.kr" target="_blank" rel="noopener noreferrer"><strong>LH 청약플러스</strong><span>청년 매입·전세임대·기숙사형·일자리연계형</span></a>
           <a class="portal-card" href="https://www.applyhome.co.kr" target="_blank" rel="noopener noreferrer"><strong>한국부동산원 청약홈</strong><span>무주택 확인서류·민간/공공 분양·중기 특공</span></a>
@@ -578,6 +588,7 @@
           <a class="portal-card" href="../reviews/WEB/v1_simulator/CREDIBILITY_verdict.md" target="_blank" rel="noopener noreferrer"><strong>WEB v1 신빙성 최종 판정서</strong><span>웹 시뮬레이터 1차 71점 → 99/100 (APPROVED_FOR_PUSH)</span></a>
           <a class="portal-card" href="../reviews/WEB/v2_imjang/CREDIBILITY_verdict.md" target="_blank" rel="noopener noreferrer"><strong>WEB v2(임장 탭 7) 신빙성 판정서</strong><span>모바일 임장 스코어카드·비교기 55점 → 99/100 (46/46 테스트)</span></a>
           <a class="portal-card" href="../reviews/personas/P10/CREDIBILITY_verdict.md" target="_blank" rel="noopener noreferrer"><strong>P10 임장 가이드 신빙성 판정서</strong><span>온라인 사전임장·4시간 동선·단지검증 67점 → 98/100</span></a>
+          <a class="portal-card" href="../reviews/personas/P11/CREDIBILITY_verdict.md" target="_blank" rel="noopener noreferrer"><strong>P11 21개 실제 단지 실사 신빙성 판정서</strong><span>7대 권역 21선 1원 검산 · S6/A8/B5/X2 58점 → 98/100</span></a>
         </div>
       </div>
     </section>
@@ -585,9 +596,69 @@
     <!-- TAB 7: 현장 임장 스코어카드 · 매물 A/B/C 비교 · /browser 가상임장 -->
     <section id="tab-imjang" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-imjang">
       <div class="card">
+        <h2>🏢 AI 자율 온라인 임장 완료 — 여의도×선릉 7대 권역 실제 단지 21선 (CX-01 ~ CX-21)</h2>
+        <p class="footnote" style="margin-top:0;margin-bottom:10px;">
+          <strong>P11 실사 리포트 1:1 내장:</strong> 권역·등급·단지명으로 필터링하고 우측 <strong>[A / B / C 대입]</strong> 버튼을 누르면 해당 실제 단지의 검증 스펙이 아래 임장 스코어카드와 매물 A/B/C 비교기에 즉시 로드됩니다.
+          <em>(※ SH 서울주택도시개발공사 공공임대 호실은 민간 HUG 리스크 0원이며, <code>CX-06</code> 도림브라보·<code>CX-09</code> 사당역 코브 민간임대분은 대입 시 즉시 계약 금지(X)로 격리됩니다.)</em><br />
+          <strong>※ 카탈로그 기준 vs 실시간 재계산 안내:</strong> 표의 <strong>P11 월 실질비</strong>는 P11 기본(청약 120+카드 150 · 월세공제 월 13,473원 · 대표 고정 금융트랙) 기준값이며, <strong>[A / B / C 대입]</strong> 시 하단 스코어카드는 탭 1에 입력한 내 종잣돈·연봉·감면 설정에 맞춰 최적 대출(버팀목·서울이자·민간 개인 #03)을 실시간 재계산합니다.
+        </p>
+        <div class="cx-filter-bar">
+          <div class="form-group">
+            <label for="cxNeighborhood">권역 필터 (7대 권역)</label>
+            <select id="cxNeighborhood">
+              <option value="ALL" selected>전체 7대 권역 (21곳)</option>
+              <option value="dangsan">① 당산 · 선유도 (영등포구)</option>
+              <option value="yeongdeungpo_gucheong">② 영등포구청 · 문래 · 도림 (영등포구)</option>
+              <option value="noryangjin">③ 노량진 · 상도 · 사당 (동작구)</option>
+              <option value="yeomchang">④ 염창 · 등촌 · 가양 (강서구)</option>
+              <option value="wangsimni">⑤ 왕십리 · 행당 (성동구)</option>
+              <option value="sillim">⑥ 신림 · 봉천 · 벤처 (관악구)</option>
+              <option value="seonjeongneung">⑦ 선정릉 · 선릉 · 역삼 (강남구)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cxVerdict">실사 등급 (S / A / B / X)</label>
+            <select id="cxVerdict">
+              <option value="ALL" selected>전체 등급 (21곳)</option>
+              <option value="SA">추천권 전체 S + A (14곳)</option>
+              <option value="S">S등급 · 최우선 강추 (6곳)</option>
+              <option value="A">A등급 · 우수 추천 (8곳)</option>
+              <option value="B">B등급 · 조건부·제약 (5곳)</option>
+              <option value="X">X등급 · 보증사고 경보 (2곳)</option>
+            </select>
+          </div>
+          <div class="form-group cx-search-group">
+            <label for="cxSearch">단지명 · ID · 지하철역 · 키워드 검색</label>
+            <input type="search" id="cxSearch" placeholder="예: 효성해링턴, 포레나, 청아진, 동양트레벨, 도림브라보, CX-19" />
+          </div>
+          <div class="form-group ledger-reset-group">
+            <label for="btnResetCxFilter">&nbsp;</label>
+            <button type="button" class="btn" id="btnResetCxFilter">필터 초기화</button>
+          </div>
+        </div>
+        <div id="cxResultMeta" class="ledger-meta"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID · 등급</th>
+                <th>권역 · 실제 단지명</th>
+                <th>최인접 역 · 준공 · 세대</th>
+                <th>P11 검증 임대료 · 최적 트랙</th>
+                <th class="num">P11 월 실질비 (RIR)</th>
+                <th>HUG 리스크 · 3분 핀포인트</th>
+                <th>슬롯 대입</th>
+              </tr>
+            </thead>
+            <tbody id="realComplexTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>현장 임장 스코어카드 · 후보 매물 A / B / C 종합 비교 (P10 30대 체크리스트 1:1 연동)</h2>
         <div class="alert alert-pass">
-          <strong>자동 저장 · 실시간 연동:</strong> 탭 1의 내 연봉·종잣돈·중기 감면 스펙과 탭 4의 여의도×선릉 출근 비중이 매물 A·B·C 평가에 자동 반영됩니다. <strong>HUG 반환보증 거절(REJECT)</strong> 또는 <strong>레드플래그(<code>RF-01~05</code>) 1건 이상</strong> 체크 시 점수와 무관하게 <strong>계약 금지(최하위 격리)</strong> 처리됩니다. 실내 동일 Wi-Fi LAN IP 또는 GitHub Pages 정적 배포 URL로 접속하고, 야외 현장에서는 아래 PDF 인쇄 체크표를 병행하세요.
+          <strong>자동 저장 · 실시간 연동:</strong> 탭 1의 내 연봉·종잣돈·중기 감면 스펙과 탭 4의 여의도×선릉 출근 비중이 매물 A·B·C 평가에 자동 반영됩니다. <strong>HUG 반환보증 거절(REJECT)</strong> 또는 <strong>레드플래그(<code>RF-01~05</code>) 1건 이상</strong> 체크 시 점수와 무관하게 <strong>계약 금지(최하위 격리)</strong> 처리됩니다. 스마트폰·PC 브라우저에서 <strong>GitHub Pages 라이브 URL(포트 불필요)</strong>로 바로 접속하고, 오프라인 현장에서는 아래 PDF 인쇄 체크표를 병행하세요.
         </div>
         <div class="btn-row imjang-slot-bar">
           <button type="button" class="btn btn-primary imjang-slot-btn active" data-slot="0">매물 A 편집</button>
@@ -612,10 +683,10 @@
               <option value="yeomchang">염창 · 등촌 · 가양 (강서구 · 9급행)</option>
               <option value="dangsan">당산 · 선유도 (영등포구 · 2·9급행)</option>
               <option value="yeongdeungpo_gucheong">영등포구청 · 문래 (영등포구 · 2·5호선)</option>
-              <option value="noryangjin">노량진 · 상도 · 흑석 (동작구 · 1·9급행)</option>
+              <option value="noryangjin">노량진 · 상도 · 사당 (동작구 · 1·9급행)</option>
               <option value="wangsimni">왕십리 · 행당 (성동구 · 양방향 무환승)</option>
-              <option value="sillim">신림 · 봉천 · 낙성대 (관악구 · 2호선·신림선)</option>
-              <option value="seonjeongneung">선정릉 · 역삼 · 선릉 (강남구 · 9급행·수인분당)</option>
+              <option value="sillim">신림 · 봉천 · 벤처 (관악구 · 2호선·신림선)</option>
+              <option value="seonjeongneung">선정릉 · 선릉 · 역삼 (강남구 · 9급행·수인분당)</option>
             </select>
           </div>
           <div class="form-group">
@@ -631,22 +702,23 @@
               <option value="apartment">아파트 (KB시세 하위평균가 90%)</option>
               <option value="dagagu">다가구주택 (60% / 80% / 90% 3중)</option>
               <option value="youth_private">청년안심주택 민간임대 (법인 의무보증)</option>
+              <option value="public_rental">SH/LH 공공임대 (공공임대인 · 보증리스크 0원)</option>
             </select>
           </div>
           <div class="form-row">
             <div class="form-group">
               <label for="imjOfficialPrice" id="imjOfficialLabel">공시가 / KB시세 (만 원)</label>
-              <input type="number" id="imjOfficialPrice" min="0" max="200000" step="500" />
+              <input type="number" id="imjOfficialPrice" min="0" max="200000" step="any" />
             </div>
             <div class="form-group">
               <label for="imjSeniorMortgage">선순위 근저당 (만 원)</label>
-              <input type="number" id="imjSeniorMortgage" min="0" max="200000" step="500" />
+              <input type="number" id="imjSeniorMortgage" min="0" max="200000" step="any" />
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
               <label for="imjOtherSenior">다가구 타세입자 합계 (만 원 · 1층 상가 보증금 포함)</label>
-              <input type="number" id="imjOtherSenior" min="0" max="200000" step="500" />
+              <input type="number" id="imjOtherSenior" min="0" max="200000" step="any" />
             </div>
             <div class="form-group">
               <label for="imjVacantUnits">다가구 공실·후순위 호실 수</label>
@@ -656,16 +728,16 @@
           <div class="form-row">
             <div class="form-group">
               <label for="imjDeposit">계약 보증금 (만 원)</label>
-              <input type="number" id="imjDeposit" min="0" max="80000" step="500" />
+              <input type="number" id="imjDeposit" min="0" max="80000" step="any" />
             </div>
             <div class="form-group">
               <label for="imjMonthlyRent">월세 (만 원, 전세=0)</label>
-              <input type="number" id="imjMonthlyRent" min="0" max="200" step="5" />
+              <input type="number" id="imjMonthlyRent" min="0" max="200" step="any" />
             </div>
           </div>
           <div class="form-group">
             <label for="imjMaintenanceFee">월 관리비 (만 원)</label>
-            <input type="number" id="imjMaintenanceFee" min="0" max="100" step="1" />
+            <input type="number" id="imjMaintenanceFee" min="0" max="100" step="any" />
           </div>
           <div class="checkbox-grid">
             <label class="checkbox-item"><input type="checkbox" id="imjChkRegLandlord" /> 등록임대사업자 매물</label>
@@ -722,26 +794,35 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>AI 브라우저 (<code>/browser</code>) 가상 임장 프롬프트 자동 생성 &amp; 공식 조회 바로가기</h2>
-        <p class="footnote" style="margin-top:0;margin-bottom:8px;">
-          아래 생성된 명령어를 복사해 Antigravity 채팅창에 붙여넣으면 크롬 원격 디버깅을 통해 카카오맵 로드뷰·국토부 실거래가·공시가격 알리미 온라인 가상 임장을 바로 실행할 수 있습니다.
+      <div class="card no-print" id="imjangPortalCard">
+        <h2>공식 11대 조회 포털 즉시 바로가기 (스마트폰 · PC 브라우저)</h2>
+        <p class="footnote" style="margin-top:0;margin-bottom:10px;">
+          별도 서버 포트나 플러그인 없이 스마트폰·PC 일반 브라우저에서 바로 클릭해 로드뷰·실거래가·공시가격·등기부·HUG 보증서·SH 공고문을 즉시 조회할 수 있습니다.
         </p>
-        <div class="form-group">
-          <label for="imjangBrowserPrompt">현재 매물 맞춤 <code>/browser</code> 가상 임장 명령어</label>
-          <textarea id="imjangBrowserPrompt" class="prompt-box" rows="4" readonly></textarea>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-primary" id="btnCopyBrowserPrompt">/browser 명령어 복사</button>
-          <a class="btn" href="../personas/P10_여의도선릉_온라인사전임장_실전동선_단지검증형.md" target="_blank" rel="noopener noreferrer">P10 오프라인 동선·질문지 전문 열기 ↗</a>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <a class="btn btn-primary" href="../personas/P10_여의도선릉_온라인사전임장_실전동선_단지검증형.md" target="_blank" rel="noopener noreferrer">P10 오프라인 동선·질문지 전문 열기 ↗</a>
+          <a class="btn" href="../personas/P11_여의도선릉_7대권역_실제단지21선_온라인임장_실사판독리포트.md" target="_blank" rel="noopener noreferrer">P11 실제 단지 21선 실사 원문 열기 ↗</a>
         </div>
         <div id="imjangPortalLinks" class="portal-grid"></div>
+        <details class="browser-opt-box no-print">
+          <summary>고급·선택: AI 에이전트 가상 임장 <code>/browser</code> 프롬프트 생성기 (로컬 Chrome 연결 환경 전용)</summary>
+          <p class="footnote" style="margin:8px 0;">
+            로컬 PC에서 AI 브라우저 도구를 사용할 경우에만 아래 맞춤 프롬프트를 복사해 활용하세요(일반 GitHub Pages 사용자는 위 11대 공식 포털 바로가기를 이용하면 됩니다).
+          </p>
+          <div class="form-group">
+            <label for="imjangBrowserPrompt">현재 매물 맞춤 <code>/browser</code> 가상 임장 명령어</label>
+            <textarea id="imjangBrowserPrompt" class="prompt-box" rows="4" readonly></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btnCopyBrowserPrompt">/browser 명령어 복사</button>
+          </div>
+        </details>
       </div>
     </section>
 
     <footer class="footer">
-      SWEET_HOME 정적 웹 시뮬레이터 (기준일 2026-12-19) · 본 계산기는 공식 공고·법령 기반 사전 보정 도구이며 최종 신청 전 반드시 수탁은행 가심사 및 당해 회차 공고문 원문을 재확인하세요.<br />
-      로컬 실행 안내: 저장소 루트에서 <code>python3 -m http.server 8000</code> 실행 후 <code>http://localhost:8000/web/</code>으로 접속하면 내부 <code>.md</code> 문서 열람과 체크리스트 저장을 온전히 사용할 수 있습니다.
+      SWEET_HOME 정적 웹 시뮬레이터 (기준일 2026-12-20) · 본 계산기는 공식 공고·법령 기반 사전 보정 도구이며 최종 신청 전 반드시 수탁은행 가심사 및 당해 회차 공고문 원문을 재확인하세요.<br />
+      라이브 웹 접속 (포트 불필요 · GitHub Pages): <a href="https://iamywl.github.io/SWEET_HOME/web/">웹 시뮬레이터</a> · <a href="https://iamywl.github.io/SWEET_HOME/ppt/">16장 웹 PPT</a> · <a href="https://github.com/iamywl/SWEET_HOME" target="_blank" rel="noopener noreferrer">GitHub 원본 저장소</a>
     </footer>
   </main>
 
