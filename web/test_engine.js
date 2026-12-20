@@ -1,0 +1,915 @@
+'use strict';
+
+const assert = require('assert');
+const E = require('./engine.js');
+
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed += 1;
+  console.log(`PASS [${passed}]: ${name}`);
+}
+
+// 1. 2026년 기본 프로필(연봉 4,500만, 식대 월 20만 비과세, 청약공제 0 기준) 세법·4대보험 정밀 검산
+test('2026 4대보험 10원 절사 및 과세보수월액 355만 정확 일치', () => {
+  const p = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    annualBonus: 0,
+    mealNonTaxMonthly: 200000,
+    subscriptionAnnual: 0,
+    companyType: 'sme_eligible',
+    joinTiming: '2026_hired_full',
+    monthlyRent: 600000,
+  });
+  assert.strictEqual(p.taxableAnnual, 42600000);
+  assert.strictEqual(p.taxableMonthly, 3550000);
+  assert.strictEqual(p.pensionMonthly, 168620);
+  assert.strictEqual(p.healthMonthly, 127620);
+  assert.strictEqual(p.careMonthly, 16760);
+  assert.strictEqual(p.empMonthly, 31950);
+  assert.strictEqual(p.insuranceMonthly, 344950);
+  assert.strictEqual(p.insuranceAnnual, 4139400);
+  assert.strictEqual(p.calculatedTax, 2538090);
+  assert.strictEqual(p.smeTaxReduction, 2000000);
+  assert.strictEqual(p.normalEarnedCredit, 663200);
+  assert.strictEqual(p.adjustedEarnedCredit, 140602);
+  assert.strictEqual(p.standardCredit, 0);
+  assert.strictEqual(p.nationalTaxBeforeRent, 397488);
+  assert.strictEqual(p.localTaxBeforeRent, 39740);
+  assert.strictEqual(p.totalTaxBeforeRent, 437228);
+  assert.strictEqual(p.actualRentTotalRefund, 437228);
+  assert.ok(p.wastedRentCredit > 900000, '중기 90% 감면 시 월세 세액공제 대량 소멸 검증');
+});
+
+// 2. 2027년 4대보험 요율(국민연금 5.0%, 장기요양 13.90%) 및 월세공제 1,400만 한도 검산
+test('2027 4대보험 요율(국민연금 5.0%, 요양 13.90%) 및 월세 한도 1,400만 반영', () => {
+  const p = E.calculatePayrollAndTax({
+    baseYear: 2027,
+    age: 30,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'sme_excluded',
+    joinTiming: '2027_hired',
+    monthlyRent: 1200000,
+  });
+  assert.strictEqual(p.pensionMonthly, 177500);
+  assert.strictEqual(p.careMonthly, 17730);
+  assert.strictEqual(p.insuranceMonthly, 354800);
+  assert.strictEqual(p.rentCreditCap, 14000000);
+  assert.strictEqual(p.smeTaxReduction, 0);
+});
+
+// 3. 감면 제외 업종 시 월세 세액공제 전액 환급 확인
+test('감면 제외 업종 시 월세 60만 17% 세액공제 소멸 0원', () => {
+  const p = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'sme_excluded',
+    joinTiming: '2026_hired_full',
+    monthlyRent: 600000,
+  });
+  assert.strictEqual(p.smeTaxReduction, 0);
+  assert.strictEqual(p.wastedRentCredit, 0);
+  assert.strictEqual(p.actualRentTotalRefund, 1224000 + 122400);
+});
+
+// 4. 10대 주거지원 자격 판정 (기본 프로필)
+test('기본 프로필 10대 자격 판정 정합성 (버팀목 2.6%, 서울시 이자지원 2.47%, 국토부 월세 제외)', () => {
+  const profile = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+    netAsset: 30000000,
+    carValue: 0,
+    targetDeposit: 180000000,
+    targetRent: 0,
+    cofix: 3.02,
+  };
+  const payroll = E.calculatePayrollAndTax(profile);
+  const el = E.evaluateEligibility(profile, payroll);
+  assert.strictEqual(el.beotimmokRate, 2.6);
+  assert.strictEqual(el.beotimmokLimit, 144000000);
+  assert.strictEqual(el.beotimmokStatus, 'PASS');
+  assert.strictEqual(el.seoulInterestRate, 2.47);
+  assert.strictEqual(el.seoulInterestLimit, 162000000);
+  assert.strictEqual(el.seoulInterestStatus, 'PASS');
+
+  const byId = Object.fromEntries(el.items.map((x) => [x.id, x]));
+  assert.strictEqual(byId.beotimmok.status, 'PASS');
+  assert.strictEqual(byId.seoul_interest.status, 'PASS');
+  assert.strictEqual(byId.public_120.status, 'PASS');
+  assert.strictEqual(byId.public_100.status, 'WARN');
+  assert.strictEqual(byId.molit_rent.status, 'FAIL');
+  assert.strictEqual(byId.dream_housing.status, 'PASS');
+});
+
+// 5. 재직 1개월 미만 시 버팀목·서울시 이자지원 WARN 경고 확인
+test('재직 1개월 미만 시 청년버팀목 및 서울시 이자지원 WARN', () => {
+  const profile = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    joinTiming: '2026_under_1m',
+    companyType: 'sme_eligible',
+    netAsset: 30000000,
+    targetDeposit: 180000000,
+  };
+  const el = E.evaluateEligibility(profile, E.calculatePayrollAndTax(profile));
+  const b = el.items.find((x) => x.id === 'beotimmok');
+  const s = el.items.find((x) => x.id === 'seoul_interest');
+  assert.strictEqual(b.status, 'WARN');
+  assert.ok(b.detail.includes('만근'));
+  assert.strictEqual(s.status, 'WARN');
+  assert.ok(s.detail.includes('하나은행'));
+});
+
+// 6. HUG 126% 다세대 통과 + 60% 할인 + 40만 환급 실부담 0원
+test('HUG 다세대 Case 1-A 통과 및 보증료·대출특약보증료 10원 절사 일치', () => {
+  const s = E.analyzePropertySafety({
+    baseYear: 2026,
+    propertyType: 'villa',
+    officialPrice: 150000000,
+    seniorMortgage: 0,
+    deposit: 180000000,
+    loanAmount: 144000000,
+    days: 730,
+    youthEligible50M: true,
+  });
+  assert.strictEqual(s.verdict, 'SAFE_PASS');
+  assert.strictEqual(s.hasStructuralBlocker, false);
+  assert.strictEqual(s.housePrice, 210000000);
+  assert.strictEqual(s.maxTotalCap90, 189000000);
+  assert.strictEqual(s.rawFee, 662400);
+  assert.strictEqual(s.tenantFeeBeforeSupport, 264960);
+  assert.strictEqual(s.seoulSupportRefund, 264960);
+  assert.strictEqual(s.netReturnFee, 0);
+  assert.strictEqual(s.loanSpecialFee, 71420);
+});
+
+// 7. HUG 126% 초과 거절 + 반전세 역산 확인
+test('HUG 다세대 126% 초과 시 REJECT 및 반전세 월세 역산', () => {
+  const s = E.analyzePropertySafety({
+    baseYear: 2026,
+    propertyType: 'villa',
+    officialPrice: 150000000,
+    deposit: 210000000,
+    days: 730,
+  });
+  assert.strictEqual(s.verdict, 'REJECT');
+  assert.strictEqual(s.hasStructuralBlocker, false);
+  assert.strictEqual(s.maxSafeDeposit, 189000000);
+  assert.strictEqual(s.excessDeposit, 21000000);
+  assert.strictEqual(s.suggestedRentHug, 113750);
+});
+
+// 8. HUG 선순위 근저당 60% 초과 거절 및 구조적 결함(maxSafeDeposit=0) 확인
+test('HUG 선순위 60% 초과 시 REJECT + hasStructuralBlocker=true 및 역산 0원 고정', () => {
+  const s = E.analyzePropertySafety({
+    baseYear: 2026,
+    propertyType: 'villa',
+    officialPrice: 200000000,
+    seniorMortgage: 180000000,
+    deposit: 60000000,
+  });
+  assert.strictEqual(s.verdict, 'REJECT');
+  assert.strictEqual(s.hasStructuralBlocker, true);
+  assert.strictEqual(s.maxSafeDeposit, 0);
+  assert.strictEqual(s.excessDeposit, 0);
+  assert.strictEqual(s.suggestedRentLegal, 0);
+  assert.strictEqual(s.suggestedRentHug, 0);
+  assert.ok(s.blockers.some((b) => b.includes('60%')));
+});
+
+// 9. 등록임대사업자 매물 75:25 분담 일관화 및 서울시 40만 원 보증료 환급 0원 제외
+test('등록임대사업자 매물 75:25 법정 분담 일관화 및 서울시 40만 환급 0원 제외', () => {
+  const s = E.analyzePropertySafety({
+    baseYear: 2026,
+    propertyType: 'villa',
+    officialPrice: 150000000,
+    deposit: 180000000,
+    isRegisteredLandlord: true,
+    youthEligible50M: true,
+  });
+  assert.strictEqual(s.effectiveRegisteredLandlord, true);
+  assert.strictEqual(s.rawFee, 662400);
+  assert.strictEqual(s.tenantFeeBeforeSupport, 165600); // 25% 임차인 부담
+  assert.strictEqual(s.landlordFeeShare, 496800); // 75% 임대인 부담
+  assert.strictEqual(s.seoulSupportRefund, 0);
+  assert.strictEqual(s.netReturnFee, 165600);
+  assert.ok(s.warnings.some((w) => w.includes('민특법 제45조 제2항')));
+});
+
+// 10. 다가구주택 80% 룰 초과 거절 및 법인 임대인 안심대출 결합 불가 확인
+test('다가구주택 선순위 합계 80% 룰 초과 REJECT 및 법인 임대인 대출특약보증료 0', () => {
+  const s = E.analyzePropertySafety({
+    baseYear: 2026,
+    propertyType: 'dagagu',
+    officialPrice: 1000000000,
+    seniorMortgage: 420000000,
+    otherSeniorDeposits: 790000000,
+    deposit: 50000000,
+    loanAmount: 40000000,
+    isCorpLandlord: true,
+  });
+  assert.strictEqual(s.verdict, 'REJECT');
+  assert.strictEqual(s.hasStructuralBlocker, true);
+  assert.strictEqual(s.maxSafeDeposit, 0);
+  assert.ok(s.blockers.some((b) => b.includes('80%')));
+  assert.strictEqual(s.loanSpecialFee, 0);
+});
+
+// 11. 위반건축물 · 근생 · 신탁 즉시 차단 및 구조적 결함 처리
+test('위반건축물·근생·신탁등기 즉시 REJECT 및 hasStructuralBlocker=true', () => {
+  const s = E.analyzePropertySafety({
+    officialPrice: 200000000,
+    deposit: 100000000,
+    isTrust: true,
+    isIllegal: true,
+    isGeunSaeng: true,
+  });
+  assert.strictEqual(s.verdict, 'REJECT');
+  assert.strictEqual(s.hasStructuralBlocker, true);
+  assert.strictEqual(s.maxSafeDeposit, 0);
+  assert.strictEqual(s.blockers.length, 3);
+});
+
+// 12. 법인 사택 비과세 노사 Win-Win 절감액 및 출퇴근 혼잡회피 랭킹 검증
+test('법인 사택 비과세 노사 절감액 및 혼잡회피 랭킹(왕십리 1위·영등포구청 2위)', () => {
+  const profile = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+    seedMoney: 30000000,
+    emergencyReserve: 2000000,
+    targetDeposit: 180000000,
+    targetRent: 600000,
+    ybdWeightPct: 50,
+    commutePriority: 'no_congestion',
+  };
+  const payroll = E.calculatePayrollAndTax(profile);
+  const el = E.evaluateEligibility(profile, payroll);
+  const cmp = E.compareHousingTracks(profile, payroll, el);
+  const corp = cmp.tracks.find((t) => t.id === 'corp_housing');
+  assert.ok(corp.corpWinWin.employeeSavedAnnual > 1400000, '근로자 연 140만+ 절감');
+  assert.ok(corp.corpWinWin.employerSavedAnnual > 1300000, '사업주 연 130만+ 절감');
+
+  const comm = E.recommendNeighborhoodsAndPersonas(profile, el);
+  assert.strictEqual(comm.neighborhoods[0].id, 'wangsimni');
+  assert.strictEqual(comm.neighborhoods[1].id, 'yeongdeungpo_gucheong');
+});
+
+// 13. safeNum Falsy(0) 보존 및 NaN/Infinity/비정상 문자열 안전 처리
+test('safeNum: 명시적 0 입력 보존 및 NaN/Infinity/비정상 문자열 폴백 방어', () => {
+  assert.strictEqual(E.safeNum(0, 123), 0);
+  assert.strictEqual(E.safeNum('0', 123), 0);
+  assert.strictEqual(E.safeNum('', 123), 123);
+  assert.strictEqual(E.safeNum(null, 123), 123);
+  assert.strictEqual(E.safeNum(undefined, 123), 123);
+  assert.strictEqual(E.safeNum(NaN, 123), 123);
+  assert.strictEqual(E.safeNum(Infinity, 123), 123);
+  assert.strictEqual(E.safeNum('abc', 123), 123);
+
+  // mealNonTaxMonthly: 0 이 200000으로 덮어씌워지지 않음
+  const pZeroMeal = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 0,
+  });
+  assert.strictEqual(pZeroMeal.mealNonTaxMonthly, 0);
+  assert.strictEqual(pZeroMeal.taxableAnnual, 45000000);
+
+  // NaN 입력 전파 없음
+  const pBad = E.calculatePayrollAndTax({
+    annualSalary: 'not_a_number',
+    annualBonus: Infinity,
+    mealNonTaxMonthly: NaN,
+  });
+  assert.strictEqual(pBad.grossAnnual, 0);
+  assert.ok(Number.isFinite(pBad.netMonthlyIncome));
+
+  // seedMoney: 0, emergencyReserve: 0, targetDeposit: 0 보존
+  const elZero = E.evaluateEligibility({ targetDeposit: 0, targetRent: 0 }, pZeroMeal);
+  assert.strictEqual(elZero.beotimmokLimit, 0);
+  const cmpZero = E.compareHousingTracks(
+    { seedMoney: 0, emergencyReserve: 0, targetDeposit: 0, targetRent: 0 },
+    pZeroMeal,
+    elZero
+  );
+  assert.strictEqual(cmpZero.seedMoney, 0);
+  assert.strictEqual(cmpZero.emergencyReserve, 0);
+  assert.strictEqual(cmpZero.usableSeed, 0);
+  assert.strictEqual(cmpZero.tracks.find((t) => t.id === 'beotimmok').deposit, 0);
+
+  // officialPrice: 0 및 deposit: 0 보존
+  const sZeroPrice = E.analyzePropertySafety({ officialPrice: 0, deposit: 0 });
+  assert.strictEqual(sZeroPrice.housePrice, 0);
+  assert.strictEqual(sZeroPrice.hasStructuralBlocker, true);
+  assert.strictEqual(sZeroPrice.verdict, 'REJECT');
+  assert.strictEqual(sZeroPrice.rawFee, 0);
+});
+
+// 14. 소득세법 제59조 총급여 1.2억 초과 근로소득세액공제 한도(20만 원 하한)
+test('소득세법 제59조 총급여 1.2억 초과 근로소득세액공제 한도 20만 원 적용', () => {
+  const p1204 = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    age: 35,
+    annualSalary: 122800000, // 식대 240만 차감 시 과세 120,400,000 -> 한도 50만 - 20만 = 30만
+    mealNonTaxMonthly: 200000,
+    companyType: 'large',
+  });
+  assert.strictEqual(p1204.taxableAnnual, 120400000);
+  assert.strictEqual(p1204.normalEarnedCredit, 300000);
+
+  const p1300 = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    age: 35,
+    annualSalary: 132400000, // 과세 1.3억 -> 하한 20만
+    mealNonTaxMonthly: 200000,
+    companyType: 'large',
+  });
+  assert.strictEqual(p1300.normalEarnedCredit, 200000);
+});
+
+// 15. adjustedEarnedCredit IEEE-754 -1원 오차 제거 (연봉 3,700만, 청약 0 -> 정확히 72720)
+test('adjustedEarnedCredit 정수 분자 선곱셈: 연봉 3,700만(청약 0) 정확히 72,720원 산출', () => {
+  const p = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 37000000,
+    mealNonTaxMonthly: 200000,
+    subscriptionAnnual: 0,
+    companyType: 'sme_eligible',
+    joinTiming: '2026_hired_full',
+  });
+  assert.strictEqual(p.normalEarnedCredit, 727200);
+  assert.strictEqual(p.adjustedEarnedCredit, 72720);
+});
+
+// 16. 부분 월세 환급 지방소득세 -10원 오차 제거 검증
+test('부분 월세 환급 시 지방소득세 차감 정합성 (전후 지방세 차분 일치)', () => {
+  const p = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    subscriptionAnnual: 0,
+    companyType: 'sme_excluded',
+    joinTiming: '2026_hired_full',
+    monthlyRent: 130000, // 연 156만 * 17% = 265,200 (부분 환급 구간)
+  });
+  const expectedNationalAfter = Math.max(0, p.nationalTaxBeforeRent - 265200);
+  const expectedLocalAfter = E.floor10(expectedNationalAfter * 0.1);
+  const expectedTotalRefund = 265200 + (p.localTaxBeforeRent - expectedLocalAfter);
+  assert.strictEqual(p.actualRentTotalRefund, expectedTotalRefund);
+
+  // 1의 자리가 8인 결정세액에서 1의 자리가 9인 공제 발생 시 -10원 오차 미발생 확인
+  const pEdge = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    subscriptionAnnual: 0,
+    companyType: 'sme_eligible',
+    joinTiming: '2026_hired_full',
+    monthlyRent: 150000, // 연 180만 * 17% = 306,000; 397,488 - 306,000 = 91,488 -> 지방세 39,740 - 9,140 = 30,600
+  });
+  assert.strictEqual(pEdge.actualRentTotalRefund, 306000 + 30600);
+});
+
+// 17. 2027년 청년(만 15~34세, 총급여 5,500만~8,000만) 월세 세액공제 17% 특례
+test('2027년 청년(만 15~34세) 총급여 5,500만~8,000만 월세 17% 특례 vs 만 35세 15%', () => {
+  const pYouth27 = E.calculatePayrollAndTax({
+    baseYear: 2027,
+    age: 32,
+    annualSalary: 65000000, // 과세 6,260만
+    mealNonTaxMonthly: 200000,
+    companyType: 'large',
+    monthlyRent: 800000,
+  });
+  assert.strictEqual(pYouth27.isYouth2027RentSpecial, true);
+  assert.strictEqual(pYouth27.rentCreditRate, 0.17);
+
+  const pOlder27 = E.calculatePayrollAndTax({
+    baseYear: 2027,
+    age: 35,
+    annualSalary: 65000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'large',
+    monthlyRent: 800000,
+  });
+  assert.strictEqual(pOlder27.isYouth2027RentSpecial, false);
+  assert.strictEqual(pOlder27.rentCreditRate, 0.15);
+
+  const pYouth26 = E.calculatePayrollAndTax({
+    baseYear: 2026,
+    age: 32,
+    annualSalary: 65000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'large',
+    monthlyRent: 800000,
+  });
+  assert.strictEqual(pYouth26.isYouth2027RentSpecial, false);
+  assert.strictEqual(pYouth26.rentCreditRate, 0.15);
+});
+
+// 18. pre_hire 하이브리드 세액 왜곡 제거 & 2027_hired 미연장 보수 시뮬레이션
+test('pre_hire 중기 감면 일관 계산 + 자격심사 무소득 0원 유지 + 2027 미연장 보수 토글', () => {
+  const preInput = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'sme_eligible',
+    joinTiming: 'pre_hire',
+    monthlyRent: 550000,
+  };
+  const pPre = E.calculatePayrollAndTax(preInput);
+  assert.strictEqual(pPre.isPreHireEstimate, true);
+  assert.strictEqual(pPre.smeTaxCutActive, true);
+  assert.strictEqual(pPre.smeTaxReduction, 2000000);
+
+  const elPre = E.evaluateEligibility(preInput, pPre);
+  assert.strictEqual(elPre.effectiveAnnualIncome, 0);
+  const byId = Object.fromEntries(elPre.items.map((x) => [x.id, x]));
+  assert.strictEqual(byId.sme_package.status, 'WARN');
+  assert.ok(byId.sme_package.detail.includes('취득 후 적용 예정'));
+  assert.strictEqual(byId.dream_housing.status, 'WARN');
+
+  const p2027NoExt = E.calculatePayrollAndTax({
+    baseYear: 2027,
+    age: 30,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'sme_eligible',
+    joinTiming: '2027_hired',
+    assume2027Extension: false,
+  });
+  assert.strictEqual(p2027NoExt.smeTaxCutActive, false);
+  assert.strictEqual(p2027NoExt.smeTaxReduction, 0);
+});
+
+// 19. isHouseholder: false 시 세대주 필수 5개 제도 전원 FAIL 및 한도 0
+test('부모 세대원 합가(isHouseholder=false) 시 세대주 필수 5개 제도 FAIL 및 대출한도 0원', () => {
+  const input = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'sme_eligible',
+    joinTiming: '2026_hired_full',
+    netAsset: 30000000,
+    targetDeposit: 180000000,
+    targetRent: 500000,
+    isHouseholder: false,
+  };
+  const el = E.evaluateEligibility(input, E.calculatePayrollAndTax(input));
+  const byId = Object.fromEntries(el.items.map((x) => [x.id, x]));
+  ['beotimmok', 'seoul_interest', 'seoul_rent', 'seoul_moving', 'hug_fee_support'].forEach((id) => {
+    assert.strictEqual(byId[id].status, 'FAIL', `${id} must FAIL when isHouseholder=false`);
+    assert.ok(byId[id].detail.includes('단독세대주'), `${id} detail must mention 단독세대주`);
+  });
+  assert.strictEqual(el.beotimmokLimit, 0);
+  assert.strictEqual(el.seoulInterestLimit, 0);
+});
+
+// 20. 청년버팀목 만 25세 미만 단독세대주 -0.3%p (2.30%, 한도 1.2억) & 중견기업(midsize) 우대
+test('청년버팀목 만 24세 단독세대주 연 2.30%(한도 1.2억) & 중견기업 우대 -0.3%p', () => {
+  const input24 = {
+    baseYear: 2026,
+    age: 24,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'sme_eligible',
+    joinTiming: '2026_hired_full',
+    isHouseholder: true,
+    targetDeposit: 180000000,
+  };
+  const el24 = E.evaluateEligibility(input24, E.calculatePayrollAndTax(input24));
+  assert.strictEqual(el24.beotimmokRate, 2.3);
+  assert.strictEqual(el24.beotimmokLimit, 120000000);
+  assert.ok(el24.items[0].detail.includes('60㎡'));
+
+  const inputMid = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'midsize',
+    joinTiming: '2026_hired_full',
+    isHouseholder: true,
+    targetDeposit: 180000000,
+  };
+  const pMid = E.calculatePayrollAndTax(inputMid);
+  assert.strictEqual(pMid.smeTaxReduction, 0);
+  const elMid = E.evaluateEligibility(inputMid, pMid);
+  assert.strictEqual(elMid.beotimmokRate, 2.6); // 중견 -0.3%p 적용
+  const byId = Object.fromEntries(elMid.items.map((x) => [x.id, x]));
+  assert.strictEqual(byId.sme_package.status, 'FAIL');
+  assert.ok(byId.sme_package.detail.includes('중견'));
+});
+
+// 21. 소득 초과 시 +- 이중부호 버그 0건 & 자격 FAIL 시 한도 0 강제
+test('소득 초과 시 +- 이중부호 없음 및 자격 FAIL 시 대출한도 0원 강제', () => {
+  const input = {
+    baseYear: 2026,
+    age: 31,
+    annualSalary: 80000000,
+    mealNonTaxMonthly: 200000,
+    companyType: 'large',
+    joinTiming: 'over_1y',
+    targetDeposit: 200000000,
+  };
+  const el = E.evaluateEligibility(input, E.calculatePayrollAndTax(input));
+  assert.strictEqual(el.beotimmokLimit, 0);
+  assert.strictEqual(el.seoulInterestLimit, 0);
+  el.items.forEach((item) => {
+    assert.ok(!item.marginText.includes('+-'), `${item.id} marginText must not contain +-`);
+    assert.ok(!item.detail.includes('+-'), `${item.id} detail must not contain +-`);
+  });
+});
+
+// 22. 공공임대 120% (대기업+자산2.8억 FAIL, 만42세+대기업 FAIL, 중기+자산2.8억 WARN) & 100% 연령 상한
+test('공공임대 120%/100% 연령·중소기업 일자리연계형 분리 검증', () => {
+  const largeAssetHigh = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 40000000,
+    companyType: 'large',
+    netAsset: 280000000,
+  };
+  const el1 = E.evaluateEligibility(largeAssetHigh, E.calculatePayrollAndTax(largeAssetHigh));
+  assert.strictEqual(el1.public120Status, 'FAIL');
+
+  const largeAge42 = {
+    baseYear: 2026,
+    age: 42,
+    annualSalary: 40000000,
+    companyType: 'large',
+    netAsset: 50000000,
+  };
+  const el2 = E.evaluateEligibility(largeAge42, E.calculatePayrollAndTax(largeAge42));
+  assert.strictEqual(el2.public120Status, 'FAIL');
+  assert.strictEqual(el2.public100Status, 'FAIL');
+
+  const smeAssetHigh = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 40000000,
+    companyType: 'sme_eligible',
+    joinTiming: '2026_hired_full',
+    netAsset: 280000000,
+  };
+  const el3 = E.evaluateEligibility(smeAssetHigh, E.calculatePayrollAndTax(smeAssetHigh));
+  assert.strictEqual(el3.public120Status, 'WARN');
+  assert.ok(el3.items.find((x) => x.id === 'public_120').detail.includes('일자리연계형'));
+});
+
+// 23. 서울시 월세지원 재산(1.3억)·차량(2,500만) 검증 & 국토부 월세 2027 예산안·동적 소득 출력
+test('서울시 월세지원 일반재산 1.3억·차량 2,500만 차단 & 국토부 월세 동적 출력·2027 예산안 병기', () => {
+  const highAsset = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 36000000,
+    netAsset: 140000000,
+    carValue: 0,
+    targetDeposit: 10000000,
+    targetRent: 500000,
+  };
+  const elA = E.evaluateEligibility(highAsset, E.calculatePayrollAndTax(highAsset));
+  const srA = elA.items.find((x) => x.id === 'seoul_rent');
+  assert.strictEqual(srA.status, 'FAIL');
+  assert.ok(srA.detail.includes('1억 3,000만'));
+  assert.ok(!srA.detail.includes('모두 충족'));
+
+  const highCar = { ...highAsset, netAsset: 30000000, carValue: 25000000 };
+  const elC = E.evaluateEligibility(highCar, E.calculatePayrollAndTax(highCar));
+  const srC = elC.items.find((x) => x.id === 'seoul_rent');
+  assert.strictEqual(srC.status, 'FAIL');
+  assert.ok(srC.detail.includes('2,500만'));
+
+  const y2027 = {
+    baseYear: 2027,
+    age: 36,
+    annualSalary: 28000000, // 과세 월 213.3만 (2027 중위 60% 초과, 중위 100% 273.6만 이하)
+    mealNonTaxMonthly: 200000,
+    netAsset: 20000000,
+    targetDeposit: 10000000,
+    targetRent: 550000,
+  };
+  const el27 = E.evaluateEligibility(y2027, E.calculatePayrollAndTax(y2027));
+  const mr = el27.items.find((x) => x.id === 'molit_rent');
+  const sm = el27.items.find((x) => x.id === 'seoul_moving');
+  assert.strictEqual(mr.status, 'WARN');
+  assert.ok(mr.detail.includes('2027년 예산안'));
+  assert.ok(!mr.detail.includes('4,500만'));
+  assert.ok(!sm.detail.includes('4,500만'));
+});
+
+// 24. HUG 2025.03.31 공식 보증료율표 24개 셀 전수 검증
+test('HUG 2025.03.31 공식 보증료율표 아파트 12구간 + 기타주택 12구간 전수 일치', () => {
+  const aptExpected = [
+    [100000000, [0.097, 0.117, 0.137]],
+    [200000000, [0.102, 0.124, 0.146]],
+    [500000000, [0.107, 0.131, 0.154]],
+    [700000000, [0.113, 0.138, 0.164]],
+  ];
+  const otherExpected = [
+    [100000000, [0.111, 0.142, 0.172]],
+    [200000000, [0.117, 0.151, 0.184]],
+    [500000000, [0.124, 0.161, 0.197]],
+    [700000000, [0.132, 0.172, 0.211]],
+  ];
+  // 부채비율 60% / 75% / 85% 유도 (주택가 90% = deposit / ratio)
+  const ratios = [0.6, 0.75, 0.85];
+
+  aptExpected.forEach(([dep, rates]) => {
+    ratios.forEach((r, idx) => {
+      const kbPrice = Math.round(dep / (0.9 * r));
+      const s = E.analyzePropertySafety({
+        propertyType: 'apartment',
+        officialPrice: kbPrice,
+        deposit: dep,
+        days: 365,
+      });
+      assert.strictEqual(
+        s.annualRatePct,
+        rates[idx],
+        `apt dep=${dep} ratio=${r} expected ${rates[idx]} got ${s.annualRatePct}`
+      );
+    });
+  });
+
+  otherExpected.forEach(([dep, rates]) => {
+    ratios.forEach((r, idx) => {
+      const kbPrice = Math.round(dep / (0.9 * r));
+      const s = E.analyzePropertySafety({
+        propertyType: 'officetel_kb',
+        officialPrice: kbPrice,
+        deposit: dep,
+        days: 365,
+      });
+      assert.strictEqual(
+        s.annualRatePct,
+        rates[idx],
+        `other dep=${dep} ratio=${r} expected ${rates[idx]} got ${s.annualRatePct}`
+      );
+    });
+  });
+
+  const yp = E.analyzePropertySafety({
+    propertyType: 'youth_private',
+    officialPrice: 200000000,
+    deposit: 150000000,
+  });
+  assert.strictEqual(yp.annualRatePct, 0.269);
+});
+
+// 25. HUG 반전세 7억 환산보증금 상한 + 반전세 안심대출 경고 + 윤년(731일) 단일 절사
+test('HUG 반전세 환산보증금 7억 초과 차단 · 안심대출 경고 · 윤년 731일 단일 절사', () => {
+  // 보증금 5.5억 + 월세 90만 (2026 6.5%: 1,080만/0.065 = 1.66억 -> 합 7.16억 > 7억)
+  const s7 = E.analyzePropertySafety({
+    baseYear: 2026,
+    propertyType: 'apartment',
+    officialPrice: 1000000000,
+    deposit: 550000000,
+    monthlyRent: 900000,
+    loanAmount: 430000000,
+    days: 730,
+  });
+  assert.strictEqual(s7.verdict, 'REJECT');
+  assert.ok(s7.convertedDepositHug > 700000000);
+  assert.ok(s7.blockers.some((b) => b.includes('환산보증금')));
+  assert.ok(s7.warnings.some((w) => w.includes('반전세 HUG 안심대출')));
+
+  // 윤년 731일 단일 floor10 검증
+  const sLeap = E.analyzePropertySafety({
+    baseYear: 2026,
+    propertyType: 'villa',
+    officialPrice: 150000000,
+    deposit: 180000000,
+    days: 731,
+    hugDiscountEligible: true,
+    seoulRefundEligible: false,
+  });
+  const expectedRawExact = 180000000 * 0.00184 * (731 / 365);
+  assert.strictEqual(sLeap.tenantFeeBeforeSupport, E.floor10(expectedRawExact * 0.4));
+});
+
+// 26. 다가구 공실·후순위 최우선변제금 자동 합산 (호실당 5,500만)
+test('다가구 공실·후순위 호실 최우선변제금(호실×5,500만) 자동 합산 및 80% 초과 차단', () => {
+  const s = E.analyzePropertySafety({
+    baseYear: 2026,
+    propertyType: 'dagagu',
+    officialPrice: 500000000, // 주택가 7억, 80% = 5.6억
+    seniorMortgage: 200000000,
+    otherSeniorDeposits: 250000000, // 합 4.5억 (통과권)
+    vacantOrJuniorUnits: 3, // +1.65억 -> 총 선순위 6.15억 > 5.6억(80% 초과!)
+    deposit: 50000000,
+  });
+  assert.strictEqual(s.vacantOrJuniorUnits, 3);
+  assert.strictEqual(s.vacantPriorityReserve, 165000000);
+  assert.strictEqual(s.totalSeniorAll, 615000000);
+  assert.strictEqual(s.verdict, 'REJECT');
+  assert.strictEqual(s.hasStructuralBlocker, true);
+  assert.ok(s.blockers.some((b) => b.includes('80%')));
+});
+
+// 27. youth_private 법인·등록임대 자동 연동 & hugDiscountEligible vs seoulRefundEligible 분리
+test('youth_private 법인/등록임대 자동 연동 및 40대 무주택 HUG 60% 할인/서울시 환급 분리', () => {
+  const yp = E.analyzePropertySafety({
+    propertyType: 'youth_private',
+    officialPrice: 200000000,
+    seniorMortgage: 130000000, // maxTotalCap90=2.52억의 50% 초과 -> 의무보증엔 개인 10% 할증 미적용
+    deposit: 100000000,
+    loanAmount: 80000000,
+    days: 730,
+  });
+  assert.strictEqual(yp.effectiveCorpLandlord, true);
+  assert.strictEqual(yp.effectiveRegisteredLandlord, true);
+  assert.strictEqual(yp.seniorSurcharge, false);
+  assert.strictEqual(yp.loanSpecialFee, 0);
+  assert.strictEqual(yp.seoulSupportRefund, 0);
+  assert.strictEqual(yp.tenantFeeBeforeSupport + yp.landlordFeeShare, yp.rawFee);
+
+  // 만 42세·연 4,500만·무주택: HUG 60% 할인은 적용, 서울시 40만 환급은 제외
+  const s42 = E.analyzePropertySafety({
+    propertyType: 'villa',
+    officialPrice: 150000000,
+    deposit: 180000000,
+    days: 730,
+    hugDiscountEligible: true,
+    seoulRefundEligible: false,
+  });
+  assert.strictEqual(s42.tenantFeeBeforeSupport, 264960);
+  assert.strictEqual(s42.seoulSupportRefund, 0);
+  assert.strictEqual(s42.netReturnFee, 264960);
+});
+
+// 28. compareHousingTracks 자격 FAIL 연동 · 월세 0원 시 Track 3 독립 공제 · 사택 연금상한/부족금
+test('compareHousingTracks 자격 FAIL 대출 0원 · Track 3 독립 월세공제 · 사택 연금상한 반영', () => {
+  // 1) 연봉 5,200만+200만(과세 5,160만): 버팀목·서울시이자지원·청년안심무이자 FAIL
+  const p5200 = {
+    baseYear: 2027,
+    age: 31,
+    annualSalary: 52000000,
+    annualBonus: 2000000,
+    mealNonTaxMonthly: 200000,
+    joinTiming: 'over_1y',
+    companyType: 'sme_eligible',
+    seedMoney: 85000000,
+    emergencyReserve: 5000000,
+    netAsset: 85000000,
+    targetDeposit: 220000000,
+    targetRent: 0,
+  };
+  const pr5200 = E.calculatePayrollAndTax(p5200);
+  const el5200 = E.evaluateEligibility(p5200, pr5200);
+  const cmp5200 = E.compareHousingTracks(p5200, pr5200, el5200);
+  const tB = cmp5200.tracks.find((t) => t.id === 'beotimmok');
+  const tS = cmp5200.tracks.find((t) => t.id === 'seoul_interest');
+  const tW = cmp5200.tracks.find((t) => t.id === 'normal_wolse');
+  const tY = cmp5200.tracks.find((t) => t.id === 'youth_safe');
+  assert.strictEqual(tB.eligible, false);
+  assert.strictEqual(tB.loan, 0);
+  assert.strictEqual(tS.eligible, false);
+  assert.strictEqual(tS.loan, 0);
+  assert.strictEqual(tY.eligible, false);
+  assert.strictEqual(tY.loan, 0);
+  // targetRent=0이어도 Track 3은 독립 60만 월세 세액공제 반영
+  assert.ok(tW.monthlyNetWithOpp < tW.monthlyCash, 'Track 3 must apply independent 60만 wolse tax credit');
+
+  // 2) 종잣돈 5만 원(usableSeed < 10만) 시 법인사택 cashShortfall = 5만 원 & 고연봉(9,000만) 국민연금 상한 차분
+  const pHigh = {
+    baseYear: 2026,
+    age: 33,
+    annualSalary: 90000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 50000,
+    emergencyReserve: 0,
+    targetDeposit: 10000000,
+    targetRent: 550000,
+  };
+  const prHigh = E.calculatePayrollAndTax(pHigh);
+  const elHigh = E.evaluateEligibility(pHigh, prHigh);
+  const cmpHigh = E.compareHousingTracks(pHigh, prHigh, elHigh);
+  const corpHigh = cmpHigh.tracks.find((t) => t.id === 'corp_housing');
+  assert.strictEqual(corpHigh.cashShortfall, 50000);
+  // 연봉 9,000만(월 과세 730만 > 연금상한 637만)이므로 국민연금 추가 절감 0원 -> 4,500만 대비 사업주 절감액 적어야 함
+  const pr45 = E.calculatePayrollAndTax({ ...pHigh, annualSalary: 45000000 });
+  const cmp45 = E.compareHousingTracks(
+    { ...pHigh, annualSalary: 45000000 },
+    pr45,
+    E.evaluateEligibility({ ...pHigh, annualSalary: 45000000 }, pr45)
+  );
+  assert.ok(
+    corpHigh.corpWinWin.employerSavedAnnual <
+      cmp45.tracks.find((t) => t.id === 'corp_housing').corpWinWin.employerSavedAnnual,
+    '국민연금 상한 초과 구간은 사업주 연금 절감 0원 반영'
+  );
+});
+
+// 29. 9대 통근 조합 동점 역전 0건 및 핵심 순위 정합성 전수 검증
+test('여의도×선릉 9대 통근 조합 동점 역전 0건 및 핵심 권역 순위 검증', () => {
+  const weights = [0, 50, 100];
+  const priorities = ['balanced', 'no_congestion', 'low_cost'];
+  const snapshots = {};
+
+  weights.forEach((w) => {
+    priorities.forEach((pr) => {
+      const res = E.recommendNeighborhoodsAndPersonas({ ybdWeightPct: w, commutePriority: pr });
+      const list = res.neighborhoods;
+      assert.strictEqual(list.length, 7);
+      for (let i = 0; i < list.length - 1; i++) {
+        assert.ok(
+          list[i].rawPenalty <= list[i + 1].rawPenalty,
+          `rawPenalty order broken at ${w}% ${pr}`
+        );
+        assert.ok(
+          list[i].score >= list[i + 1].score,
+          `score inversion at ${w}% ${pr}: ${list[i].id}(${list[i].score}) < ${list[i + 1].id}(${list[i + 1].score})`
+        );
+      }
+      snapshots[`${w}_${pr}`] = list.map((x) => x.id);
+    });
+  });
+
+  // 50% | no_congestion: 1위 왕십리, 2위 영등포구청 (당산보다 상위)
+  assert.strictEqual(snapshots['50_no_congestion'][0], 'wangsimni');
+  assert.strictEqual(snapshots['50_no_congestion'][1], 'yeongdeungpo_gucheong');
+  assert.ok(
+    snapshots['50_no_congestion'].indexOf('yeongdeungpo_gucheong') <
+      snapshots['50_no_congestion'].indexOf('dangsan')
+  );
+
+  // 50% | balanced: 선정릉은 5대 주요 권역보다 하위
+  const idxSeon = snapshots['50_balanced'].indexOf('seonjeongneung');
+  ['yeongdeungpo_gucheong', 'dangsan', 'noryangjin', 'wangsimni', 'sillim'].forEach((id) => {
+    assert.ok(
+      snapshots['50_balanced'].indexOf(id) < idxSeon,
+      `50% balanced: ${id} must rank above seonjeongneung`
+    );
+  });
+
+  // 0% | low_cost: 신림 1위, 왕십리 > 염창
+  assert.strictEqual(snapshots['0_low_cost'][0], 'sillim');
+  assert.ok(
+    snapshots['0_low_cost'].indexOf('wangsimni') < snapshots['0_low_cost'].indexOf('yeomchang')
+  );
+
+  // 100% | balanced: 영등포구청·당산·노량진 Top 3
+  const top3Ybd = new Set(snapshots['100_balanced'].slice(0, 3));
+  assert.ok(top3Ybd.has('yeongdeungpo_gucheong'));
+  assert.ok(top3Ybd.has('dangsan'));
+  assert.ok(top3Ybd.has('noryangjin'));
+});
+
+// 30. 페르소나 매칭 검증 (5,000만 초과 P9 1순위 & P2 제외, 3,600만 P2 포함, COFIX 동적 금리)
+test('페르소나 매칭: 연 5,000만 초과 P9 최우선·P2 제외, 3,600만 P2 포함, COFIX 동적 반영', () => {
+  assert.strictEqual(Object.keys(E.PERSONA_FILES).length, 9);
+
+  // 1) 연봉 5,400만(과세 5,160만 > 5,000만): P9 1위 & P2 미포함
+  const highInput = {
+    baseYear: 2027,
+    age: 31,
+    annualSalary: 52000000,
+    annualBonus: 2000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 85000000,
+    targetDeposit: 220000000,
+    joinTiming: 'over_1y',
+  };
+  const elHigh = E.evaluateEligibility(highInput, E.calculatePayrollAndTax(highInput));
+  const recHigh = E.recommendNeighborhoodsAndPersonas(highInput, elHigh);
+  assert.strictEqual(recHigh.personaRecs[0].id, 'P9');
+  assert.ok(!recHigh.personaRecs.some((r) => r.id === 'P2'), 'P2 must be excluded when income > 5,000만');
+
+  // 2) 종잣돈 3,600만 + 버팀목 통과: P2 포함 + COFIX 3.50% 동적 금리(2.95%) 반영
+  const midSeedInput = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 36000000,
+    targetDeposit: 180000000,
+    cofix: 3.5,
+  };
+  const elMid = E.evaluateEligibility(midSeedInput, E.calculatePayrollAndTax(midSeedInput));
+  const recMid = E.recommendNeighborhoodsAndPersonas(midSeedInput, elMid);
+  assert.ok(recMid.personaRecs.some((r) => r.id === 'P2'), 'seedMoney 3,600만 must include P2');
+  const p3 = recMid.personaRecs.find((r) => r.id === 'P3');
+  assert.ok(p3.reason.includes('2.95%'), 'P3 reason must dynamically reflect COFIX 3.50 -> 2.95%');
+  assert.ok(!p3.reason.includes('2.47%'), 'P3 reason must not hardcode 2.47%');
+});
+
+console.log(`\nALL ${passed} TESTS PASSED!`);

@@ -1,0 +1,818 @@
+(function () {
+  'use strict';
+
+  const E = window.SweetHomeEngine;
+  const PERSONA_FILES = E.PERSONA_FILES;
+  const STORAGE_KEY = 'sweet_home_checklist_v1';
+
+  const PRESETS = {
+    default: {
+      baseYear: '2026',
+      age: 29,
+      annualSalary: 4500,
+      annualBonus: 0,
+      mealNonTaxMonthly: 200000,
+      subscriptionAnnual: 300,
+      joinTiming: '2026_hired_full',
+      companyType: 'sme_eligible',
+      chkAssume2027Ext: true,
+      seedMoney: 3000,
+      emergencyReserve: 200,
+      netAsset: 3000,
+      carValue: 0,
+      targetDeposit: 18000,
+      targetRent: 0,
+      cofix: 3.02,
+      isHouseholder: 'true',
+      ybdWeightPct: 50,
+      commutePriority: 'balanced',
+      propType: 'villa',
+      propOfficialPrice: 15000,
+      propSeniorMortgage: 0,
+      propOtherSenior: 0,
+      propVacantUnits: 0,
+      propDeposit: 18000,
+      propLoanAmount: 14400,
+      propDays: 730,
+      propMonthlyRent: 0,
+      chkTrust: false,
+      chkIllegal: false,
+      chkGeunSaeng: false,
+      chkRegLandlord: false,
+      chkCorpLandlord: false,
+    },
+    low_seed_prehire: {
+      baseYear: '2026',
+      age: 29,
+      annualSalary: 4500,
+      annualBonus: 0,
+      mealNonTaxMonthly: 200000,
+      subscriptionAnnual: 300,
+      joinTiming: 'pre_hire',
+      companyType: 'sme_eligible',
+      chkAssume2027Ext: true,
+      seedMoney: 1000,
+      emergencyReserve: 200,
+      netAsset: 1000,
+      carValue: 0,
+      targetDeposit: 1000,
+      targetRent: 55,
+      cofix: 3.02,
+      isHouseholder: 'true',
+      ybdWeightPct: 50,
+      commutePriority: 'low_cost',
+      propType: 'villa',
+      propOfficialPrice: 12000,
+      propSeniorMortgage: 0,
+      propOtherSenior: 0,
+      propVacantUnits: 0,
+      propDeposit: 1000,
+      propLoanAmount: 0,
+      propDays: 730,
+      propMonthlyRent: 55,
+      chkTrust: false,
+      chkIllegal: false,
+      chkGeunSaeng: false,
+      chkRegLandlord: false,
+      chkCorpLandlord: false,
+    },
+    jeonse_independent: {
+      baseYear: '2026',
+      age: 29,
+      annualSalary: 4500,
+      annualBonus: 0,
+      mealNonTaxMonthly: 200000,
+      subscriptionAnnual: 300,
+      joinTiming: '2026_hired_full',
+      companyType: 'sme_eligible',
+      chkAssume2027Ext: true,
+      seedMoney: 5000,
+      emergencyReserve: 300,
+      netAsset: 5000,
+      carValue: 0,
+      targetDeposit: 18000,
+      targetRent: 0,
+      cofix: 3.02,
+      isHouseholder: 'true',
+      ybdWeightPct: 60,
+      commutePriority: 'balanced',
+      propType: 'villa',
+      propOfficialPrice: 15000,
+      propSeniorMortgage: 0,
+      propOtherSenior: 0,
+      propVacantUnits: 0,
+      propDeposit: 18000,
+      propLoanAmount: 14400,
+      propDays: 730,
+      propMonthlyRent: 0,
+      chkTrust: false,
+      chkIllegal: false,
+      chkGeunSaeng: false,
+      chkRegLandlord: false,
+      chkCorpLandlord: false,
+    },
+    seoul_safe_new: {
+      baseYear: '2026',
+      age: 29,
+      annualSalary: 4500,
+      annualBonus: 0,
+      mealNonTaxMonthly: 200000,
+      subscriptionAnnual: 300,
+      joinTiming: '2026_hired_full',
+      companyType: 'sme_eligible',
+      chkAssume2027Ext: true,
+      seedMoney: 4500,
+      emergencyReserve: 200,
+      netAsset: 4500,
+      carValue: 0,
+      targetDeposit: 24000,
+      targetRent: 0,
+      cofix: 3.02,
+      isHouseholder: 'true',
+      ybdWeightPct: 40,
+      commutePriority: 'no_congestion',
+      propType: 'officetel_kb',
+      propOfficialPrice: 28000,
+      propSeniorMortgage: 0,
+      propOtherSenior: 0,
+      propVacantUnits: 0,
+      propDeposit: 24000,
+      propLoanAmount: 20000,
+      propDays: 730,
+      propMonthlyRent: 0,
+      chkTrust: false,
+      chkIllegal: false,
+      chkGeunSaeng: false,
+      chkRegLandlord: false,
+      chkCorpLandlord: false,
+    },
+    career_raise: {
+      baseYear: '2027',
+      age: 31,
+      annualSalary: 5200,
+      annualBonus: 200,
+      mealNonTaxMonthly: 200000,
+      subscriptionAnnual: 300,
+      joinTiming: 'over_1y',
+      companyType: 'sme_eligible',
+      chkAssume2027Ext: true,
+      seedMoney: 8500,
+      emergencyReserve: 500,
+      netAsset: 8500,
+      carValue: 1500,
+      targetDeposit: 22000,
+      targetRent: 0,
+      cofix: 3.02,
+      isHouseholder: 'true',
+      ybdWeightPct: 50,
+      commutePriority: 'no_congestion',
+      propType: 'officetel_kb',
+      propOfficialPrice: 26000,
+      propSeniorMortgage: 0,
+      propOtherSenior: 0,
+      propVacantUnits: 0,
+      propDeposit: 22000,
+      propLoanAmount: 15000,
+      propDays: 730,
+      propMonthlyRent: 0,
+      chkTrust: false,
+      chkIllegal: false,
+      chkGeunSaeng: false,
+      chkRegLandlord: false,
+      chkCorpLandlord: false,
+    },
+  };
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function fmtWon(val) {
+    return `${Math.round(E.safeNum(val, 0)).toLocaleString('ko-KR')}원`;
+  }
+
+  function fmtMan(val) {
+    return `${(E.safeNum(val, 0) / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만 원`;
+  }
+
+  function badgeHtml(status) {
+    if (status === 'PASS' || status === 'SAFE_PASS') {
+      return '<span class="badge badge-pass">통과</span>';
+    }
+    if (status === 'WARN' || status === 'CAUTION_PASS') {
+      return '<span class="badge badge-warn">조건부·보정필수</span>';
+    }
+    return '<span class="badge badge-fail">불가·제외</span>';
+  }
+
+  function readProfileInput() {
+    const targetRentWon = Math.max(0, E.safeNum($('targetRent').value, 0)) * 10000;
+    return {
+      baseYear: E.safeNum($('baseYear').value, 2026),
+      age: E.safeNum($('age').value, 29),
+      annualSalary: Math.max(0, E.safeNum($('annualSalary').value, 0)) * 10000,
+      annualBonus: Math.max(0, E.safeNum($('annualBonus').value, 0)) * 10000,
+      mealNonTaxMonthly: Math.max(0, E.safeNum($('mealNonTaxMonthly').value, 0)),
+      subscriptionAnnual: Math.max(0, E.safeNum($('subscriptionAnnual').value, 0)) * 10000,
+      joinTiming: $('joinTiming').value,
+      companyType: $('companyType').value,
+      assume2027Extension: $('chkAssume2027Ext').checked,
+      seedMoney: Math.max(0, E.safeNum($('seedMoney').value, 0)) * 10000,
+      emergencyReserve: Math.max(0, E.safeNum($('emergencyReserve').value, 0)) * 10000,
+      netAsset: Math.max(0, E.safeNum($('netAsset').value, 0)) * 10000,
+      carValue: Math.max(0, E.safeNum($('carValue').value, 0)) * 10000,
+      targetDeposit: Math.max(0, E.safeNum($('targetDeposit').value, 0)) * 10000,
+      targetRent: targetRentWon,
+      monthlyRent: targetRentWon,
+      cofix: Math.max(0, E.safeNum($('cofix').value, 3.02)),
+      isHouseholder: $('isHouseholder').value === 'true',
+      ybdWeightPct: E.safeNum($('ybdWeightPct').value, 50),
+      commutePriority: $('commutePriority').value,
+    };
+  }
+
+  function readPropertyInput(profile, eligibility) {
+    const hugDiscountEligible =
+      profile.isHouseholder && eligibility.effectiveAnnualIncome <= 50000000;
+    const seoulRefundEligible =
+      hugDiscountEligible && profile.age >= 19 && profile.age <= 39;
+
+    return {
+      baseYear: profile.baseYear,
+      propertyType: $('propType').value,
+      officialPrice: Math.max(0, E.safeNum($('propOfficialPrice').value, 0)) * 10000,
+      seniorMortgage: Math.max(0, E.safeNum($('propSeniorMortgage').value, 0)) * 10000,
+      otherSeniorDeposits: Math.max(0, E.safeNum($('propOtherSenior').value, 0)) * 10000,
+      vacantOrJuniorUnits: Math.max(0, Math.floor(E.safeNum($('propVacantUnits').value, 0))),
+      deposit: Math.max(0, E.safeNum($('propDeposit').value, 0)) * 10000,
+      loanAmount: Math.max(0, E.safeNum($('propLoanAmount').value, 0)) * 10000,
+      days: Math.max(365, Math.floor(E.safeNum($('propDays').value, 730))),
+      monthlyRent: Math.max(0, E.safeNum($('propMonthlyRent').value, 0)) * 10000,
+      isTrust: $('chkTrust').checked,
+      isIllegal: $('chkIllegal').checked,
+      isGeunSaeng: $('chkGeunSaeng').checked,
+      isRegisteredLandlord: $('chkRegLandlord').checked,
+      isCorpLandlord: $('chkCorpLandlord').checked,
+      hugDiscountEligible,
+      seoulRefundEligible,
+      youthEligible50M: seoulRefundEligible,
+    };
+  }
+
+  function loadChecklistState() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveChecklistState(state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      // file:// 등에서 storage 차단 시 무시
+    }
+  }
+
+  function updateChecklistProgress(items, state) {
+    const total = items.length;
+    const done = items.filter((it) => Boolean(state[it.id])).length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const el = $('checklistProgress');
+    el.innerHTML = `
+      <div class="progress-meta">
+        <span>체크리스트 진행률</span>
+        <span>${done} / ${total} 완료 (${pct}%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: ${pct}%;"></div>
+      </div>`;
+  }
+
+  function renderChecklist(profile, payroll, eligibility, propInput, safety) {
+    const bankPrescreenText =
+      eligibility.beotimmokStatus === 'FAIL'
+        ? `[수탁은행 가심사] 현재 스펙은 청년전용 버팀목 자격 미충족 상태 → 일반 시중은행 전세대출·서울시 이자지원(해당 시) 또는 P9 전략 기준 한도·금리 사전 상담 진행.`
+        : `[수탁은행 가심사] 계약 전 근로계약서·첫 만근 급여명세서(직인)·등기부를 들고 방문해 청년버팀목(예상 연 ${eligibility.beotimmokRate.toFixed(2)}%, 최대 ${fmtMan(eligibility.beotimmokLimit)}) 및 HUG/HF 한도 사전 확인.`;
+
+    const propVerdictText =
+      safety.verdict === 'SAFE_PASS'
+        ? 'HUG 기준 통과 (SAFE_PASS)'
+        : safety.verdict === 'CAUTION_PASS'
+        ? '조건부 통과 — 임대인·매물 주의사항 필수 검증 (CAUTION_PASS)'
+        : '거절/고위험 — 보증금 조정 또는 계약 포기 필수 (REJECT)';
+
+    const items = [
+      {
+        id: 'hr_industry',
+        text: `[인사팀] 회사 주업종코드가 조특법 제30조 중소기업 소득세 90% 감면 대상인지 확인 (여의도 금융·보험·전문서비스업 제외 여부).`,
+      },
+      {
+        id: 'hr_meal',
+        text: `[인사팀] 연봉 내 비과세 식대(월 ${fmtWon(profile.mealNonTaxMonthly)}) 분리 책정 여부 확인 → 현재 과세 보수월액 ${fmtWon(payroll.taxableMonthly)}.`,
+      },
+      {
+        id: 'hr_date',
+        text: `[인사팀] 4대보험 취득일 확인: 2026.12.31 이전 취득 시 5년 감면 확실 (2027년 입사 시 연장법 최종 관보 공포 조문 확인).`,
+      },
+      {
+        id: 'bank_prescreen',
+        text: bankPrescreenText,
+      },
+      {
+        id: 'public_pdf',
+        text: `[공고문 원문] SH·LH·청년안심주택·서울주거포털 신청 당일 해당 회차 PDF의 1인가구 100%(381.3만) vs 120%(457.6만) 적용 여부 대조.`,
+      },
+      {
+        id: 'prop_registry',
+        text: `[매물 장부] 인터넷등기소(등기부·신탁원부)·세움터(위반/근생)·공시가격 알리미 조회 — 현재 매물 판정: ${propVerdictText}.`,
+      },
+      {
+        id: 'tax_arrears_account',
+        text: `[체납·계좌 검증] 임대차 개시일 전 전국 세무서·지자체 방문을 통한 임대인 미납국세·지방세 단독 열람 + 계약금·잔금 송금 계좌의 등기부상 소유자 본인 명의 일치 확인.`,
+      },
+      {
+        id: 'prop_clauses',
+        text: `[계약서 특약 3종] ① 대출·HUG 반환보증 부결 시 계약금 전액 반환, ② 잔금 익일까지 근저당 등 권리변동 금지, ③ 전입신고·확정일자 협조 삽입.`,
+      },
+      {
+        id: 'seoul_free_expert',
+        text: `[무료 전문가 보정] 서울주거포털 전세가격 상담센터(감정평가사) 및 서울시 1인가구 안심계약 도움서비스(야간·토요 동행) 예약 활용.`,
+      },
+      {
+        id: 'movein_day',
+        text: `[잔금 당일·익일] 잔금 송금 직전 등기부 재열람 → 당일 전입신고+확정일자(대항력 익일 0시) → 익일 등기부 최종 확인.`,
+      },
+      {
+        id: 'post_movein_30d',
+        text: `[입주 후 30일 이내] 부동산거래관리시스템(RTMS) 주택 임대차 계약신고(30일 이내) · HUG 반환보증 가입 및 서울시 보증료 최대 40만 환급 신청 · 회사에 중소기업 취업자 소득세 감면 신청서 제출.`,
+      },
+      {
+        id: 'lifetime_once',
+        text: `[생애 1회 보존] 브릿지 단기거주(고시원·원룸텔) 단계에서 서울시 청년월세지원(최대 240만)·이사비 지원(최대 40만)을 조기 소진하지 않도록 계획 점검.`,
+      },
+    ];
+
+    if (profile.joinTiming === 'pre_hire' || profile.joinTiming === '2026_under_1m') {
+      items.push({
+        id: 'cond_p7_bridge',
+        text: `[조건부 · P7 브릿지] 입사 전~재직 1개월 미만 공백기 단기거주(원룸텔·코리빙·법인사택) 시 전입신고 가능 여부 및 첫 1개월 만근 직인 급여명세서 발급 일정 확인.`,
+      });
+    }
+    if (propInput.propertyType === 'dagagu') {
+      items.push({
+        id: 'cond_dagagu_docs',
+        text: `[조건부 · 다가구 3종 장부] 전입세대확인서(도로명+지번 이중 열람)·확정일자 부여현황·타전세계약확인서로 선순위 보증금과 공실·후순위 호실(호실당 최우선변제금 5,500만) 일치 검증.`,
+      });
+    }
+    if (safety.effectiveRegisteredLandlord) {
+      items.push({
+        id: 'cond_reg_landlord',
+        text: `[조건부 · 등록임대/안심주택] 렌트홈·HUG 보증서 번호로 의무 임대보증금보증(임대인 75%·임차인 25%) 가입 여부 직접 확인, 미가입 시 민특법 제45조 제2항 해지권 행사 및 일부보증 동의서(제49조 제3항) 서명 금지.`,
+      });
+    }
+
+    const saved = loadChecklistState();
+    updateChecklistProgress(items, saved);
+
+    const wrap = $('dynamicChecklist');
+    wrap.innerHTML = '';
+
+    items.forEach((item) => {
+      const checked = Boolean(saved[item.id]);
+      const label = document.createElement('label');
+      label.className = 'checklist-item' + (checked ? ' checked' : '');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = checked;
+      cb.addEventListener('change', () => {
+        const next = loadChecklistState();
+        next[item.id] = cb.checked;
+        saveChecklistState(next);
+        label.classList.toggle('checked', cb.checked);
+        updateChecklistProgress(items, next);
+      });
+      const span = document.createElement('span');
+      span.textContent = item.text;
+      label.appendChild(cb);
+      label.appendChild(span);
+      wrap.appendChild(label);
+    });
+  }
+
+  function renderAll() {
+    const profile = readProfileInput();
+    const payroll = E.calculatePayrollAndTax(profile);
+    const eligibility = E.evaluateEligibility(profile, payroll);
+    const propInput = readPropertyInput(profile, eligibility);
+    const safety = E.analyzePropertySafety(propInput);
+    const tracksRes = E.compareHousingTracks(profile, payroll, eligibility);
+    const commuteRes = E.recommendNeighborhoodsAndPersonas(profile, eligibility);
+    const c = E.CONSTANTS[profile.baseYear === 2027 ? 2027 : 2026];
+
+    // Update official price label dynamically
+    if (propInput.propertyType === 'apartment') {
+      $('propOfficialLabel').textContent = '아파트 KB시세 하위평균가 (만 원 · 90% 룰 · 아파트 전용 요율)';
+    } else if (propInput.propertyType === 'officetel_kb') {
+      $('propOfficialLabel').textContent = '오피스텔 KB시세 하위평균가 (만 원 · 90% 룰 직접 적용)';
+    } else if (propInput.propertyType === 'youth_private') {
+      $('propOfficialLabel').textContent = '청년안심주택 공시가격 / 평가액 기준 (만 원 · 126% 참고)';
+    } else {
+      $('propOfficialLabel').textContent = '공동주택 공시가격 / 국세청 기준시가 (만 원 · 126% 룰)';
+    }
+
+    // Update slider labels
+    $('ybdWeightLabel').textContent = `${profile.ybdWeightPct}%`;
+    $('gbdWeightLabel').textContent = `${100 - profile.ybdWeightPct}%`;
+
+    // KPI strip
+    $('kpiTaxableMonthly').textContent = fmtWon(payroll.taxableMonthly);
+    $('kpiTaxableAnnual').textContent = `연 과세 ${fmtMan(payroll.taxableAnnual)} (세전 ${fmtMan(payroll.grossAnnual)})`;
+
+    $('kpiHealthFee').textContent = fmtWon(payroll.healthMonthly);
+    const healthDiff = c.seoulMonthlyHealthCap - payroll.healthMonthly;
+    $('kpiHealthMargin').textContent =
+      healthDiff >= 0
+        ? `${c.year} 중위 150% 상한(${fmtWon(c.seoulMonthlyHealthCap)}) 대비 +${fmtWon(healthDiff)} 여유`
+        : `${c.year} 중위 150% 상한 대비 ${fmtWon(Math.abs(healthDiff))} 초과`;
+
+    $('kpiNetMonthly').textContent = fmtWon(payroll.netMonthlyIncome);
+    const taxSubBase = payroll.smeTaxCutActive
+      ? `중기 90% 감면 적용 (미적용 시 ${fmtWon(payroll.normalNetMonthly)})`
+      : `감면 미적용 · 월 4대보험 ${fmtWon(payroll.insuranceMonthly)}`;
+    $('kpiTaxSummary').textContent = payroll.isPreHireEstimate
+      ? `${taxSubBase} · 입사 후 예상치(자격심사 무소득 0원)`
+      : taxSubBase;
+
+    $('kpiUsableSeed').textContent = fmtMan(tracksRes.usableSeed);
+    $('kpiLoanHighlight').textContent =
+      eligibility.beotimmokStatus === 'FAIL'
+        ? '버팀목 자격 미충족 (일반 대출·P9 전략 전환)'
+        : `버팀목 예상 연 ${eligibility.beotimmokRate.toFixed(2)}% (최대 ${fmtMan(eligibility.beotimmokLimit)})`;
+
+    // Tab 1: Alerts & 10 programs
+    const alerts = [];
+    if (!profile.isHouseholder) {
+      alerts.push(
+        '<div class="alert alert-fail">🚨 <strong>부모 세대원 합가 상태:</strong> 무주택 단독세대주(전입 예정) 요건이 필수인 청년버팀목·서울시 이자지원·월세지원·이사비·HUG 보증료 지원 5개 제도가 불가 처리됩니다. 독립 전입 예정이라면 &ldquo;예&rdquo;로 설정하세요.</div>'
+      );
+    }
+    if (profile.joinTiming === '2027_hired' && profile.baseYear === 2026) {
+      alerts.push(
+        '<div class="alert alert-warn">⚠️ <strong>적용 기준 연도 불일치:</strong> 입사 시점을 &ldquo;2027년 이후 입사&rdquo;로 선택했으나 적용 기준 연도가 2026년입니다. 2027년 4대보험 요율(국민연금 5.0%·장기요양 13.90%)과 월세공제 1,400만 한도를 반영하려면 기준 연도를 <strong>2027년 기준</strong>으로 변경하세요.</div>'
+      );
+    }
+    if (profile.joinTiming === '2027_hired' && profile.companyType === 'sme_eligible') {
+      alerts.push(
+        '<div class="alert alert-warn">⚠️ <strong>2027년 이후 입사자 주의:</strong> 중소기업 취업자 소득세 감면 90% 연장(2029.12.31)은 최종 관보 공포 조문 확인이 필요합니다. 보수적 시뮬레이션은 좌측 &ldquo;2027년 입사자 감면 연장 가정&rdquo; 체크를 해제해 비교하세요.</div>'
+      );
+    }
+    if (profile.joinTiming === 'pre_hire') {
+      alerts.push(
+        '<div class="alert alert-warn">⚠️ <strong>입사 예정(무소득 과도기) 안내:</strong> 상단 세후 월 실수령액은 <strong>입사 후 계약 연봉 기준 예상치</strong>이며, 아래 10대 프로그램 자격 판정은 <strong>현재 무소득(0원) 기준</strong>으로 심사됩니다. 만근 급여명세서 확보 전까지는 <strong>P7(원룸텔·법인사택 브릿지)</strong>로 생애 1회 지원을 보존하세요.</div>'
+      );
+    } else if (profile.joinTiming === '2026_under_1m') {
+      alerts.push(
+        '<div class="alert alert-warn">⚠️ <strong>재직 1개월 미만 공백기 감지:</strong> 청년버팀목(중기 우대)은 1개월 만근 직인 급여명세서 확보 전 접수 불가하므로, 먼저 <strong>P7(원룸텔·법인사택 브릿지)</strong>로 2~3개월 버티며 생애 1회 지원금을 보존하세요.</div>'
+      );
+    }
+    if (payroll.wastedRentCredit > 0 && profile.targetRent > 0) {
+      alerts.push(
+        `<div class="alert alert-warn">💡 <strong>세제 보정 핵심:</strong> 중기 소득세 90% 감면으로 월세공제 전 잔여 결정세액이 <strong>연 ${escapeHtml(fmtWon(payroll.totalTaxBeforeRent))}</strong>뿐이어서, 월세 세액공제(${Math.round(payroll.rentCreditRate * 100)}%) 명목 환급액(${escapeHtml(fmtWon(payroll.nominalRentTotalCredit))}) 중 <strong>${escapeHtml(fmtWon(payroll.wastedRentCredit))}</strong>이 미환급 소멸합니다. 월세 현금영수증 소득공제와 비교하세요.</div>`
+      );
+    }
+    $('eligibilityAlerts').innerHTML = alerts.join('');
+
+    $('eligibilityTableBody').innerHTML = eligibility.items
+      .map(
+        (item) => `
+      <tr>
+        <td><strong>${escapeHtml(item.name)}</strong><br><span class="badge badge-info">${escapeHtml(item.category)}</span></td>
+        <td>${badgeHtml(item.status)}</td>
+        <td>${escapeHtml(item.cutoffText)}</td>
+        <td><strong>${escapeHtml(item.marginText)}</strong><br>${escapeHtml(item.detail)}</td>
+        <td><a href="${escapeHtml(PERSONA_FILES[item.personaLink] || '../personas/README.md')}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.personaLink)}</a></td>
+      </tr>`
+      )
+      .join('');
+
+    // Tab 2: HUG Safety
+    const bannerClass =
+      safety.verdict === 'SAFE_PASS'
+        ? 'alert-pass'
+        : safety.verdict === 'CAUTION_PASS'
+        ? 'alert-warn'
+        : 'alert-fail';
+    const bannerTitle =
+      safety.verdict === 'SAFE_PASS'
+        ? '✅ HUG 반환보증 · 권리분석 통과 (계약 전 등기부·건축물대장 실물 재확인 필수)'
+        : safety.verdict === 'CAUTION_PASS'
+        ? '⚠️ 조건부 통과 — 아래 임대인·매물 유형 주의사항을 반드시 확인하세요'
+        : '🚨 HUG 보증 거절 또는 고위험 물건 — 구조적 결함 확인 또는 계약 포기 권고';
+    $('hugVerdictBanner').innerHTML = `
+      <div class="alert ${bannerClass}">
+        <strong>${escapeHtml(bannerTitle)}</strong>
+        ${safety.blockers.length ? '<ul>' + safety.blockers.map((b) => `<li>${escapeHtml(b)}</li>`).join('') + '</ul>' : ''}
+        ${safety.warnings.length ? '<ul>' + safety.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('') + '</ul>' : ''}
+      </div>`;
+
+    const seniorSubText =
+      propInput.propertyType === 'dagagu'
+        ? `다가구 선순위 합계 비율: ${safety.dagaguSeniorRatioPct.toFixed(2)}% (한도 80%${safety.vacantOrJuniorUnits > 0 ? ` · 공실 ${safety.vacantOrJuniorUnits}호실 반영` : ''})`
+        : `선순위 근저당 비율: ${safety.seniorRatioPct.toFixed(2)}% (한도 60%)`;
+
+    const maxSafeSubText = safety.hasStructuralBlocker
+      ? '구조적 거절 사유 존재 (감액 불가)'
+      : safety.excessDeposit > 0
+      ? `현재 ${fmtMan(safety.excessDeposit)} 초과`
+      : '현재 보증금 한도 이내';
+
+    $('hugMetricsGrid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">HUG 인정 주택가격</div>
+        <div class="kpi-value">${escapeHtml(fmtMan(safety.housePrice))}</div>
+        <div class="kpi-sub">담보인정 상한(90%): ${escapeHtml(fmtMan(safety.maxTotalCap90))}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">부채비율 (분모=주택가×90%)</div>
+        <div class="kpi-value">${safety.debtRatioPct.toFixed(2)}%</div>
+        <div class="kpi-sub">${escapeHtml(seniorSubText)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">HUG 통과 최대 보증금</div>
+        <div class="kpi-value">${escapeHtml(fmtMan(safety.maxSafeDeposit))}</div>
+        <div class="kpi-sub">${escapeHtml(maxSafeSubText)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">임차인 최종 실부담 보증료</div>
+        <div class="kpi-value">${escapeHtml(fmtWon(safety.totalOutOfPocketFee))}</div>
+        <div class="kpi-sub">반환보증 ${escapeHtml(fmtWon(safety.netReturnFee))} + 특약 ${escapeHtml(fmtWon(safety.loanSpecialFee))}</div>
+      </div>`;
+
+    if (safety.hasStructuralBlocker) {
+      $('hugAdviceBox').innerHTML = `
+        <div class="alert alert-fail">
+          <strong>🚨 구조적 거절 사유 존재 — 보증금 감액만으로 HUG 가입 해결 불가 (계약 포기 필수)</strong><br>
+          위반건축물·근린생활시설·신탁등기·주택가격 0원·선순위 근저당 60% 초과·다가구 선순위 합계 80% 초과 등 원천 결격 사유는 반전세 전환(보증금 감액)으로 치유되지 않습니다.
+        </div>`;
+    } else if (safety.convertedDepositHug > 700000000) {
+      $('hugAdviceBox').innerHTML = `
+        <div class="alert alert-fail">
+          <strong>🚨 수도권 HUG 보증대상 상한(7억 원) 초과 — 보증금·월세 동시 조정 필요</strong><br>
+          ${c.year}년 HUG 전월세전환율(${(c.hugConversionRate * 100).toFixed(1)}%) 기준 환산보증금이 <strong>${escapeHtml(fmtMan(safety.convertedDepositHug))}</strong>으로 수도권 상한(7억 원)을 초과합니다. 보증금 또는 월세를 낮춰 환산보증금을 7억 원 이하로 조정해야 가입 가능합니다.
+        </div>`;
+    } else if (safety.excessDeposit > 0) {
+      $('hugAdviceBox').innerHTML = `
+        <div class="alert alert-warn">
+          <strong>반전세 전환 협상 역산 가이드:</strong> 보증금을 <strong>${escapeHtml(fmtMan(safety.maxSafeDeposit))}</strong>으로 낮추고 초과분(${escapeHtml(fmtMan(safety.excessDeposit))})을 월세로 전환하면 HUG 담보한도 충족이 가능합니다.<br>
+          • 법정 전월세전환율 상한(연 ${(c.legalConversionRate * 100).toFixed(2)}%) 기준 적정 월세: <strong>약 ${escapeHtml(fmtWon(safety.suggestedRentLegal))}/월</strong><br>
+          • HUG 보증 판정 전환율(${c.year}년 연 ${(c.hugConversionRate * 100).toFixed(1)}%) 기준 환산 월세: <strong>약 ${escapeHtml(fmtWon(safety.suggestedRentHug))}/월</strong> (반전세 환산보증금 7억 이하 조건 동시 충족 필요)
+        </div>`;
+    } else {
+      $('hugAdviceBox').innerHTML = `
+        <div class="alert alert-pass">
+          서울 소액임차인 최우선변제금 해당 여부: <strong>${
+            safety.priorityEligible
+              ? `해당 (보증금 1억 6,500만 이하 → 최우선변제 최대 ${escapeHtml(fmtMan(safety.priorityAmount))})`
+              : '미해당 (1억 6,500만 초과 또는 보증금 0원 → HUG 반환보증 가입 절대 필수)'
+          }</strong><br>
+          <small>※ 최선순위 근저당권 설정일 기준 법령이 적용되며, 경매 시 낙찰가액의 1/2 한도 내 타 소액임차인과 안분 배당됩니다.</small>
+        </div>`;
+    }
+
+    const rateTypeDesc =
+      propInput.propertyType === 'apartment'
+        ? '2025.03.31 개편 아파트 전용 요율 · 10원 미만 절사'
+        : propInput.propertyType === 'youth_private'
+        ? '민간임대 법인(BBB- 90%↓) 대표 예시 요율 · 10원 미만 절사'
+        : '2025.03.31 개편 기타주택 요율 · 10원 미만 절사';
+
+    const rawFeeDesc =
+      propInput.propertyType === 'youth_private'
+        ? '민간 청년안심주택 법인 의무보증 총액 기준'
+        : propInput.propertyType === 'apartment'
+        ? '아파트 보증금 구간·부채비율 기준'
+        : safety.effectiveRegisteredLandlord
+        ? '등록임대사업자 의무보증 총액 기준 (선순위 개인 할증 미적용)'
+        : '기타주택 보증금 구간·부채비율 기준';
+
+    const tenantShareDesc = safety.effectiveRegisteredLandlord
+      ? `등록임대 의무보증 법정 분담: 임차인 25% (${fmtWon(safety.tenantFeeBeforeSupport)}) · 임대인 75% (${fmtWon(safety.landlordFeeShare)})`
+      : safety.hugDiscountEligible
+      ? '무주택·연소득 5,000만 이하 HUG 60% 할인 적용 (청약홈 무주택 확인서 필수 · 연령 무관)'
+      : 'HUG 60% 할인 미적용 (연소득 5,000만 초과 또는 무주택 세대주 요건 미충족 → 기본 보증료 전액 부담)';
+
+    const refundDesc = safety.effectiveRegisteredLandlord
+      ? '⚠️ 등록임대사업자·민간 청년안심주택 매물은 서울시·국토부 보증료 환급 원천 제외'
+      : !safety.seoulRefundEligible
+      ? '만 19~39세·무주택 세대주·연소득 5,000만 이하 요건 미충족으로 환급 제외'
+      : propInput.deposit > 300000000 || safety.blockers.length > 0
+      ? '보증금 3억 원 초과 또는 HUG 보증 거절 상태로 환급 불가'
+      : '만 19~39세·보증금 3억·연소득 5,000만 이하 일반 임대인 대상 (동일구 2년 내 이전 재지원 제한)';
+
+    const specialFeeDesc = safety.effectiveCorpLandlord
+      ? '법인 임대인·민간 청년안심주택은 HUG 안심대출 결합 불가 (대출특약보증료 0원 → HF 전세대출보증 경로)'
+      : '대출금 × 수도권 보증비율 80% × 연 0.031% (60% 할인·40만 환급 미적용)';
+
+    $('hugFeeTableBody').innerHTML = `
+      <tr>
+        <td>적용 HUG 연간 보증료율 (${safety.days}일 기준)</td>
+        <td class="num">${safety.annualRatePct.toFixed(3)}% ${safety.seniorSurcharge ? '(선순위 10% 할증)' : ''}</td>
+        <td>${escapeHtml(rateTypeDesc)}</td>
+      </tr>
+      <tr>
+        <td>할인 전 기본 보증료</td>
+        <td class="num">${escapeHtml(fmtWon(safety.rawFee))}</td>
+        <td>${escapeHtml(rawFeeDesc)}</td>
+      </tr>
+      <tr>
+        <td>할인(60%) / 임차인 부담분(25%) 적용 후</td>
+        <td class="num">${escapeHtml(fmtWon(safety.tenantFeeBeforeSupport))}</td>
+        <td>${escapeHtml(tenantShareDesc)}</td>
+      </tr>
+      <tr>
+        <td>서울시·국토부 보증료 지원 환급 (최대 40만)</td>
+        <td class="num">-${escapeHtml(fmtWon(safety.seoulSupportRefund))}</td>
+        <td>${escapeHtml(refundDesc)}</td>
+      </tr>
+      <tr>
+        <td>안심대출 결합 시 전세대출특약보증료</td>
+        <td class="num">${escapeHtml(fmtWon(safety.loanSpecialFee))}</td>
+        <td>${escapeHtml(specialFeeDesc)}</td>
+      </tr>`;
+
+    // Tab 3: Compare & Tax
+    const corpTrack = tracksRes.tracks.find((t) => t.id === 'corp_housing');
+    $('taxTrapNotice').innerHTML = `
+      <div class="alert alert-pass">
+        <strong>법인 사택 비과세 Win-Win (P7 · 기존 연봉 외 추가 복지 전제):</strong> 월 60만 원(연 720만 원)을 현금 대신 회사 명의 무상사택으로 지원받으면
+        근로자 4대보험·세금 <strong>연 ${escapeHtml(fmtWon(corpTrack.corpWinWin.employeeSavedAnnual))}</strong> + 회사 4대보험(산재 0.65% 예시)·퇴직충당금 <strong>연 ${escapeHtml(fmtWon(corpTrack.corpWinWin.employerSavedAnnual))}</strong> =
+        <strong>노사 합산 연 ${escapeHtml(fmtWon(corpTrack.corpWinWin.combinedSavedAnnual))}</strong>을 절감하며, 보수월액 상승에 따른 공공지원 탈락도 막을 수 있습니다.
+      </div>`;
+
+    $('compareTableBody').innerHTML = tracksRes.tracks
+      .map(
+        (t) => `
+      <tr class="${t.eligible === false ? 'tr-disabled' : ''}">
+        <td><strong>${escapeHtml(t.name)}</strong>${t.eligible === false ? ' <span class="badge badge-fail">자격 미충족</span>' : ''}</td>
+        <td class="num">${escapeHtml(fmtMan(t.initCash))}</td>
+        <td class="num">${
+          t.cashShortfall > 0
+            ? `<span class="badge badge-fail">-${escapeHtml(fmtMan(t.cashShortfall))} 부족</span>`
+            : '<span class="badge badge-pass">충족</span>'
+        }</td>
+        <td class="num">${escapeHtml(fmtWon(t.monthlyCash))}</td>
+        <td class="num"><strong>${escapeHtml(fmtWon(t.monthlyNetWithOpp))}</strong></td>
+        <td class="num">${escapeHtml(fmtMan(t.twoYearCost))}</td>
+        <td>${escapeHtml(t.note)}</td>
+      </tr>`
+      )
+      .join('');
+
+    const rentRateDesc = payroll.isYouth2027RentSpecial
+      ? `2027년 청년(만 15~34세·총급여 5,500만~8,000만) 17% 특례 적용 · 한도 ${fmtMan(payroll.rentCreditCap)} 중 잔여 결정세액 한도까지만 환급`
+      : `명목 ${Math.round(payroll.rentCreditRate * 100)}%(한도 ${fmtMan(payroll.rentCreditCap)}) 중 잔여 결정세액 한도까지만 환급`;
+
+    $('taxDetailTableBody').innerHTML = `
+      <tr>
+        <td>과세 총급여 / 근로소득금액</td>
+        <td class="num">${escapeHtml(fmtWon(payroll.taxableAnnual))} / ${escapeHtml(fmtWon(payroll.earnedIncome))}</td>
+        <td>비과세 식대 연 ${escapeHtml(fmtWon(payroll.mealNonTaxMonthly * 12))} 제외 · 근로소득공제 ${escapeHtml(fmtWon(payroll.earnedDeduction))}${payroll.isPreHireEstimate ? ' (입사 후 계약 연봉 기준 예상치)' : ''}</td>
+      </tr>
+      <tr>
+        <td>연간 4대보험 근로자 부담분 (${payroll.baseYear}년 요율)</td>
+        <td class="num">${escapeHtml(fmtWon(payroll.insuranceAnnual))} (월 ${escapeHtml(fmtWon(payroll.insuranceMonthly))})</td>
+        <td>연금 ${escapeHtml(fmtWon(payroll.pensionMonthly))} + 건보 ${escapeHtml(fmtWon(payroll.healthMonthly))} + 요양 ${escapeHtml(fmtWon(payroll.careMonthly))} + 고용 ${escapeHtml(fmtWon(payroll.empMonthly))}</td>
+      </tr>
+      <tr>
+        <td>과세표준 / 산출세액</td>
+        <td class="num">${escapeHtml(fmtWon(payroll.taxBase))} / ${escapeHtml(fmtWon(payroll.calculatedTax))}</td>
+        <td>인적 150만 + 4대보험 전액 + 청약소득공제 ${escapeHtml(fmtWon(payroll.subscriptionDeduction))} 차감</td>
+      </tr>
+      <tr>
+        <td>중소기업 취업자 소득세 감면 (90%, 한도 200만)</td>
+        <td class="num">-${escapeHtml(fmtWon(payroll.smeTaxReduction))}</td>
+        <td>조특법 제30조 · 적용 시 근로소득세액공제 안분 축소(${escapeHtml(fmtWon(payroll.normalEarnedCredit))} → ${escapeHtml(fmtWon(payroll.adjustedEarnedCredit))})</td>
+      </tr>
+      <tr>
+        <td>표준세액공제 (소득세법 제59조의4 제9항)</td>
+        <td class="num">${escapeHtml(fmtWon(payroll.standardCredit))}</td>
+        <td>4대보험(건보·장기요양·고용) 특별소득공제 적용자는 표준세액공제 13만 원 중복 공제 불가</td>
+      </tr>
+      <tr>
+        <td>월세공제 전 연간 총 결정세액 (지방세 10% 포함)</td>
+        <td class="num"><strong>${escapeHtml(fmtWon(payroll.totalTaxBeforeRent))}</strong></td>
+        <td>국세 ${escapeHtml(fmtWon(payroll.nationalTaxBeforeRent))} + 지방소득세 ${escapeHtml(fmtWon(payroll.localTaxBeforeRent))} (감면 미적용 시 ${escapeHtml(fmtWon(payroll.normalTotalTax))})</td>
+      </tr>
+      <tr>
+        <td>월세 세액공제 실환급액 vs 미환급 소멸액</td>
+        <td class="num">${escapeHtml(fmtWon(payroll.actualRentTotalRefund))} / 소멸 ${escapeHtml(fmtWon(payroll.wastedRentCredit))}</td>
+        <td>${escapeHtml(rentRateDesc)}</td>
+      </tr>`;
+
+    // Tab 4: Commute & Persona recommendations
+    $('personaRecList').innerHTML = commuteRes.personaRecs
+      .map(
+        (p) => `
+      <div class="alert alert-pass" style="margin-bottom:8px;">
+        <span class="badge badge-info">${escapeHtml(p.badge)}</span> <strong><a href="${escapeHtml(p.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.id)} 상세 가이드 열기</a></strong><br>
+        <span>${escapeHtml(p.reason)}</span>
+      </div>`
+      )
+      .join('');
+
+    $('commuteTableBody').innerHTML = commuteRes.neighborhoods
+      .map(
+        (n, idx) => `
+      <tr>
+        <td><strong>#${idx + 1}</strong><br><span class="badge badge-info">${n.score}점</span></td>
+        <td><strong>${escapeHtml(n.name)}</strong><br><small>${escapeHtml(n.lines)}</small></td>
+        <td class="num"><strong>${n.weightedMin}분</strong><br><small>여 ${n.ybdMin} / 선 ${n.gbdMin}</small></td>
+        <td>${escapeHtml(n.transfers)}</td>
+        <td><strong>${escapeHtml(n.marketRent)}</strong><br>${escapeHtml(n.caution)}<br><small>추천: ${n.bestPersonas
+          .map(
+            (pid) =>
+              `<a href="${escapeHtml(PERSONA_FILES[pid])}" target="_blank" rel="noopener noreferrer">${escapeHtml(pid)}</a>`
+          )
+          .join(' · ')}</small></td>
+      </tr>`
+      )
+      .join('');
+
+    // Tab 5: Dynamic checklist
+    renderChecklist(profile, payroll, eligibility, propInput, safety);
+  }
+
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+    Object.keys(p).forEach((key) => {
+      const el = $(key);
+      if (!el) return;
+      if (el.type === 'checkbox') {
+        el.checked = Boolean(p[key]);
+      } else {
+        el.value = String(p[key]);
+      }
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.preset === name);
+    });
+    renderAll();
+  }
+
+  function init() {
+    // Tabs with WAI-ARIA aria-selected sync
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        const target = $(btn.dataset.tab);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // Presets
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    // Live inputs
+    document.querySelectorAll('input, select').forEach((el) => {
+      if (el.closest('#dynamicChecklist')) return;
+      el.addEventListener('input', renderAll);
+      el.addEventListener('change', renderAll);
+    });
+
+    // Buttons
+    $('btnPrint').addEventListener('click', () => window.print());
+    $('btnResetChecklist').addEventListener('click', () => {
+      saveChecklistState({});
+      renderAll();
+    });
+
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

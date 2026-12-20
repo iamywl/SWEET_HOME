@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWEET_HOME — 2026·2027 서울 청년 주거 자격·권리분석·실부담 보정 웹 시뮬레이터</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <h1>SWEET_HOME 청년 주거 자격 · 권리분석 · 실부담 보정 시뮬레이터</h1>
+      <p class="subtitle">
+        기준일: 2026-12-19 · 1997년생 · 연봉 4,500만 원 · 중소기업 신규 입사 · 서울(여의도·선릉) 맞춤형 실시간 검산 웹 앱
+      </p>
+      <div class="preset-bar">
+        <button type="button" class="preset-btn active" data-preset="default">기본: 97년·4,500만·종잣돈 3,000만</button>
+        <button type="button" class="preset-btn" data-preset="low_seed_prehire">P1/P4/P7: 입사직전·종잣돈 1,000만</button>
+        <button type="button" class="preset-btn" data-preset="jeonse_independent">P2/P8: 만근완료·종잣돈 5,000만 전세</button>
+        <button type="button" class="preset-btn" data-preset="seoul_safe_new">P3: 신축 2.4억·서울시 이자지원</button>
+        <button type="button" class="preset-btn" data-preset="career_raise">P9: 3년차 연봉 5,200만 돌파</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 상단 실시간 핵심 KPI 스트립 -->
+    <section class="kpi-strip" aria-label="핵심 보정 요약">
+      <div class="kpi-card">
+        <div class="kpi-label">과세 보수월액 (연 과세총급여)</div>
+        <div class="kpi-value" id="kpiTaxableMonthly">-</div>
+        <div class="kpi-sub" id="kpiTaxableAnnual">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">직장 건강보험료 (본인 3.595%)</div>
+        <div class="kpi-value" id="kpiHealthFee">-</div>
+        <div class="kpi-sub" id="kpiHealthMargin">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">세후 월 실수령액 (4대보험·감면 반영)</div>
+        <div class="kpi-value" id="kpiNetMonthly">-</div>
+        <div class="kpi-sub" id="kpiTaxSummary">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">가용 종잣돈 (비상금 차감)</div>
+        <div class="kpi-value" id="kpiUsableSeed">-</div>
+        <div class="kpi-sub" id="kpiLoanHighlight">-</div>
+      </div>
+    </section>
+
+    <!-- 5대 기능 탭 (WAI-ARIA) -->
+    <nav class="tabs" role="tablist" aria-label="시뮬레이터 분석 탭">
+      <button type="button" class="tab-btn active" id="tab-btn-eligibility" role="tab" aria-selected="true" aria-controls="tab-eligibility" data-tab="tab-eligibility">1. 스펙 입력 · 10대 자격 보정</button>
+      <button type="button" class="tab-btn" id="tab-btn-hug" role="tab" aria-selected="false" aria-controls="tab-hug" data-tab="tab-hug">2. 매물 권리분석 · HUG 126%/60%</button>
+      <button type="button" class="tab-btn" id="tab-btn-compare" role="tab" aria-selected="false" aria-controls="tab-compare" data-tab="tab-compare">3. 전세·월세·사택 실부담 · 세금 비교</button>
+      <button type="button" class="tab-btn" id="tab-btn-commute" role="tab" aria-selected="false" aria-controls="tab-commute" data-tab="tab-commute">4. 여의도×선릉 입지 · P1~P9 매칭</button>
+      <button type="button" class="tab-btn" id="tab-btn-checklist" role="tab" aria-selected="false" aria-controls="tab-checklist" data-tab="tab-checklist">5. 계약 전 0% 보정 체크리스트 · 포털</button>
+    </nav>
+
+    <!-- TAB 1: 스펙 입력 및 10대 자격 판정 -->
+    <section id="tab-eligibility" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-eligibility">
+      <div class="grid-2">
+        <div class="card">
+          <h2>내 확정 스펙 입력</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="baseYear">적용 기준 연도</label>
+              <select id="baseYear">
+                <option value="2026" selected>2026년 기준</option>
+                <option value="2027">2027년 기준 (국민연금 5%·월세 1,400만)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="age">만 나이 (1997년생 = 29~30세)</label>
+              <input type="number" id="age" value="29" min="18" max="50" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="annualSalary">계약 연봉 (세전, 만 원)</label>
+              <input type="number" id="annualSalary" value="4500" min="0" max="30000" step="50" />
+            </div>
+            <div class="form-group">
+              <label for="annualBonus">연 추가 상여·야근 (만 원)</label>
+              <input type="number" id="annualBonus" value="0" min="0" max="10000" step="50" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="mealNonTaxMonthly">비과세 식대 (월, 원)</label>
+              <input type="number" id="mealNonTaxMonthly" value="200000" min="0" max="200000" step="10000" />
+            </div>
+            <div class="form-group">
+              <label for="subscriptionAnnual">청약통장 연 납입액 (만 원)</label>
+              <input type="number" id="subscriptionAnnual" value="300" min="0" max="600" step="30" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="joinTiming">입사일 · 재직 상태</label>
+            <select id="joinTiming">
+              <option value="pre_hire">입사 예정 (무소득 과도기 — 전세임대 유리)</option>
+              <option value="2026_under_1m">2026.12 입사 · 재직 1개월 미만 (만근 전)</option>
+              <option value="2026_hired_full" selected>2026.12.31 이전 입사 · 1개월 만근 완료 (1년 미만)</option>
+              <option value="2027_hired">2027.1 이후 입사 · 1개월 만근 완료 (감면 연장 조문 확인)</option>
+              <option value="over_1y">재직 1년 이상 (일반 근로소득원천징수 보유)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-item" for="chkAssume2027Ext">
+              <input type="checkbox" id="chkAssume2027Ext" checked />
+              <span>2027년 입사자: 중기 90% 감면 연장 적용 가정 [해제 시 미연장 보수 계산]</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="companyType">회사 유형 · 업종 (중소기업 감면 판별)</label>
+            <select id="companyType">
+              <option value="sme_eligible" selected>중소기업 (소득세 90% 감면 적격 업종)</option>
+              <option value="sme_excluded">중소기업 (감면 제외 업종: 금융·보험·전문서비스 등)</option>
+              <option value="midsize">중견기업 (소득세 감면 제외 · 버팀목 중견 우대 -0.3%p 가능)</option>
+              <option value="large">대기업 · 공기업 · 공무원 (중소·중견 혜택 비해당)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="seedMoney">보유 종잣돈 (만 원)</label>
+              <input type="number" id="seedMoney" value="3000" min="0" max="30000" step="100" />
+            </div>
+            <div class="form-group">
+              <label for="emergencyReserve">필수 유보 비상금 (만 원)</label>
+              <input type="number" id="emergencyReserve" value="200" min="0" max="2000" step="50" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="netAsset">본인 총 순자산 (만 원)</label>
+              <input type="number" id="netAsset" value="3000" min="0" max="60000" step="500" />
+            </div>
+            <div class="form-group">
+              <label for="carValue">보유 자동차 가액 (만 원)</label>
+              <input type="number" id="carValue" value="0" min="0" max="10000" step="100" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="targetDeposit">목표 보증금 (만 원)</label>
+              <input type="number" id="targetDeposit" value="18000" min="0" max="50000" step="500" />
+            </div>
+            <div class="form-group">
+              <label for="targetRent">목표 월세 (만 원, 전세는 0)</label>
+              <input type="number" id="targetRent" value="0" min="0" max="200" step="5" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cofix">신잔액 COFIX (% · 26.12 공시 3.02)</label>
+              <input type="number" id="cofix" value="3.02" min="1.0" max="6.0" step="0.05" />
+            </div>
+            <div class="form-group">
+              <label for="isHouseholder">무주택 단독세대주 여부</label>
+              <select id="isHouseholder">
+                <option value="true" selected>예 (단독세대주 / 전입 예정)</option>
+                <option value="false">아니오 (부모 세대원 합가)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>10대 주거지원 프로그램 실시간 자격 · 여유마진 판정</h2>
+            <div id="eligibilityAlerts"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>프로그램</th>
+                    <th>판정</th>
+                    <th>기준선</th>
+                    <th>여유마진 · 실무 해설</th>
+                    <th>문서</th>
+                  </tr>
+                </thead>
+                <tbody id="eligibilityTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 매물 권리분석 & HUG 126%/60% -->
+    <section id="tab-hug" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-hug">
+      <div class="grid-2">
+        <div class="card">
+          <h2>실제 관심 매물 입력 (P8 권리분석)</h2>
+          <div class="form-group">
+            <label for="propType">매물 유형</label>
+            <select id="propType">
+              <option value="villa" selected>다세대 · 연립 빌라 (공시가격 126% 룰)</option>
+              <option value="apartment">아파트 (KB시세 하위평균가 90% · 아파트 전용 요율)</option>
+              <option value="officetel_base">주거용 오피스텔 (국세청 기준시가 126%)</option>
+              <option value="officetel_kb">주거용 오피스텔 (KB시세 하위평균가 90%)</option>
+              <option value="dagagu">다가구주택 (단독건물 내 원룸 — 60%/80%/90% 3중)</option>
+              <option value="youth_private">청년안심주택 민간임대 (법인 임대보증금보증)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="propOfficialPrice" id="propOfficialLabel">공동주택 공시가격 / 기준시가 (만 원)</label>
+            <input type="number" id="propOfficialPrice" value="15000" min="0" max="200000" step="500" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="propSeniorMortgage">등기부 선순위 근저당 (만 원)</label>
+              <input type="number" id="propSeniorMortgage" value="0" min="0" max="200000" step="500" />
+            </div>
+            <div class="form-group">
+              <label for="propOtherSenior">다가구 타세입자 보증금 (만 원)</label>
+              <input type="number" id="propOtherSenior" value="0" min="0" max="200000" step="500" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="propVacantUnits">다가구 공실·후순위 호실 수 (호실당 최우선변제금 5,500만 자동 합산)</label>
+            <input type="number" id="propVacantUnits" value="0" min="0" max="50" step="1" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="propDeposit">내 계약 보증금 (만 원)</label>
+              <input type="number" id="propDeposit" value="18000" min="0" max="80000" step="500" />
+            </div>
+            <div class="form-group">
+              <label for="propLoanAmount">버팀목/전세대출 예정액 (만 원)</label>
+              <input type="number" id="propLoanAmount" value="14400" min="0" max="30000" step="500" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="propDays">보증 기간 (일 · 2년=730, 윤년포함=731)</label>
+              <input type="number" id="propDays" value="730" min="365" max="1096" step="1" />
+            </div>
+            <div class="form-group">
+              <label for="propMonthlyRent">반전세 월세 (만 원)</label>
+              <input type="number" id="propMonthlyRent" value="0" min="0" max="200" step="5" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>등기부 · 건축물대장 · 임대인 위험 체크</label>
+            <div class="checkbox-grid">
+              <label class="checkbox-item"><input type="checkbox" id="chkTrust" /> 신탁등기 물건</label>
+              <label class="checkbox-item"><input type="checkbox" id="chkIllegal" /> 위반건축물 표기</label>
+              <label class="checkbox-item"><input type="checkbox" id="chkGeunSaeng" /> 근린생활시설(근생)</label>
+              <label class="checkbox-item"><input type="checkbox" id="chkRegLandlord" /> 등록임대사업자 매물</label>
+              <label class="checkbox-item"><input type="checkbox" id="chkCorpLandlord" /> 법인 임대인</label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>HUG 보증 통과 판정 · 반전세 역산 · 보증료 검산 결과</h2>
+            <div id="hugVerdictBanner"></div>
+            <div id="hugMetricsGrid" class="kpi-strip"></div>
+            <div id="hugAdviceBox"></div>
+            <h3>보증료 및 서울시 최대 40만 원 환급 정밀 산출</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>항목</th>
+                    <th class="num">금액 / 비율</th>
+                    <th>산출 근거 및 실무 규정</th>
+                  </tr>
+                </thead>
+                <tbody id="hugFeeTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>경매 · 보증사고 5대 긴급 대응 프로토콜 &amp; 상담 창구</h2>
+            <ol class="protocol-list">
+              <li><strong>갱신거절 통지 (만기 6~2개월 전 도달주의):</strong> 내용증명·수신확인 문자로 도달을 입증하고, 임대인 수취거절·연락두절 시 법원 <strong>공시송달(4~6주 소요)</strong>을 고려해 최소 만기 3개월 전 즉시 착수하세요.</li>
+              <li><strong>대출 만기일 전 은행 만기연장 신청:</strong> 보증금 미반환 징후 시 대출 만기일 경과 전에 반드시 수탁은행에 만기연장(대위변제 대기)을 신청해 연체·신용불량을 막으세요.</li>
+              <li><strong>임차권등기명령 선기입 등기 완료 전 전출 금지:</strong> 임차권등기가 등기부에 실제로 기재(경료)된 것을 확인하기 전에는 절대 주민등록 전출이나 열쇠 반환을 하지 마세요.</li>
+              <li><strong>경매 개시 시 배당요구종기 엄수:</strong> 법원 배당요구종기까지 반드시 권리신고 및 배당요구서를 제출하세요(미제출 시 HUG 보증이행 거절·면책 사유).</li>
+              <li><strong>등록임대 의무보증 미가입 해지권 &amp; 일부보증 동의 금지:</strong> 민특법 제45조 제2항·시행령 제35조 제2항 제5호에 따라 임대사업자 의무보증 미가입 시 계약 해제·해지권 행사 및 구청 과태료 신고가 가능합니다. <strong>일부보증 동의서(민특법 제49조 제3항) 서명은 절대 금지</strong>하세요.</li>
+            </ol>
+            <div class="contact-chips">
+              <span class="badge badge-info">HUG 콜센터 1566-9009</span>
+              <span class="badge badge-info">전세피해지원센터 1533-8119</span>
+              <span class="badge badge-info">경·공매지원센터 1588-1663</span>
+              <span class="badge badge-info">서울시 전월세종합지원센터 02-2133-1200</span>
+              <span class="badge badge-info">국토부 렌트홈 1670-8004</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 전세 vs 월세 vs 사택 실부담 & 세금 비교 -->
+    <section id="tab-compare" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-compare">
+      <div class="card">
+        <h2>주거 트랙별 초기 자금 · 월 실질 부담 · 2년 총비용 비교</h2>
+        <div id="taxTrapNotice"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>트랙 (페르소나)</th>
+                <th class="num">초기 필요 현금</th>
+                <th class="num">자금 과부족 (비상금 제외)</th>
+                <th class="num">월 현금 지출</th>
+                <th class="num">월 실질 부담 (기회비용·세액 반영)</th>
+                <th class="num">2년 누적 순비용</th>
+                <th>핵심 산출 내역</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>연말정산 정밀 검산 (소득세법 제59조·제59조의4 제9항 &amp; 조특법 제30조 반영)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>세무 항목</th>
+                <th class="num">현재 설정 금액</th>
+                <th>법령 근거 및 실전 의미</th>
+              </tr>
+            </thead>
+            <tbody id="taxDetailTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 여의도×선릉 입지 & P1~P9 매칭 -->
+    <section id="tab-commute" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-commute">
+      <div class="grid-2">
+        <div class="card">
+          <h2>출퇴근 비중 &amp; 우선순위 설정</h2>
+          <div class="form-group">
+            <label for="ybdWeightPct">여의도 출근 비중: <strong id="ybdWeightLabel">50%</strong> / 선릉 비중: <strong id="gbdWeightLabel">50%</strong></label>
+            <input type="range" id="ybdWeightPct" min="0" max="100" step="10" value="50" />
+          </div>
+          <div class="form-group">
+            <label for="commutePriority">거주지 선택 최우선 기준</label>
+            <select id="commutePriority">
+              <option value="balanced" selected>균형형 (시간 + 혼잡 + 비용 밸런스)</option>
+              <option value="no_congestion">혼잡 회피 · 무환승 최우선 (9호선 지옥철 회피)</option>
+              <option value="low_cost">최저 주거비 · 공공임대/버팀목 가성비 최우선</option>
+            </select>
+          </div>
+          <h3>현재 스펙 맞춤 추천 페르소나</h3>
+          <div id="personaRecList"></div>
+        </div>
+
+        <div class="card">
+          <h2>여의도(YBD) × 선릉(GBD) 7대 골든 권역 실시간 랭킹</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>순위</th>
+                  <th>권역 (노선)</th>
+                  <th class="num">가중 평균</th>
+                  <th>여의도 / 선릉 경로</th>
+                  <th>2026 시세 · 핵심 주의점</th>
+                </tr>
+              </thead>
+              <tbody id="commuteTableBody"></tbody>
+            </table>
+          </div>
+          <p class="footnote">
+            ※ 2026 시세 출처·가정치 고지: 강남구 97만 원·영등포구 79만 원(다방여지도 2026.10 원룸 평균 월세) 외 권역별 세부 시세 및 전세 구간은 2026년 기준 가정치·미확인(매물별 편차 존재)이므로 계약 전 실거래가 및 호가를 직접 확인하세요.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 계약 전 불확실성 0% 보정 체크리스트 & 공식 포털 -->
+    <section id="tab-checklist" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-checklist">
+      <div class="card">
+        <h2>가계약금 송금 전 불확실성 0% 보정 체크리스트 (브라우저 자동 저장)</h2>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnPrint">전체 분석 · 체크리스트 인쇄 / PDF 저장</button>
+          <button type="button" class="btn" id="btnResetChecklist">체크박스 초기화</button>
+        </div>
+        <div id="checklistProgress" class="progress-bar-wrap"></div>
+        <div id="dynamicChecklist"></div>
+      </div>
+
+      <div class="card">
+        <h2>저장소 심층 문서 (P1~P9 · ROADMAP) &amp; 공식 검증 포털 바로가기</h2>
+        <h3>저장소 내부 문서</h3>
+        <div class="portal-grid">
+          <a class="portal-card" href="../ROADMAP.md" target="_blank" rel="noopener noreferrer"><strong>ROADMAP.md</strong><span>입사 D-day ~ 5년 종합 실행 로드맵</span></a>
+          <a class="portal-card" href="../personas/README.md" target="_blank" rel="noopener noreferrer"><strong>personas/README.md</strong><span>9대 페르소나 마스터 인덱스 · 공식 링크 총람</span></a>
+          <a class="portal-card" href="../personas/P1_최저주거비_공공임대_중기전용주택형.md" target="_blank" rel="noopener noreferrer"><strong>P1 최저주거비 공공임대형</strong><span>매입임대·행복주택·일자리연계형 (신빙성 98점)</span></a>
+          <a class="portal-card" href="../personas/P2_자력전세독립_청년버팀목_중기우대형.md" target="_blank" rel="noopener noreferrer"><strong>P2 자력전세 청년버팀목형</strong><span>1.5억·연 2.6%·40만 환급·2027 결합보증</span></a>
+          <a class="portal-card" href="../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md" target="_blank" rel="noopener noreferrer"><strong>P3 청년안심·서울시 이자지원형</strong><span>무이자 4,500만 · 이자지원 2억</span></a>
+          <a class="portal-card" href="../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md" target="_blank" rel="noopener noreferrer"><strong>P4 입사 전후·전세임대·월세지원형</strong><span>전세임대 1.2억 · 월세 240만 · 이사비 40만</span></a>
+          <a class="portal-card" href="../personas/P5_중소기업풀패키지_절세_5년내집마련형.md" target="_blank" rel="noopener noreferrer"><strong>P5 중기 풀패키지·5년 내집마련형</strong><span>90% 감면·우대저축·중기특공·드림대출</span></a>
+          <a class="portal-card" href="../personas/P6_여의도_선릉_양방향출퇴근_골든입지형.md" target="_blank" rel="noopener noreferrer"><strong>P6 여의도·선릉 골든입지형</strong><span>7대 권역 노선·혼잡도·시세 매트릭스</span></a>
+          <a class="portal-card" href="../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md" target="_blank" rel="noopener noreferrer"><strong>P7 입사 초기 공백기·법인사택형</strong><span>0~6개월 브릿지·사택 비과세 (신빙성 98점)</span></a>
+          <a class="portal-card" href="../personas/P8_전세사기방어_권리분석_보증법률실전형.md" target="_blank" rel="noopener noreferrer"><strong>P8 전세사기·권리분석 실전형</strong><span>126%/60%/다가구·보증사고 (신빙성 98점)</span></a>
+          <a class="portal-card" href="../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md" target="_blank" rel="noopener noreferrer"><strong>P9 연봉인상·이직·결혼 미리내집형</strong><span>이직 손익·신혼·미리내집 (신빙성 99점)</span></a>
+          <a class="portal-card" href="../personas/reviews/PERSONA_FRAMEWORK_REVIEW.md" target="_blank" rel="noopener noreferrer"><strong>PERSONA_FRAMEWORK_REVIEW.md</strong><span>9대 페르소나 MECE 감사 보고서</span></a>
+        </div>
+
+        <h3>공식 정부 · 공공기관 확인 포털</h3>
+        <div class="portal-grid">
+          <a class="portal-card" href="https://nhuf.molit.go.kr" target="_blank" rel="noopener noreferrer"><strong>주택도시기금</strong><span>청년·신혼·신생아 버팀목, 드림대출</span></a>
+          <a class="portal-card" href="https://enhuf.molit.go.kr" target="_blank" rel="noopener noreferrer"><strong>기금e든든</strong><span>기금 전세대출 온라인 신청</span></a>
+          <a class="portal-card" href="https://www.khug.or.kr/jeonse/" target="_blank" rel="noopener noreferrer"><strong>HUG 안심전세포털</strong><span>반환보증·안심대출·보증서 조회</span></a>
+          <a class="portal-card" href="https://www.hf.go.kr" target="_blank" rel="noopener noreferrer"><strong>한국주택금융공사 HF</strong><span>전세대출보증·보금자리론</span></a>
+          <a class="portal-card" href="https://www.realtyprice.kr" target="_blank" rel="noopener noreferrer"><strong>부동산공시가격 알리미</strong><span>126% 룰 공시가격 원문 조회</span></a>
+          <a class="portal-card" href="https://www.iros.go.kr" target="_blank" rel="noopener noreferrer"><strong>대법원 인터넷등기소</strong><span>등기부등본·신탁원부 온라인 열람</span></a>
+          <a class="portal-card" href="https://www.eais.go.kr" target="_blank" rel="noopener noreferrer"><strong>세움터 건축물대장</strong><span>위반건축물·근생 용도 확인</span></a>
+          <a class="portal-card" href="https://www.renthome.go.kr" target="_blank" rel="noopener noreferrer"><strong>국토교통부 렌트홈</strong><span>등록임대사업자·의무보증 조회 (☎ 1670-8004)</span></a>
+          <a class="portal-card" href="https://housing.seoul.go.kr" target="_blank" rel="noopener noreferrer"><strong>서울주거포털</strong><span>이자지원·월세지원·보증료 40만·전세가격 상담</span></a>
+          <a class="portal-card" href="https://soco.seoul.go.kr/youth/main/main.do" target="_blank" rel="noopener noreferrer"><strong>서울시 청년안심주택 SOCO</strong><span>공공/민간 모집공고·무이자 4,500만</span></a>
+          <a class="portal-card" href="https://www.i-sh.co.kr" target="_blank" rel="noopener noreferrer"><strong>SH 서울주택도시개발공사</strong><span>행복주택·매입/전세임대·미리내집</span></a>
+          <a class="portal-card" href="https://apply.lh.or.kr" target="_blank" rel="noopener noreferrer"><strong>LH 청약플러스</strong><span>청년 매입·전세임대·기숙사형·일자리연계형</span></a>
+          <a class="portal-card" href="https://www.applyhome.co.kr" target="_blank" rel="noopener noreferrer"><strong>한국부동산원 청약홈</strong><span>무주택 확인서류·민간/공공 분양·중기 특공</span></a>
+          <a class="portal-card" href="https://rtms.molit.go.kr" target="_blank" rel="noopener noreferrer"><strong>부동산거래관리시스템 (RTMS)</strong><span>임대차 계약신고(30일 이내)·온라인 확정일자</span></a>
+          <a class="portal-card" href="https://1in.seoul.go.kr" target="_blank" rel="noopener noreferrer"><strong>서울시 1인가구 포털</strong><span>안심계약 도움서비스 (야간·토요 동행)</span></a>
+          <a class="portal-card" href="https://youth.seoul.go.kr" target="_blank" rel="noopener noreferrer"><strong>청년몽땅정보통</strong><span>중개보수·이사비 최대 40만 원 지원</span></a>
+          <a class="portal-card" href="https://www.smes.go.kr/sanhakin" target="_blank" rel="noopener noreferrer"><strong>중기부 산학인시스템</strong><span>중소기업 장기근속자 주택 우선공급</span></a>
+          <a class="portal-card" href="https://www.sbcplan.or.kr" target="_blank" rel="noopener noreferrer"><strong>중진공 우대 저축공제</strong><span>중소기업 재직자 우대 저축공제 (기업 20%)</span></a>
+          <a class="portal-card" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer"><strong>국세청 홈택스</strong><span>오피스텔 기준시가·중기 소득세 감면·소득금액증명원 (※ 미납국세 단독 열람은 개시일 전 세무서·지자체 방문 한정)</span></a>
+          <a class="portal-card" href="https://www.nhis.or.kr" target="_blank" rel="noopener noreferrer"><strong>국민건강보험공단</strong><span>보수월액·건보료 납부확인서 조회</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      SWEET_HOME 정적 웹 시뮬레이터 (기준일 2026-12-19) · 본 계산기는 공식 공고·법령 기반 사전 보정 도구이며 최종 신청 전 반드시 수탁은행 가심사 및 당해 회차 공고문 원문을 재확인하세요.<br />
+      로컬 실행 안내: 저장소 루트에서 <code>python3 -m http.server 8000</code> 실행 후 <code>http://localhost:8000/web/</code>으로 접속하면 내부 <code>.md</code> 문서 열람과 체크리스트 저장을 온전히 사용할 수 있습니다.
+    </footer>
+  </main>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
