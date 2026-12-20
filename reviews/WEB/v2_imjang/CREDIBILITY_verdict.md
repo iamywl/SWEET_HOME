@@ -4,8 +4,8 @@
 - **평가 일시:** 2026-12-20 *(기준 정책일: 2026-12-19 확정 기준 및 2027년 적용 기준 병행 검증)*
 - **평가 수행자:** 신빙성 평가 및 재조사 지시 디렉터 (`credibility-reinvestigation-director`, Conversation ID: `786a25a1-23b3-41df-ab6f-df7ec2296d2a`)
 - **근거 검토 산출물:**
-  - 독립 검토 보고서 6건: [`R1_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R1_review.md) (`REINVESTIGATE_REQUIRED`) · [`R2_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R2_review.md) (`MINOR_FIX`) · [`R3_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R3_review.md) (`REINVESTIGATE_REQUIRED`) · [`R4_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R4_review.md) (`MINOR_FIX`) · [`R5_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R5_review.md) (`MINOR_FIX`) · [`R6_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R6_review.md) (`MINOR_FIX`)
-  - 검토 이행 감사 보고서: [`AUDIT_review_compliance.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/AUDIT_review_compliance.md) (`COMPLIANCE_VERDICT: PASS`)
+  - 독립 검토 보고서 6건: [`R1_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R1_review.md) (`REINVESTIGATE_REQUIRED`) · [`R2_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R2_review.md) (`MINOR_FIX`) · [`R3_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R3_review.md) (`REINVESTIGATE_REQUIRED`) · [`R4_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R4_review.md) (`MINOR_FIX`) · [`R5_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R5_review.md) (`MINOR_FIX`) · [`R6_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R6_review.md) (`MINOR_FIX`)
+  - 검토 이행 감사 보고서: [`AUDIT_review_compliance.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/AUDIT_review_compliance.md) (`COMPLIANCE_VERDICT: PASS`)
 - **재조사·교정 실행 여부:** **`YES`** — 전용 수정 서브에이전트 `web-imjang-fixer` (`conversationId: 8ee399f4-f90a-494c-9d9e-60b0849cc413`)를 `define_subagent` → `invoke_subagent`로 가동하여 R1~R6 P0·P1 결함 전수 교정 및 회귀 테스트 `#41`~`#46` 확충 후, 디렉터가 직접 코드 재열독·구문/단위테스트 46건·DOM ID 1:1·HTML 밸런스·금지어 `grep`·URL `curl`·Python `Decimal` 독립 재검산을 완료함.
 
 ---

@@ -1,6 +1,6 @@
 # 검토 이행 감사 보고서 (`COVERAGE_COMPLETENESS_PROOF.md` — R1~R6)
 
-- **감사 대상 문서:** [`COVERAGE_COMPLETENESS_PROOF.md`](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md) (440행, 75,311 bytes)
+- **감사 대상 문서:** [`COVERAGE_COMPLETENESS_PROOF.md`](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md) (440행, 75,311 bytes)
 - **감사 일시:** 2026-12-20
 - **감사 주체:** 독립 검토 이행 감사 에이전트 (`review-compliance-auditor`)
 - **감사 방법:** 6개 검토 서브에이전트(`R1`~`R6`)의 `transcript.jsonl` 전수 파싱(`python3`) + 6개 리뷰 파일(`R1_review.md`~`R6_review.md`) 및 원문 직접 정독(`read_file`) 교차 대조 + 인용 라인 스팟체크(26개소) + 15개 쌍 5-gram Jaccard 유사도 분석
@@ -93,12 +93,12 @@
 
 | 검토자 | 리뷰 파일 | 총 행 수 (비공백) | 바이트 | 행번호 인용 / 정책 ID / 블록인용 | 원문 스팟체크 결과 | 명시적 `VERDICT:` 라인 |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **R1** | [`R1_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/PROOF/R1_review.md) | 179 (147) | 28,592 | 77 / 27 / 14 | 4/4 `EXACT` (L82·L118·L221·L257) | `**VERDICT: REINVESTIGATE_REQUIRED**` |
-| **R2** | [`R2_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/PROOF/R2_review.md) | 142 (114) | 21,174 | 71 / 14 / 표 9항목 | 4/4 `EXACT` (L220·L283·L334·L342) | `**VERDICT: MINOR_FIX**` |
-| **R3** | [`R3_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/PROOF/R3_review.md) | 178 (144) | 27,208 | 46 / 16 / 15 | 4/4 `EXACT` (L156·L279·L299·L326) | **`VERDICT: REINVESTIGATE_REQUIRED`** |
-| **R4** | [`R4_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/PROOF/R4_review.md) | 149 (122) | 24,229 | 46 / 27 / 18 | 4/4 `EXACT` (L260·L306·L336·L370) | `**VERDICT: MINOR_FIX**` |
-| **R5** | [`R5_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/PROOF/R5_review.md) | 199 (154) | 25,184 | 69 / 11 / 12 | 5/5 `EXACT` (L82·L204·L208·L209·L334) | `**VERDICT: REINVESTIGATE_REQUIRED**` |
-| **R6** | [`R6_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/PROOF/R6_review.md) | 162 (138) | 17,871 | 99 / 9 / 14 | 5/5 `EXACT` (L352·L354·L388·L427·L433) | `**VERDICT: REINVESTIGATE_REQUIRED**` |
+| **R1** | [`R1_review.md`](file:///home/ywlee/SWEETHOME/reviews/COVERAGE_PROOF/R1_review.md) | 179 (147) | 28,592 | 77 / 27 / 14 | 4/4 `EXACT` (L82·L118·L221·L257) | `**VERDICT: REINVESTIGATE_REQUIRED**` |
+| **R2** | [`R2_review.md`](file:///home/ywlee/SWEETHOME/reviews/COVERAGE_PROOF/R2_review.md) | 142 (114) | 21,174 | 71 / 14 / 표 9항목 | 4/4 `EXACT` (L220·L283·L334·L342) | `**VERDICT: MINOR_FIX**` |
+| **R3** | [`R3_review.md`](file:///home/ywlee/SWEETHOME/reviews/COVERAGE_PROOF/R3_review.md) | 178 (144) | 27,208 | 46 / 16 / 15 | 4/4 `EXACT` (L156·L279·L299·L326) | **`VERDICT: REINVESTIGATE_REQUIRED`** |
+| **R4** | [`R4_review.md`](file:///home/ywlee/SWEETHOME/reviews/COVERAGE_PROOF/R4_review.md) | 149 (122) | 24,229 | 46 / 27 / 18 | 4/4 `EXACT` (L260·L306·L336·L370) | `**VERDICT: MINOR_FIX**` |
+| **R5** | [`R5_review.md`](file:///home/ywlee/SWEETHOME/reviews/COVERAGE_PROOF/R5_review.md) | 199 (154) | 25,184 | 69 / 11 / 12 | 5/5 `EXACT` (L82·L204·L208·L209·L334) | `**VERDICT: REINVESTIGATE_REQUIRED**` |
+| **R6** | [`R6_review.md`](file:///home/ywlee/SWEETHOME/reviews/COVERAGE_PROOF/R6_review.md) | 162 (138) | 17,871 | 99 / 9 / 14 | 5/5 `EXACT` (L352·L354·L388·L427·L433) | `**VERDICT: REINVESTIGATE_REQUIRED**` |
 
 - **스팟체크 26/26(100%) `EXACT` 일치:** 6명의 검토자가 인용한 원문 행번호·수치·구절을 `COVERAGE_COMPLETENESS_PROOF.md` 실제 행과 대조한 결과 단 1건의 허위 인용이나 행번호 오기도 없었다.
 

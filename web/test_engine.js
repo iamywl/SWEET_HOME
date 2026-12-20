@@ -1031,7 +1031,7 @@ test('전수 원장·메타 금지 패턴(vertexaisearch·서울주택도시공�
 test('COVERAGE_COMPLETENESS_PROOF.md 111건 1:1 ID·계층·수단·분류 일치 및 docLinks 실존 검증', () => {
   const fs = require('fs');
   const path = require('path');
-  const proofPath = path.resolve(__dirname, '../personas/COVERAGE_COMPLETENESS_PROOF.md');
+  const proofPath = path.resolve(__dirname, '../COVERAGE_COMPLETENESS_PROOF.md');
   const md = fs.readFileSync(proofPath, 'utf8');
   const sec3 = md.split('## 제3장.')[1].split('## 제4장.')[0];
   const layerHeaders = [

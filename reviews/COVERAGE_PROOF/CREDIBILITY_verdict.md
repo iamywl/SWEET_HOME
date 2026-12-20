@@ -1,9 +1,9 @@
 # 신빙성 최종 판정서 — `COVERAGE_COMPLETENESS_PROOF.md`
 
-- **대상 문서:** [`/home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md`](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md) (최종 581행, 129,400+ bytes)
+- **대상 문서:** [`/home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md`](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md) (최종 581행, 129,400+ bytes)
 - **판정 일시:** 2026-12-20
 - **판정 주체:** 신빙성 평가 및 재조사 지시 에이전트 (`Credibility & Re-investigation Director`)
-- **기초 검토 보고서:** [`R1_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/PROOF/R1_review.md) ~ [`R6_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/PROOF/R6_review.md) (6대 적대적 페르소나 전수 감사)
+- **기초 검토 보고서:** [`R1_review.md`](file:///home/ywlee/SWEETHOME/reviews/COVERAGE_PROOF/R1_review.md) ~ [`R6_review.md`](file:///home/ywlee/SWEETHOME/reviews/COVERAGE_PROOF/R6_review.md) (6대 적대적 페르소나 전수 감사)
 - **전용 재조사 서브에이전트:** `proof-reinvestigator` (`adb13039-3d15-4f26-b372-dbf3121f52eb`)
 
 ---

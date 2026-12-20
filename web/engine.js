@@ -64,15 +64,15 @@
   };
 
   const PERSONA_FILES = {
-    P1: '../personas/P1_최저주거비_공공임대_중기전용주택형.md',
-    P2: '../personas/P2_자력전세독립_청년버팀목_중기우대형.md',
-    P3: '../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md',
-    P4: '../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md',
-    P5: '../personas/P5_중소기업풀패키지_절세_5년내집마련형.md',
-    P6: '../personas/P6_여의도_선릉_양방향출퇴근_골든입지형.md',
-    P7: '../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md',
-    P8: '../personas/P8_전세사기방어_권리분석_보증법률실전형.md',
-    P9: '../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md',
+    P1: '../personas/P01_최저주거비_공공임대_중기전용주택형.md',
+    P2: '../personas/P02_자력전세독립_청년버팀목_중기우대형.md',
+    P3: '../personas/P03_초역세권신축_청년안심주택_서울시이자지원형.md',
+    P4: '../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md',
+    P5: '../personas/P05_중소기업풀패키지_절세_5년내집마련형.md',
+    P6: '../personas/P06_여의도_선릉_양방향출퇴근_골든입지형.md',
+    P7: '../personas/P07_입사초기공백기_단기브릿지_사택코리빙형.md',
+    P8: '../personas/P08_전세사기방어_권리분석_보증법률실전형.md',
+    P9: '../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md',
     P10: '../personas/P10_여의도선릉_온라인사전임장_실전동선_단지검증형.md',
   };
 
@@ -1643,7 +1643,7 @@
 
   /**
    * 6. 대한민국 청년 주거·금융·세제 정책 전수 커버리지 완결성 증명 원장 (2차 적대적 재감사 111건)
-   * 원문: personas/COVERAGE_COMPLETENESS_PROOF.md (기준일 2026-12-20, 5대 계층 × 6대 수단 = 30셀)
+   * 원문: COVERAGE_COMPLETENESS_PROOF.md (기준일 2026-12-20, 5대 계층 × 6대 수단 = 30셀)
    */
   const COVERAGE_PROOF_META = {
     baseDate: '2026-12-20',
@@ -1727,7 +1727,7 @@
       "docLinks": [
         {
           "label": "P2",
-          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+          "href": "../personas/P02_자력전세독립_청년버팀목_중기우대형.md"
         },
         {
           "label": "R01",
@@ -1788,7 +1788,7 @@
       "docLinks": [
         {
           "label": "P4",
-          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+          "href": "../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md"
         }
       ],
       "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020201.jsp",
@@ -1807,7 +1807,7 @@
       "docLinks": [
         {
           "label": "P2",
-          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+          "href": "../personas/P02_자력전세독립_청년버팀목_중기우대형.md"
         },
         {
           "label": "R01",
@@ -1830,7 +1830,7 @@
       "docLinks": [
         {
           "label": "P9",
-          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+          "href": "../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
         },
         {
           "label": "R08",
@@ -1853,7 +1853,7 @@
       "docLinks": [
         {
           "label": "P9",
-          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+          "href": "../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
         },
         {
           "label": "R08",
@@ -1890,7 +1890,7 @@
       "docLinks": [
         {
           "label": "P8",
-          "href": "../personas/P8_전세사기방어_권리분석_보증법률실전형.md"
+          "href": "../personas/P08_전세사기방어_권리분석_보증법률실전형.md"
         },
         {
           "label": "R06",
@@ -1941,7 +1941,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R04",
@@ -1964,7 +1964,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R04",
@@ -2001,7 +2001,7 @@
       "docLinks": [
         {
           "label": "P9",
-          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+          "href": "../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
         }
       ],
       "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
@@ -2020,7 +2020,7 @@
       "docLinks": [
         {
           "label": "P9",
-          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+          "href": "../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
         },
         {
           "label": "R04",
@@ -2099,7 +2099,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R04",
@@ -2122,11 +2122,11 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "P9",
-          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+          "href": "../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
         }
       ],
       "portalUrl": "https://www.smes.go.kr/sanhakin",
@@ -2173,7 +2173,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R04",
@@ -2196,11 +2196,11 @@
       "docLinks": [
         {
           "label": "P1",
-          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+          "href": "../personas/P01_최저주거비_공공임대_중기전용주택형.md"
         },
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R04",
@@ -2223,7 +2223,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R04",
@@ -2246,7 +2246,7 @@
       "docLinks": [
         {
           "label": "P4",
-          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+          "href": "../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md"
         },
         {
           "label": "R03",
@@ -2269,7 +2269,7 @@
       "docLinks": [
         {
           "label": "P4",
-          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+          "href": "../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md"
         },
         {
           "label": "R07",
@@ -2367,7 +2367,7 @@
       "docLinks": [
         {
           "label": "P2",
-          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+          "href": "../personas/P02_자력전세독립_청년버팀목_중기우대형.md"
         },
         {
           "label": "R01",
@@ -2404,7 +2404,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R03",
@@ -2431,11 +2431,11 @@
       "docLinks": [
         {
           "label": "P3",
-          "href": "../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md"
+          "href": "../personas/P03_초역세권신축_청년안심주택_서울시이자지원형.md"
         },
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R03",
@@ -2462,7 +2462,7 @@
       "docLinks": [
         {
           "label": "P2",
-          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+          "href": "../personas/P02_자력전세독립_청년버팀목_중기우대형.md"
         },
         {
           "label": "R08",
@@ -2485,7 +2485,7 @@
       "docLinks": [
         {
           "label": "P7",
-          "href": "../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md"
+          "href": "../personas/P07_입사초기공백기_단기브릿지_사택코리빙형.md"
         },
         {
           "label": "R07",
@@ -2536,7 +2536,7 @@
       "docLinks": [
         {
           "label": "P7",
-          "href": "../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md"
+          "href": "../personas/P07_입사초기공백기_단기브릿지_사택코리빙형.md"
         }
       ],
       "portalUrl": "https://www.hometax.go.kr",
@@ -2635,11 +2635,11 @@
       "docLinks": [
         {
           "label": "P2",
-          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+          "href": "../personas/P02_자력전세독립_청년버팀목_중기우대형.md"
         },
         {
           "label": "P8",
-          "href": "../personas/P8_전세사기방어_권리분석_보증법률실전형.md"
+          "href": "../personas/P08_전세사기방어_권리분석_보증법률실전형.md"
         },
         {
           "label": "R01",
@@ -2690,7 +2690,7 @@
       "docLinks": [
         {
           "label": "P2",
-          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+          "href": "../personas/P02_자력전세독립_청년버팀목_중기우대형.md"
         },
         {
           "label": "R01",
@@ -2713,7 +2713,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R04",
@@ -2764,7 +2764,7 @@
       "docLinks": [
         {
           "label": "P1",
-          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+          "href": "../personas/P01_최저주거비_공공임대_중기전용주택형.md"
         },
         {
           "label": "R02",
@@ -2791,7 +2791,7 @@
       "docLinks": [
         {
           "label": "P1",
-          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+          "href": "../personas/P01_최저주거비_공공임대_중기전용주택형.md"
         },
         {
           "label": "R02",
@@ -2814,7 +2814,7 @@
       "docLinks": [
         {
           "label": "P1",
-          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+          "href": "../personas/P01_최저주거비_공공임대_중기전용주택형.md"
         }
       ],
       "portalUrl": "https://apply.lh.or.kr",
@@ -2833,7 +2833,7 @@
       "docLinks": [
         {
           "label": "P4",
-          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+          "href": "../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md"
         },
         {
           "label": "R02",
@@ -2856,7 +2856,7 @@
       "docLinks": [
         {
           "label": "P1",
-          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+          "href": "../personas/P01_최저주거비_공공임대_중기전용주택형.md"
         }
       ],
       "portalUrl": "https://apply.lh.or.kr",
@@ -2875,7 +2875,7 @@
       "docLinks": [
         {
           "label": "P7",
-          "href": "../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md"
+          "href": "../personas/P07_입사초기공백기_단기브릿지_사택코리빙형.md"
         },
         {
           "label": "R07",
@@ -2959,7 +2959,7 @@
         },
         {
           "label": "P3",
-          "href": "../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md"
+          "href": "../personas/P03_초역세권신축_청년안심주택_서울시이자지원형.md"
         }
       ],
       "portalUrl": "https://www.i-sh.co.kr",
@@ -2997,7 +2997,7 @@
       "docLinks": [
         {
           "label": "P4",
-          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+          "href": "../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md"
         },
         {
           "label": "R02",
@@ -3034,7 +3034,7 @@
       "docLinks": [
         {
           "label": "P9",
-          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+          "href": "../personas/P09_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
         },
         {
           "label": "R02",
@@ -3057,7 +3057,7 @@
       "docLinks": [
         {
           "label": "P3",
-          "href": "../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md"
+          "href": "../personas/P03_초역세권신축_청년안심주택_서울시이자지원형.md"
         },
         {
           "label": "R02",
@@ -3080,7 +3080,7 @@
       "docLinks": [
         {
           "label": "P3",
-          "href": "../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md"
+          "href": "../personas/P03_초역세권신축_청년안심주택_서울시이자지원형.md"
         },
         {
           "label": "R01",
@@ -3117,7 +3117,7 @@
       "docLinks": [
         {
           "label": "P4",
-          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+          "href": "../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md"
         },
         {
           "label": "R03",
@@ -3140,7 +3140,7 @@
       "docLinks": [
         {
           "label": "P4",
-          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+          "href": "../personas/P04_입사전후타이밍_전세임대_월세현금지원형.md"
         },
         {
           "label": "R03",
@@ -3167,11 +3167,11 @@
       "docLinks": [
         {
           "label": "P2",
-          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+          "href": "../personas/P02_자력전세독립_청년버팀목_중기우대형.md"
         },
         {
           "label": "P8",
-          "href": "../personas/P8_전세사기방어_권리분석_보증법률실전형.md"
+          "href": "../personas/P08_전세사기방어_권리분석_보증법률실전형.md"
         },
         {
           "label": "R06",
@@ -3232,7 +3232,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         }
       ],
       "portalUrl": "https://youth.seoul.go.kr",
@@ -3265,7 +3265,7 @@
       "docLinks": [
         {
           "label": "P8",
-          "href": "../personas/P8_전세사기방어_권리분석_보증법률실전형.md"
+          "href": "../personas/P08_전세사기방어_권리분석_보증법률실전형.md"
         }
       ],
       "portalUrl": "https://1in.seoul.go.kr",
@@ -3621,7 +3621,7 @@
       "docLinks": [
         {
           "label": "P5",
-          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+          "href": "../personas/P05_중소기업풀패키지_절세_5년내집마련형.md"
         },
         {
           "label": "R07",
@@ -3733,7 +3733,7 @@
       "docLinks": [
         {
           "label": "P7",
-          "href": "../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md"
+          "href": "../personas/P07_입사초기공백기_단기브릿지_사택코리빙형.md"
         },
         {
           "label": "R07",

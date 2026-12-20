@@ -5,7 +5,7 @@
 - **감사 수행자:** Review Compliance Auditor (`review-compliance-auditor`, Conversation ID: `dab0701d-2f64-44be-b506-2def9288e3b6`)
 - **감사 절차 및 교차 검증 방법:**
   1. 6개 검토 서브에이전트 `transcript.jsonl` 전수 Python 파싱(`read_file` 열독 파일·행 범위·`ByteOffset`, `run_command` 명령·도구 분류·동기/백그라운드 종료코드·성공률, `search_web` 쿼리·성공률, `write_file`/`edit_file`/`git` 무결성 감사)
-  2. 6개 검토 보고서([`R1_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R1_review.md)~[`R6_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R6_review.md)) `read_file` 전문 완독 및 정량 지표 추출(라인 수, 파일·라인 참조 밀도, `VERDICT:` 라인)
+  2. 6개 검토 보고서([`R1_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R1_review.md)~[`R6_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R6_review.md)) `read_file` 전문 완독 및 정량 지표 추출(라인 수, 파일·라인 참조 밀도, `VERDICT:` 라인)
   3. 대상 소스코드 5종(`web/engine.js` 4,318L, `web/index.html` 745L, `web/styles.css` 714L, `web/app.js` 1,386L, `web/test_engine.js` 1,238L) 대비 **표본 24건(검토자당 4건 × 6인)** 인용 구절·행 번호 직접 대조
   4. 6개 보고서 전 15쌍($\binom{6}{2}=15$) 단어 토큰 기반 **4-gram / 5-gram Jaccard 유사도** (및 문자 5-gram 보조 유사도) 산출
 
@@ -65,12 +65,12 @@
 
 | 검토자 | 파일 경로 (`personas/reviews/WEB_IMJANG/`) | 총 줄 수 (비공백) | 파일 크기 | 파일 / 행 참조 수 | 인라인 코드 / 정량 수치 | `VERDICT:` 라인 원문 (행) | 판정 |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- | :---: |
-| **R1** | [`R1_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R1_review.md) | 214 (191) | 29,400 B | 52 / 70 | 413 / 214 | `**VERDICT: REINVESTIGATE_REQUIRED**` (L212) | **PASS** |
-| **R2** | [`R2_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R2_review.md) | 215 (192) | 23,854 B | 21 / 36 | 310 / 258 | `**VERDICT: MINOR_FIX**` (L215) | **PASS** |
-| **R3** | [`R3_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R3_review.md) | 255 (221) | 28,984 B | 52 / 44 | 362 / 163 | `**\`VERDICT: REINVESTIGATE_REQUIRED\`**` (L251) | **PASS** |
-| **R4** | [`R4_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R4_review.md) | 181 (154) | 25,354 B | 43 / 40 | 362 / 137 | `**VERDICT: MINOR_FIX**` (L181) | **PASS** |
-| **R5** | [`R5_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R5_review.md) | 168 (137) | 20,325 B | 37 / 43 | 308 / 123 | `**VERDICT: MINOR_FIX**` (L166) | **PASS** |
-| **R6** | [`R6_review.md`](file:///home/ywlee/SWEETHOME/personas/reviews/WEB_IMJANG/R6_review.md) | 177 (148) | 17,096 B | 67 / 63 | 268 / 39 | `` `VERDICT: MINOR_FIX` `` (L177) | **PASS** |
+| **R1** | [`R1_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R1_review.md) | 214 (191) | 29,400 B | 52 / 70 | 413 / 214 | `**VERDICT: REINVESTIGATE_REQUIRED**` (L212) | **PASS** |
+| **R2** | [`R2_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R2_review.md) | 215 (192) | 23,854 B | 21 / 36 | 310 / 258 | `**VERDICT: MINOR_FIX**` (L215) | **PASS** |
+| **R3** | [`R3_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R3_review.md) | 255 (221) | 28,984 B | 52 / 44 | 362 / 163 | `**\`VERDICT: REINVESTIGATE_REQUIRED\`**` (L251) | **PASS** |
+| **R4** | [`R4_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R4_review.md) | 181 (154) | 25,354 B | 43 / 40 | 362 / 137 | `**VERDICT: MINOR_FIX**` (L181) | **PASS** |
+| **R5** | [`R5_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R5_review.md) | 168 (137) | 20,325 B | 37 / 43 | 308 / 123 | `**VERDICT: MINOR_FIX**` (L166) | **PASS** |
+| **R6** | [`R6_review.md`](file:///home/ywlee/SWEETHOME/reviews/WEB/v2_imjang/R6_review.md) | 177 (148) | 17,096 B | 67 / 63 | 268 / 39 | `` `VERDICT: MINOR_FIX` `` (L177) | **PASS** |
 
 #### (2) 코드 행 번호·인용구 표본 대조 결과 (총 24건 — `web/` 5개 파일 전체 포괄)
 

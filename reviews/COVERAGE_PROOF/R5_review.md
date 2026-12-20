@@ -3,7 +3,7 @@
 ## 1. 검토 페르소나 및 검증 범위
 
 - **검토 페르소나:** R5_여의도선릉_통근시세검증관 (YBD–GBD Commute & Market Verifier)
-- **검토 대상 파일:** [`/home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md`](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md) (440행 전수 정독)
+- **검토 대상 파일:** [`/home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md`](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md) (440행 전수 정독)
 - **검증 기준일 및 대상 프로필:** 2026-12-20 기준 · 1997년생(만 29세) · 미혼 무주택 1인가구 · 중소기업 신규 입사 · 연봉 4,500만 원(세전 월 375만 / 식대 비과세 월 20만 분리 시 과세 보수월액 355만) · 여의도(5·9호선)·선릉(2·수인분당선, 선정릉 9급행·수인분당선) 양방향 출퇴근
 - **핵심 검증 범위:**
   1. **$L_4$(여의도·선릉 통근권 8대 자치구: 영등포·강남·동작·관악·강서·성동·마포·서초구)** `L4 × I2/I4` "구조적 공셀(0건)" 주장의 진위 여부 및 2026년 실제 운영 중인 자치구 고유 주거·금융·생활사업 전수 대조
@@ -86,7 +86,7 @@ done
 
 ### 검증 ① **[치명적 반증]** `$L_4 \times I_2$·$I_4$` "구조적 공셀(0건)" 선언 vs 2026년 8대 자치구 실존 자체 주거금융·월세·중개보수 사업 5건 전면 누락
 
-- **원문 인용 ([82행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L82), [86~90행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L86-L90)):**
+- **원문 인용 ([82행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L82), [86~90행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L86-L90)):**
   > `| **$L_4$ 8대 통근권 자치구** | 1 (0 / 0 / 1) | 0 (구조적 공셀) | 0 (구조적 공셀) | 0 (L3 위임/공통) | 0 (구조적 공셀) | 9 (0 / 8 / 1) | **10** (0 / 8 / 2) |`
   > `**$L_4 \times I_2, I_3, I_4$ (서울시-자치구 사무배분):** 서울 25개 자치구의 청년월세·이자지원·중개보수·보증료 환급은 서울시($L_3$) 통합 플랫폼(서울주거포털·청년몽땅정보통)을 통해 일괄 집행·매칭되므로, 자치구 독자 영역은 특화 공공주택(동작 만원주택 등 $I_1$)과 생활안전·이사·법률 인프라($I_6$)에 집중됩니다.`
 
@@ -111,7 +111,7 @@ done
 
 ### 검증 ② **[치명적 논리 오류]** `K-패스 (2026 모두의 카드)` vs `기후동행카드` 손익분기 오판 및 자기모순
 
-- **원문 인용 ([332~334행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L332-L334)):**
+- **원문 인용 ([332~334행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L332-L334)):**
   > `2026년 K-패스는 만 19~34세 30% 정률 환급과 일정액 초과분 환급형 정액패스(모두의 카드) 중 매달 더 유리한 혜택을 자동 적용합니다.`
   > `여의도·선릉 손익분기 검산 (Decimal): 기후동행카드 청년권(월 55,000원, 따릉이 포함 58,000원) 대비 K-패스 30% 환급의 손익분기 월 교통비는 78,571원(따릉이 포함 시 82,857원)입니다. 서울 시내 여의도·선릉 통근(월 50~60회, 약 8.5만~9.5만 원) 위주면 기후동행카드 청년권이 유리하고, 경기권 이동·신분당선·GTX·주말 본가(지방/수도권 외곽) 이동이 잦거나 재택근무로 월 7.8만 원 미만 이용 시 K-패스(모두의 카드)가 유리합니다.`
 
@@ -130,7 +130,7 @@ done
 
 ### 검증 ③ **[자격요건 누락·이중 계상]** `$L_4$` 자치구별 안심홈세트·안심계약·이사지원·`STAY.G` 실제 조건 대조
 
-- **원문 인용 ([201~210행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L201-L210), [315~322행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L315-L322)):**
+- **원문 인용 ([201~210행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L201-L210), [315~322행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L315-L322)):**
   > `#77 [강남구] 1인가구 커뮤니티센터 STAY.G(역삼) · 안심홈세트 · 토요 안심계약 — 역삼동 STAY.G 공유주방·상담·소모임 무료 이용 + 5월경 안심홈세트·토요 계약동행 → 적격`
   > `#83 [성동구] '성동 웰컴 이사지원(이음이사)' · 1인가구 안심홈세트 — 성동구 전입·관내 이동 만 19~39세 청년 소량이사(20박스↓) 차량·운반 생애 1회 무료 + 안심장비 → 적격`
   > `#84 [마포구] '마포 안심장비 지원사업' · 전월세 안심계약 — 2.5억 이하 주택 1인가구 가정용 CCTV·스마트초인종·잠금장치 지원 → 적격`
@@ -151,7 +151,7 @@ done
 
 ### 검증 ④ **[수치 오류]** `동작구 만원주택 (#79)` 1인가구 소득 가산(+20%p) 누락
 
-- **원문 인용 ([204행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L204), [234행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L234)):**
+- **원문 인용 ([204행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L204), [234행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L234)):**
   > `#79 [동작구] 청년 맞춤형 공공주택 '만원주택' — 도시근로자 월평균소득 70% 이하 기준 적용으로 연봉 4,500만 초과`
   > 제4장 소거표: `• 동작 만원주택(70%): 2,669,354원` / `• 국민임대(1인 90%): 3,432,027원`
 
@@ -163,7 +163,7 @@ done
 
 ### 검증 ⑤ **[통근 노선 팩트 오류]** 여의도·선릉 8대 통근권 노선·정거장 수 오기 2건
 
-- **원문 인용 ([208~209행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L208-L209), [320~321행](file:///home/ywlee/SWEETHOME/personas/COVERAGE_COMPLETENESS_PROOF.md#L320-L321)):**
+- **원문 인용 ([208~209행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L208-L209), [320~321행](file:///home/ywlee/SWEETHOME/COVERAGE_COMPLETENESS_PROOF.md#L320-L321)):**
   > `#83 성동구: 양방향 무환승 1위(왕십리·행당)` / `왕십리·행당 (양방향 100% 무환승)`
   > `#84 마포구: 5호선 여의도 1정거장권(공덕·마포)` / `공덕·마포 (5호선 여의도 1정거장)`
 
