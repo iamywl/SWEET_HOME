@@ -73,6 +73,7 @@
     P7: '../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md',
     P8: '../personas/P8_전세사기방어_권리분석_보증법률실전형.md',
     P9: '../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md',
+    P10: '../personas/P10_여의도선릉_온라인사전임장_실전동선_단지검증형.md',
   };
 
   function safeNum(v, fallback) {
@@ -871,6 +872,7 @@
     const isGeunSaeng = Boolean(input.isGeunSaeng);
     const isRegisteredLandlord = Boolean(input.isRegisteredLandlord);
     const isCorpLandlord = Boolean(input.isCorpLandlord);
+    const isHugCombinedLoan = input.isHugCombinedLoan !== false;
 
     const effectiveCorpLandlord = isCorpLandlord || propertyType === 'youth_private';
     const effectiveRegisteredLandlord = isRegisteredLandlord || propertyType === 'youth_private';
@@ -941,19 +943,21 @@
       );
     }
 
-    // 반전세 + 안심대출 한도 경고 및 일반 과다대출 경고
-    if (monthlyRent > 0 && loanAmount > 0 && !effectiveCorpLandlord) {
-      const leaseMonths = Math.round((days / 365) * 12);
-      const ansimMaxLoan = Math.floor(Math.max(0, deposit - monthlyRent * leaseMonths) * 0.8);
-      if (loanAmount > ansimMaxLoan) {
+    // 반전세 + 안심대출 한도 경고 및 일반 과다대출 경고 (HUG 안심대출 결합 시에만 적용)
+    if (isHugCombinedLoan) {
+      if (monthlyRent > 0 && loanAmount > 0 && !effectiveCorpLandlord) {
+        const leaseMonths = Math.round((days / 365) * 12);
+        const ansimMaxLoan = Math.floor(Math.max(0, deposit - monthlyRent * leaseMonths) * 0.8);
+        if (loanAmount > ansimMaxLoan) {
+          warnings.push(
+            `반전세 HUG 안심대출 한도 초과 주의: 임대기간 월세 총액(${((monthlyRent * leaseMonths) / 10000).toLocaleString()}만) 차감 기준 안심대출 상한 약 ${(ansimMaxLoan / 10000).toLocaleString()}만 원(입력 ${(loanAmount / 10000).toLocaleString()}만 원).`
+          );
+        }
+      } else if (deposit > 0 && loanAmount > Math.floor(deposit * 0.8)) {
         warnings.push(
-          `반전세 HUG 안심대출 한도 초과 주의: 임대기간 월세 총액(${((monthlyRent * leaseMonths) / 10000).toLocaleString()}만) 차감 기준 안심대출 상한 약 ${(ansimMaxLoan / 10000).toLocaleString()}만 원(입력 ${(loanAmount / 10000).toLocaleString()}만 원).`
+          `대출 예정액(${(loanAmount / 10000).toLocaleString()}만)이 보증금의 80%(${(Math.floor(deposit * 0.8) / 10000).toLocaleString()}만)를 초과합니다(서울시 이자지원 90% 등 별도 보증 상품 여부 사전 확인 필수).`
         );
       }
-    } else if (deposit > 0 && loanAmount > Math.floor(deposit * 0.8)) {
-      warnings.push(
-        `대출 예정액(${(loanAmount / 10000).toLocaleString()}만)이 보증금의 80%(${(Math.floor(deposit * 0.8) / 10000).toLocaleString()}만)를 초과합니다(서울시 이자지원 90% 등 별도 보증 상품 여부 사전 확인 필수).`
-      );
     }
 
     if (effectiveCorpLandlord) {
@@ -1045,9 +1049,9 @@
         : 0;
     const netReturnFee = Math.max(0, tenantFeeBeforeSupport - seoulSupportRefund);
 
-    // 안심대출 결합 시 대출특약보증료 (60% 할인·40만 환급 미적용, 수도권 보증비율 80%, 법인·민간안심 결합 불가)
+    // 안심대출 결합 시 대출특약보증료 (60% 할인·40만 환급 미적용, 수도권 보증비율 80%, 법인·민간안심·HF 비결합 시 0원)
     const loanSpecialFee =
-      !effectiveCorpLandlord && loanAmount > 0
+      isHugCombinedLoan && !effectiveCorpLandlord && loanAmount > 0
         ? floor10(loanAmount * 0.8 * 0.00031 * (days / 365))
         : 0;
 
@@ -3845,11 +3849,702 @@
     };
   }
 
+  /**
+   * 7. 현장 임장 30대 체크리스트(RF-01~05 + CK-01~25) · 매물 A/B/C 종합 비교 · /browser 가상임장 프롬프트 엔진
+   * P10(personas/P10_여의도선릉_온라인사전임장_실전동선_단지검증형.md) §4-3 스키마와 1:1 정합
+   */
+  const IMJANG_RED_FLAGS = [
+    {
+      code: 'RF-01',
+      tag: '용도·위반·호수',
+      label: '건축물대장 근생·사무소·고시원(대출불가)·위반건축물 표기, 전입불가 요구, 현관문 호수≠현황도, 또는 오피스텔 주거용 미표기',
+    },
+    {
+      code: 'RF-02',
+      tag: '권리·126%·사기',
+      label: '등기부 말소사항 포함 압류·가압류·임차권등기·신탁(원칙 회피), 대지권 불일치, 타세대 전입, 126%/60%/다가구 80% 초과, 악성임대인·동시진행 의심',
+    },
+    {
+      code: 'RF-03',
+      tag: '침수 위험',
+      label: '도림천·안양천 등 침수이력 저지대 반지하/지하층이거나 1층 침수흔적·차수판(물막이판) 부재',
+    },
+    {
+      code: 'RF-04',
+      tag: '중대 하자',
+      label: '천장·외벽·창틀 주변 광범위한 누수 얼룩·검은 곰팡이·심한 하수구/곰팡이 악취',
+    },
+    {
+      code: 'RF-05',
+      tag: '계약·보증 거부',
+      label: '본계약 필수 보호 특약 5종, 임대인 미납세금·4대보험 열람, 또는 민간임대 HUG 임대보증서 사본(만료일 일치) 제시 거부',
+    },
+  ];
+
+  const IMJANG_QUALITY_CHECKS = [
+    { code: 'CK-01', group: '수압·배수', points: 4, label: '세면대·샤워기·싱크대 3곳 동시 개방 + 변기 물 내릴 때 수압 급락 없음' },
+    { code: 'CK-02', group: '수압·배수', points: 4, label: '욕실·싱크대·세탁실 배수 속도 정상 및 역류·고임·배수 트랩 악취 없음' },
+    { code: 'CK-03', group: '수압·배수', points: 4, label: '온수 전환 15초 이내 및 온도 안정(보일러 제조 연식 10년 이내 권장)' },
+    { code: 'CK-04', group: '결로·곰팡이·누수', points: 4, label: '붙박이장·신발장·싱크대 하부장·외벽 구석 벽지 습기·들뜸·곰팡이 없음' },
+    { code: 'CK-05', group: '결로·곰팡이·누수', points: 4, label: '창문 실리콘·샷시 틈새·천장 모서리 누수 얼룩·부분 도배 덧바름 없음' },
+    { code: 'CK-06', group: '결로·곰팡이·누수', points: 4, label: '화장실 타일 줄눈·천장 점검구 배관 누수 없음 및 환풍기 흡입력 정상' },
+    { code: 'CK-07', group: '방음·진동', points: 4, label: '옆집 경계벽 노크 시 석고 가벽(통울림) 아닌 콘크리트·조적 벽체 확인' },
+    { code: 'CK-08', group: '방음·진동', points: 4, label: '창문 개폐 전·후 지상철·고가·공항대로/경인로·상권 소음 차단 양호' },
+    { code: 'CK-09', group: '방음·진동', points: 4, label: '현관문 밀폐력(복도 발소리·엘리베이터 소음 차단) 및 층간소음 특이사항 없음' },
+    { code: 'CK-10', group: '창호·채광·보일러', points: 4, label: '이중창(페어유리) 설치 및 창틀 잠금장치·방풍 모헤어 양호(외풍 없음)' },
+    { code: 'CK-11', group: '창호·채광·보일러', points: 4, label: '주간 직사광선·채광량 양호(앞 건물 이격거리 2m 이상·사생활 보호)' },
+    { code: 'CK-12', group: '창호·채광·보일러', points: 4, label: '보일러실·분배기 녹/누수 없음 및 바닥 고른 발열·가스 경보기 정상' },
+    { code: 'CK-13', group: '환기·악취', points: 4, label: '주방 후드·욕실 환풍기 작동 시 담배·음식 냄새 역류 없음' },
+    { code: 'CK-14', group: '환기·악취', points: 4, label: '창문 개방 면적·맞통풍 구조 충분해 실내 습도·공기 순환 양호' },
+    { code: 'CK-15', group: '관리비·계량기', points: 4, label: '복도·외벽 전기·가스·수도 개별 계량기 호실별 분리 설치 확인' },
+    { code: 'CK-16', group: '관리비·계량기', points: 4, label: '최근 2개월 실제 관리비 고지서 확인(월세 쪼개기·과다 공용관리비 없음)' },
+    { code: 'CK-17', group: '관리비·계량기', points: 4, label: '실내 휴대폰 5G/LTE 통화 감도 및 초고속 인터넷 단자 정상' },
+    { code: 'CK-18', group: '옵션·방충', points: 4, label: '에어컨(내부 곰팡이·냉방)·세탁기·냉장고·인덕션 작동 및 청소 상태 양호' },
+    { code: 'CK-19', group: '옵션·방충', points: 4, label: '방충망 찢어짐·틈새 없음 및 주방·욕실 배수구 해충 흔적 없음' },
+    { code: 'CK-20', group: '보안·CCTV', points: 4, label: '공동현관 도어락/로비폰 정상 작동 및 무인택배함·관리실 유무 양호' },
+    { code: 'CK-21', group: '보안·CCTV', points: 4, label: '출입구·엘리베이터·복도·주차장 CCTV 사각지대 없이 설치·점등' },
+    { code: 'CK-22', group: '보안·CCTV', points: 4, label: '세대 현관 이중잠금·외시경 정상 및 저층(1~3층) 방범창·배관 덮개 설치' },
+    { code: 'CK-23', group: '귀갓길·경사', points: 4, label: '지하철역 출구→현관 실측 도보 10분 이내 및 평지~완만 경사' },
+    { code: 'CK-24', group: '귀갓길·경사', points: 4, label: '일몰 후 야간 귀갓길 가로등·CCTV·편의점 확보 및 유흥골목 회피' },
+    { code: 'CK-25', group: '생활 인프라', points: 4, label: '도보 5분 내 편의점·마트·코인빨래방·청결한 분리수거장·병원/약국 확보' },
+  ];
+
+  const IMJANG_NEIGHBORHOOD_META = {
+    dangsan: {
+      name: '당산 · 선유도',
+      district: '영등포구',
+      exits: '당산역 3~5·11·12번 출구 (2·9급행)',
+      bonus: '영등포구 만 29세 중개보수 20% 감면(#93, 만 29세·환산 9,500만↓) · 안심홈세트(#95)',
+    },
+    yeongdeungpo_gucheong: {
+      name: '영등포구청 · 문래',
+      district: '영등포구',
+      exits: '영등포구청역 4·6번 출구 (2·5호선 · 포레나당산 6번 출구)',
+      bonus: '영등포구 만 29세 중개보수 20% 감면(#93, 만 29세·환산 9,500만↓) · 안심홈세트(#95)',
+    },
+    noryangjin: {
+      name: '노량진 · 상도 · 흑석',
+      district: '동작구',
+      exits: '노량진역 4·6번 출구 (1·9급행 · 더써밋/한강 방면 평지; 1번 지상철길·본동 언덕/3번 학원가 구분)',
+      bonus: '동작구 소득무관 추첨 월세 200만/전세이자 150만 택1(#89) · 안심홈세트(#97)',
+    },
+    yeomchang: {
+      name: '염창 · 등촌 · 가양',
+      district: '강서구',
+      exits: '염창역 1·2번 출구 (9급행 · 강서구 염창동 평지; 3·4번은 양천구 목2동)',
+      bonus: '강서구 1인가구 안심홈세트(#99) · 9호선 버팀목 오피스텔 핵심축',
+    },
+    wangsimni: {
+      name: '왕십리 · 행당',
+      district: '성동구',
+      exits: '왕십리역 1·6·9·11번 출구 (양방향 무환승; 행당역은 5호선 단독 1환승)',
+      bonus: '성동형 청년월세 240만(#90) · 성동 웰컴 이음이사(#101, 서울 내 이동)',
+    },
+    sillim: {
+      name: '신림 · 봉천 · 낙성대',
+      district: '관악구',
+      exits: '신림역 1·2·7·8번(도림천 평지·유흥골목 회피) · 봉천역 (샛강 9급행 미정차 주의)',
+      bonus: '관악형 청년월세 240만(#91) · 주거환경개선비 20만(#92) · 안심장비(#98)',
+    },
+    seonjeongneung: {
+      name: '선정릉 · 역삼 · 선릉',
+      district: '강남구',
+      exits: '선정릉역 1·2번 · 선릉역 10번 출구 (9급행·수인분당)',
+      bonus: '강남구 대출이자 연 180만(#87, 시중/HF · 기금·서울시 중복 불가) · 강남 직장인 STAY.G 무료(#96)',
+    },
+  };
+
+  const IMJANG_SAMPLE_PRESETS = [
+    {
+      slotId: 'A',
+      nickname: '염창역 1·2번 출구 오피스텔 A',
+      neighborhoodId: 'yeomchang',
+      locationMemo: '염창역 1번 출구 도보 6분 · 염창동 한강변 평지 · KB시세 확인',
+      propertyType: 'officetel_kb',
+      officialPrice: 220000000,
+      seniorMortgage: 0,
+      otherSeniorDeposits: 0,
+      vacantOrJuniorUnits: 0,
+      deposit: 180000000,
+      monthlyRent: 0,
+      maintenanceFee: 100000,
+      isTrust: false,
+      isIllegal: false,
+      isGeunSaeng: false,
+      isRegisteredLandlord: false,
+      isCorpLandlord: false,
+      redFlags: [],
+      qualityChecks: [
+        'CK-01', 'CK-02', 'CK-03', 'CK-04', 'CK-05', 'CK-06', 'CK-07', 'CK-08',
+        'CK-09', 'CK-10', 'CK-11', 'CK-12', 'CK-13', 'CK-15', 'CK-16', 'CK-17',
+        'CK-18', 'CK-19', 'CK-20', 'CK-21', 'CK-23', 'CK-24', 'CK-25',
+      ],
+    },
+    {
+      slotId: 'B',
+      nickname: '영등포구청역 6번 출구 신축 반전세 B',
+      neighborhoodId: 'yeongdeungpo_gucheong',
+      locationMemo: '영등포구청역 6번 출구 도보 5분 · 주거용 오피스텔 기준시가 1.6억',
+      propertyType: 'officetel_base',
+      officialPrice: 160000000,
+      seniorMortgage: 0,
+      otherSeniorDeposits: 0,
+      vacantOrJuniorUnits: 0,
+      deposit: 120000000,
+      monthlyRent: 350000,
+      maintenanceFee: 120000,
+      isTrust: false,
+      isIllegal: false,
+      isGeunSaeng: false,
+      isRegisteredLandlord: false,
+      isCorpLandlord: false,
+      redFlags: [],
+      qualityChecks: [
+        'CK-01', 'CK-02', 'CK-03', 'CK-04', 'CK-05', 'CK-06', 'CK-07', 'CK-09',
+        'CK-10', 'CK-11', 'CK-12', 'CK-15', 'CK-16', 'CK-17', 'CK-20', 'CK-21',
+        'CK-23', 'CK-24', 'CK-25',
+      ],
+    },
+    {
+      slotId: 'C',
+      nickname: '신림역 다가구 위험매물 비교용 C',
+      neighborhoodId: 'sillim',
+      locationMemo: '신림역 도보 8분 · 다가구 10가구(타세입자 7.2억 + 공실 3가구)',
+      propertyType: 'dagagu',
+      officialPrice: 1100000000,
+      seniorMortgage: 350000000,
+      otherSeniorDeposits: 720000000,
+      vacantOrJuniorUnits: 3,
+      deposit: 120000000,
+      monthlyRent: 100000,
+      maintenanceFee: 80000,
+      isTrust: false,
+      isIllegal: false,
+      isGeunSaeng: false,
+      isRegisteredLandlord: false,
+      isCorpLandlord: false,
+      redFlags: ['RF-02'],
+      qualityChecks: [
+        'CK-01', 'CK-02', 'CK-03', 'CK-04', 'CK-09', 'CK-10', 'CK-15', 'CK-17',
+        'CK-20', 'CK-21', 'CK-23', 'CK-24', 'CK-25',
+      ],
+    },
+  ];
+
+  function getBeotimmokTrackLabel(prof) {
+    const parts = [];
+    const companyType = prof.companyType || 'sme_eligible';
+    const joinTiming = prof.joinTiming || '2026_hired_full';
+    const age = Math.max(0, safeNum(prof.age, 29));
+    if (joinTiming !== 'pre_hire') {
+      if (companyType === 'sme_eligible' || companyType === 'sme_excluded') {
+        parts.push('+중기우대');
+      } else if (companyType === 'midsize') {
+        parts.push('+중견우대');
+      }
+    }
+    if (age < 25 && prof.isHouseholder !== false) {
+      parts.push('+만25세미만우대');
+    }
+    return parts.length > 0
+      ? `청년전용 버팀목 (${parts.join(' · ')})`
+      : '청년전용 버팀목 (기본)';
+  }
+
+  function evaluateImjangProperty(propInput, profileInput) {
+    propInput = propInput || {};
+    const prof = Object.assign(
+      {
+        baseYear: 2026,
+        age: 29,
+        annualSalary: 45000000,
+        annualBonus: 0,
+        mealNonTaxMonthly: 200000,
+        subscriptionAnnual: 3000000,
+        joinTiming: '2026_hired_full',
+        companyType: 'sme_eligible',
+        assume2027Extension: true,
+        seedMoney: 30000000,
+        emergencyReserve: 2000000,
+        netAsset: 30000000,
+        carValue: 0,
+        cofix: 3.02,
+        isHouseholder: true,
+        ybdWeightPct: 50,
+        commutePriority: 'balanced',
+      },
+      profileInput || {}
+    );
+
+    const deposit = Math.max(0, safeNum(propInput.deposit, 0));
+    const monthlyRent = Math.max(0, safeNum(propInput.monthlyRent, 0));
+    const maintenanceFee = Math.max(0, safeNum(propInput.maintenanceFee, 0));
+    const officialPrice = Math.max(0, safeNum(propInput.officialPrice, 0));
+    const seniorMortgage = Math.max(0, safeNum(propInput.seniorMortgage, 0));
+    const otherSeniorDeposits = Math.max(0, safeNum(propInput.otherSeniorDeposits, 0));
+    const vacantOrJuniorUnits = Math.max(0, Math.floor(safeNum(propInput.vacantOrJuniorUnits, 0)));
+    const propertyType = propInput.propertyType || 'villa';
+    const isTrust = Boolean(propInput.isTrust);
+    const isIllegal = Boolean(propInput.isIllegal);
+    const isGeunSaeng = Boolean(propInput.isGeunSaeng);
+    const isRegisteredLandlord = Boolean(propInput.isRegisteredLandlord);
+    const isCorpLandlord = Boolean(propInput.isCorpLandlord);
+    const isCorpOrYouthPrivate = isCorpLandlord || propertyType === 'youth_private';
+    const neighborhoodId = IMJANG_NEIGHBORHOOD_META[propInput.neighborhoodId]
+      ? propInput.neighborhoodId
+      : 'dangsan';
+
+    const profileForThisProp = Object.assign({}, prof, {
+      targetDeposit: deposit,
+      targetRent: monthlyRent,
+      monthlyRent,
+    });
+    const payroll = calculatePayrollAndTax(profileForThisProp);
+    const eligibility = evaluateEligibility(profileForThisProp, payroll);
+    const commute = recommendNeighborhoodsAndPersonas(profileForThisProp, eligibility);
+
+    const usableSeed = Math.max(
+      0,
+      Math.max(0, safeNum(prof.seedMoney, 0)) - Math.max(0, safeNum(prof.emergencyReserve, 0))
+    );
+    const cofix = Math.max(0, safeNum(prof.cofix, 3.02));
+    const age = Math.max(0, safeNum(prof.age, 29));
+
+    // 매물 보증금·월세·자격에 맞는 최적 대출 트랙 자동 산정
+    let estimatedLoan = 0;
+    let loanRatePct = 0;
+    let loanTrackType = 'none';
+    let isHugCombinedLoan = false;
+    let loanTrackName = '자기자본 충당 (대출 미사용)';
+    const loanWarnings = [];
+    let hfGuaranteeFeeRef = 0;
+
+    const canBeotimmok =
+      eligibility.beotimmokStatus !== 'FAIL' && eligibility.beotimmokLimit > 0;
+    const canSeoul =
+      eligibility.seoulInterestStatus !== 'FAIL' && eligibility.seoulInterestLimit > 0;
+
+    if (deposit === 0) {
+      estimatedLoan = 0;
+      loanRatePct = 0;
+      loanTrackType = 'none';
+      isHugCombinedLoan = false;
+      loanTrackName = '보증금 없음 (무보증)';
+    } else if (monthlyRent > 0 && deposit <= 20000000) {
+      estimatedLoan = 0;
+      loanRatePct = 0;
+      loanTrackType = 'none';
+      isHugCombinedLoan = false;
+      loanTrackName = '자기자본 충당 (소액 월세 · 대출 미사용)';
+    } else if (
+      monthlyRent > 0 &&
+      deposit > 20000000 &&
+      deposit <= 65000000 &&
+      monthlyRent <= 700000 &&
+      canBeotimmok
+    ) {
+      estimatedLoan = Math.min(45000000, Math.floor(deposit * 0.7));
+      loanRatePct = 1.3;
+      loanTrackType = 'bosung_wolse';
+      isHugCombinedLoan = false;
+      loanTrackName = '청년전용 보증부월세대출 (#03 · LTV 70%, 연 1.3%)';
+      loanWarnings.push(
+        '청년전용 보증부월세대출(#03): 전용면적 60㎡ 이하·보증금 최대 4,500만 원(연 1.3%) + 월세 최대 1,200만 원(연 0~1.0%) 한도 적용 — 전용면적·임대인 요건 사전 확인 필수.'
+      );
+    } else if (canBeotimmok || canSeoul) {
+      const ansimMaxLoan = Math.floor(Math.max(0, deposit - monthlyRent * 24) * 0.8);
+      const bLoanEffective =
+        monthlyRent > 0 && !isCorpOrYouthPrivate
+          ? Math.min(eligibility.beotimmokLimit, ansimMaxLoan)
+          : eligibility.beotimmokLimit;
+      const bAnsimCapped =
+        monthlyRent > 0 && !isCorpOrYouthPrivate && bLoanEffective < eligibility.beotimmokLimit;
+
+      if (canBeotimmok && canSeoul) {
+        const bSelfNeed = Math.max(0, deposit - bLoanEffective);
+        if (
+          (bSelfNeed > usableSeed || bLoanEffective === 0) &&
+          eligibility.seoulInterestLimit > bLoanEffective
+        ) {
+          estimatedLoan = eligibility.seoulInterestLimit;
+          loanRatePct = eligibility.seoulInterestRate;
+          loanTrackType = 'seoul_interest';
+          isHugCombinedLoan = false;
+          loanTrackName = '서울시 청년 이자지원 (한도 우위 · HF 90%)';
+        } else if (bLoanEffective > 0) {
+          estimatedLoan = bLoanEffective;
+          loanRatePct = eligibility.beotimmokRate;
+          loanTrackType = 'beotimmok';
+          isHugCombinedLoan = !isCorpOrYouthPrivate;
+          loanTrackName = getBeotimmokTrackLabel(prof);
+          if (bAnsimCapped) {
+            loanWarnings.push(
+              '반전세 HUG 안심대출 결합 시 24개월 월세 총액 차감 상한을 반영했습니다(HF 보증 별도 가심사 가능).'
+            );
+          }
+        } else {
+          estimatedLoan = 0;
+          loanRatePct = 0;
+          loanTrackType = 'none';
+          isHugCombinedLoan = false;
+          loanTrackName = '자기자본 충당 (반전세 안심한도 미달)';
+          loanWarnings.push(
+            '반전세 24개월 월세 총액 차감 후 HUG 안심대출 결합 한도가 0원입니다(HF 보증 별도 가심사 또는 월세 조정 검토).'
+          );
+        }
+      } else if (canBeotimmok) {
+        if (bLoanEffective > 0) {
+          estimatedLoan = bLoanEffective;
+          loanRatePct = eligibility.beotimmokRate;
+          loanTrackType = 'beotimmok';
+          isHugCombinedLoan = !isCorpOrYouthPrivate;
+          loanTrackName = getBeotimmokTrackLabel(prof);
+          if (bAnsimCapped) {
+            loanWarnings.push(
+              '반전세 HUG 안심대출 결합 시 24개월 월세 총액 차감 상한을 반영했습니다(HF 보증 별도 가심사 가능).'
+            );
+          }
+        } else {
+          estimatedLoan = 0;
+          loanRatePct = 0;
+          loanTrackType = 'none';
+          isHugCombinedLoan = false;
+          loanTrackName = '자기자본 충당 (반전세 안심한도 미달)';
+          loanWarnings.push(
+            '반전세 24개월 월세 총액 차감 후 HUG 안심대출 결합 한도가 0원입니다(HF 보증 별도 가심사 또는 월세 조정 검토).'
+          );
+        }
+      } else {
+        estimatedLoan = eligibility.seoulInterestLimit;
+        loanRatePct = eligibility.seoulInterestRate;
+        loanTrackType = 'seoul_interest';
+        isHugCombinedLoan = false;
+        loanTrackName = '서울시 청년 임차보증금 이자지원 (HF 90%)';
+      }
+    } else if (prof.joinTiming === 'pre_hire') {
+      estimatedLoan = 0;
+      loanRatePct = 0;
+      loanTrackType = 'none';
+      isHugCombinedLoan = false;
+      loanTrackName = '자기자본 충당 (입사 전 무소득 · 시중대출 불가)';
+      loanWarnings.push(
+        '입사 전 무소득 상태에서는 시중은행·HF 전세대출 승인이 불가합니다 — P7 단기 브릿지 선행 후 1개월 만근 급여명세서를 확보해 재진입하세요.'
+      );
+    } else if (prof.isHouseholder !== false && deposit > usableSeed && deposit > 20000000) {
+      estimatedLoan = Math.min(200000000, Math.floor(deposit * 0.8));
+      loanRatePct = Number((cofix + 1.1).toFixed(2));
+      isHugCombinedLoan = false;
+      const isHfYouthSpecial =
+        age >= 19 &&
+        age <= 39 &&
+        eligibility.effectiveAnnualIncome <= 70000000 &&
+        deposit <= 700000000;
+      loanTrackType = isHfYouthSpecial ? 'bank_hf' : 'bank_general';
+      loanTrackName = isHfYouthSpecial
+        ? 'HF 무주택 청년 특례전세자금보증 (#50 · 추정)'
+        : '시중은행 일반 전세대출 (추정)';
+    }
+
+    // Step 0 재직 1개월 미만 / 1년 미만 / HF 참고 보증료 경고
+    if (prof.joinTiming === 'pre_hire' || prof.joinTiming === '2026_under_1m') {
+      loanWarnings.push(
+        '⚠️ [Step 0 · 재직 1개월 만근 전 대출 접수 불가] 온전한 1개월 만근 급여명세서(직인)·직장가입자 자격득실 확보 전에는 버팀목·서울시 이자지원·전세대출 즉시 접수 불가 — P7 단기 브릿지 선행 및 재직 1년 미만 2,000만 원 제한 돌파 가심사 필수.'
+      );
+    } else if (
+      (prof.joinTiming === '2026_hired_full' || prof.joinTiming === '2027_hired') &&
+      estimatedLoan > 20000000
+    ) {
+      loanWarnings.push(
+        '재직 1년 미만 가심사 필수: 반환채권양도 단독 시 대출한도가 2,000만 원 이하로 제한될 수 있으므로 HUG 안심대출/HF 보증 가심사로 전액 한도 사전 확정 필요(계약금 5% 선납·잔금 4~6주).'
+      );
+    }
+
+    if (loanTrackType === 'seoul_interest' && estimatedLoan > 0) {
+      hfGuaranteeFeeRef = floor10(estimatedLoan * 0.0004 * 2);
+      loanWarnings.push(
+        `서울시 이자지원(하나은행·HF 보증 90%): 버팀목·공공임대·자치구 이자지원과 중복 불가, 생애 1회·6개월 COFIX 변동금리. HUG 특약보증료는 0원이며 별도 HF 대출보증료(연 0.04~0.10%, 2년 약 ${hfGuaranteeFeeRef.toLocaleString('ko-KR')}원~ 비환급) 참고.`
+      );
+    } else if (loanTrackType === 'bank_hf' && estimatedLoan > 0) {
+      hfGuaranteeFeeRef = floor10(estimatedLoan * 0.0002 * 2);
+      loanWarnings.push(
+        `HF 무주택 청년 특례(#50): 대출상환 신용보증(보증료율 연 0.02%대, 2년 약 ${hfGuaranteeFeeRef.toLocaleString('ko-KR')}원)이며 보증금 반환보증이 아니므로 HUG 반환보증(#49) 또는 HF 전세지킴보증(#51) 별도 가입 필수.`
+      );
+    }
+
+    const hugDiscountEligible =
+      prof.isHouseholder !== false && eligibility.effectiveAnnualIncome <= 50000000;
+    const seoulRefundEligible = hugDiscountEligible && age >= 19 && age <= 39;
+
+    const safety = analyzePropertySafety({
+      baseYear: prof.baseYear,
+      propertyType,
+      officialPrice,
+      seniorMortgage,
+      otherSeniorDeposits,
+      vacantOrJuniorUnits,
+      deposit,
+      loanAmount: estimatedLoan,
+      days: 730,
+      monthlyRent,
+      isTrust,
+      isIllegal,
+      isGeunSaeng,
+      isRegisteredLandlord,
+      isCorpLandlord,
+      isHugCombinedLoan,
+      hugDiscountEligible,
+      seoulRefundEligible,
+      youthEligible50M: seoulRefundEligible,
+    });
+
+    // 레드플래그 & 현장 25항목(4점×25=100점) 채점
+    const validRedCodes = new Set(IMJANG_RED_FLAGS.map((r) => r.code));
+    const validQualityCodes = new Set(IMJANG_QUALITY_CHECKS.map((q) => q.code));
+    const redFlags = Array.from(
+      new Set((Array.isArray(propInput.redFlags) ? propInput.redFlags : []).filter((c) => validRedCodes.has(c)))
+    );
+    const qualityChecks = Array.from(
+      new Set((Array.isArray(propInput.qualityChecks) ? propInput.qualityChecks : []).filter((c) => validQualityCodes.has(c)))
+    );
+
+    const redFlagCount = redFlags.length;
+    const hasRightRedFlag = redFlags.includes('RF-01') || redFlags.includes('RF-02');
+    const physicalCheckedCount = qualityChecks.length;
+    const physicalScore100 = physicalCheckedCount * 4; // 0..100 (4의 배수 엄격 일치)
+
+    let physicalGrade = 'HOLD';
+    if (redFlagCount > 0 || physicalScore100 <= 64) physicalGrade = 'DROP';
+    else if (physicalScore100 >= 80) physicalGrade = 'PASS';
+
+    // 월 실질 주거비 및 초기 자금 과부족 산출
+    const monthlyInterest = Math.round((estimatedLoan * (loanRatePct / 100)) / 12);
+    const monthlyTaxRefund = Math.round(payroll.actualRentTotalRefund / 12);
+    const monthlyFeeAmortized = Math.round(safety.totalOutOfPocketFee / 24);
+    const grossMonthlyCashOut = monthlyInterest + monthlyRent + maintenanceFee;
+    const netMonthlyHousingCost = Math.max(
+      0,
+      grossMonthlyCashOut + monthlyFeeAmortized - monthlyTaxRefund
+    );
+    const requiredInitCash = Math.max(0, deposit - estimatedLoan) + safety.totalOutOfPocketFee + 600000;
+    const cashShortfall = Math.max(0, requiredInitCash - usableSeed);
+
+    if (cashShortfall >= 30000000) {
+      loanWarnings.push(
+        `초기 자금 부족 경고: 가용 종잣돈 대비 ${Math.round(cashShortfall / 10000).toLocaleString('ko-KR')}만 원 부족 — 보증금 하향·반전세 전환 또는 자금 조달 계획 보강 필수.`
+      );
+    }
+
+    // 100점 종합 스코어: 권리안전(35) + 가성비(25) + 현장품질(25) + 통근(15)
+    const safetyScore =
+      safety.verdict === 'REJECT' || hasRightRedFlag
+        ? 0
+        : safety.verdict === 'SAFE_PASS'
+        ? 35
+        : 24;
+    const rawCostScore = Math.max(
+      0,
+      Math.min(25, Math.round((25 * (1200000 - netMonthlyHousingCost)) / 800000))
+    );
+    const shortfallPenalty =
+      cashShortfall > 0
+        ? Math.min(
+            18,
+            cashShortfall <= 20000000
+              ? Math.ceil(cashShortfall / 5000000) * 2
+              : 8 + Math.ceil((cashShortfall - 20000000) / 10000000) * 2
+          )
+        : 0;
+    const costScore = Math.max(0, rawCostScore - shortfallPenalty);
+    const physicalScore = Math.round(physicalScore100 * 0.25);
+
+    const nbEntry =
+      commute.neighborhoods.find((n) => n.id === neighborhoodId) || commute.neighborhoods[0];
+    const ybdW = Math.max(0, Math.min(100, safeNum(prof.ybdWeightPct, 50))) / 100;
+    const gbdW = 1 - ybdW;
+    const wMin = nbEntry ? nbEntry.ybdMin * ybdW + nbEntry.gbdMin * gbdW : 20;
+    const wCong = nbEntry ? nbEntry.ybdCongestion * ybdW + nbEntry.gbdCongestion * gbdW : 3.0;
+    const wTrans = nbEntry ? nbEntry.ybdTransfers * ybdW + nbEntry.gbdTransfers * gbdW : 0.5;
+    const prio = prof.commutePriority || 'balanced';
+    const pureCommutePenalty =
+      prio === 'no_congestion'
+        ? wMin * 0.85 + wCong * 6.0 + wTrans * 5.0
+        : wMin * 1.0 + wCong * 2.2 + wTrans * 2.5;
+    const commuteScore = Math.max(
+      0,
+      Math.min(15, Math.round(15 - Math.max(0, pureCommutePenalty - 12) * 0.28))
+    );
+    const totalImjangScore = safetyScore + costScore + physicalScore + commuteScore;
+
+    const GRADE_LABELS = {
+      CONTRACT_FORBIDDEN: '계약 금지 (즉시 탈락)',
+      S_RECOMMEND: 'S등급 · 강력 추천',
+      A_GOOD: 'A등급 · 유력 후보',
+      B_HOLD: 'B등급 · 조건부 협상',
+      C_WEAK: '재검토 · 비추천',
+    };
+    const GRADE_RANK = { C_WEAK: 1, B_HOLD: 2, A_GOOD: 3, S_RECOMMEND: 4 };
+
+    const isDisqualified = safety.verdict === 'REJECT' || redFlagCount > 0;
+    let finalGrade = 'C_WEAK';
+    if (isDisqualified) {
+      finalGrade = 'CONTRACT_FORBIDDEN';
+    } else {
+      if (totalImjangScore >= 85 && physicalGrade === 'PASS') finalGrade = 'S_RECOMMEND';
+      else if (totalImjangScore >= 70 && physicalGrade !== 'DROP') finalGrade = 'A_GOOD';
+      else if (totalImjangScore >= 55 && physicalGrade !== 'DROP') finalGrade = 'B_HOLD';
+      else finalGrade = 'C_WEAK';
+
+      if (
+        (safety.verdict === 'CAUTION_PASS' || cashShortfall >= 30000000) &&
+        GRADE_RANK[finalGrade] > GRADE_RANK.A_GOOD
+      ) {
+        finalGrade = 'A_GOOD';
+      }
+      if (
+        (((prof.joinTiming === 'pre_hire' || prof.joinTiming === '2026_under_1m') &&
+          estimatedLoan > 0) ||
+          cashShortfall >= 50000000) &&
+        GRADE_RANK[finalGrade] > GRADE_RANK.B_HOLD
+      ) {
+        finalGrade = 'B_HOLD';
+      }
+    }
+    const finalGradeLabel = GRADE_LABELS[finalGrade];
+
+    return {
+      slotId: propInput.slotId || 'A',
+      nickname: propInput.nickname || '후보 매물',
+      neighborhoodId,
+      neighborhoodMeta: IMJANG_NEIGHBORHOOD_META[neighborhoodId],
+      locationMemo: propInput.locationMemo || '',
+      propertyType,
+      isTrust,
+      isIllegal,
+      isGeunSaeng,
+      deposit,
+      monthlyRent,
+      maintenanceFee,
+      officialPrice,
+      seniorMortgage,
+      otherSeniorDeposits,
+      vacantOrJuniorUnits,
+      safety,
+      estimatedLoan,
+      loanRatePct,
+      loanTrackType,
+      loanTrackName,
+      isHugCombinedLoan,
+      loanWarnings,
+      hfGuaranteeFeeRef,
+      monthlyInterest,
+      monthlyTaxRefund,
+      wastedRentCreditAnnual: payroll.wastedRentCredit,
+      monthlyFeeAmortized,
+      grossMonthlyCashOut,
+      netMonthlyHousingCost,
+      requiredInitCash,
+      usableSeed,
+      cashShortfall,
+      shortfallPenalty,
+      redFlags,
+      redFlagCount,
+      hasRightRedFlag,
+      qualityChecks,
+      physicalCheckedCount,
+      physicalScore100,
+      physicalGrade,
+      commuteWeightedMin: nbEntry ? nbEntry.weightedMin : 0,
+      commuteYbdMin: nbEntry ? nbEntry.ybdMin : 0,
+      commuteGbdMin: nbEntry ? nbEntry.gbdMin : 0,
+      scores: {
+        safetyScore,
+        costScore,
+        shortfallPenalty,
+        physicalScore,
+        commuteScore,
+        totalImjangScore,
+      },
+      totalImjangScore,
+      isDisqualified,
+      finalGrade,
+      finalGradeLabel,
+    };
+  }
+
+  function compareImjangProperties(properties, profileInput) {
+    const list = Array.isArray(properties) ? properties : [];
+    const evaluated = list.map((p, idx) => ({
+      evalRes: evaluateImjangProperty(p, profileInput),
+      origIndex: idx,
+    }));
+
+    evaluated.sort((a, b) => {
+      if (a.evalRes.isDisqualified !== b.evalRes.isDisqualified) {
+        return a.evalRes.isDisqualified ? 1 : -1;
+      }
+      const aDrop = a.evalRes.physicalGrade === 'DROP';
+      const bDrop = b.evalRes.physicalGrade === 'DROP';
+      if (aDrop !== bDrop) {
+        return aDrop ? 1 : -1;
+      }
+      if (b.evalRes.totalImjangScore !== a.evalRes.totalImjangScore) {
+        return b.evalRes.totalImjangScore - a.evalRes.totalImjangScore;
+      }
+      if (a.evalRes.netMonthlyHousingCost !== b.evalRes.netMonthlyHousingCost) {
+        return a.evalRes.netMonthlyHousingCost - b.evalRes.netMonthlyHousingCost;
+      }
+      if (a.evalRes.cashShortfall !== b.evalRes.cashShortfall) {
+        return a.evalRes.cashShortfall - b.evalRes.cashShortfall;
+      }
+      return a.origIndex - b.origIndex;
+    });
+
+    return evaluated.map((entry, i) => Object.assign({}, entry.evalRes, { rank: i + 1 }));
+  }
+
+  function buildBrowserImjangPrompt(propInput) {
+    propInput = propInput || {};
+    const meta =
+      IMJANG_NEIGHBORHOOD_META[propInput.neighborhoodId] || IMJANG_NEIGHBORHOOD_META.dangsan;
+    const label = propInput.nickname || `${meta.name} 후보 매물`;
+    const memo = propInput.locationMemo ? ` (${propInput.locationMemo})` : '';
+    const depMan = Math.round(Math.max(0, safeNum(propInput.deposit, 0)) / 10000);
+    const rentMan = Math.round(Math.max(0, safeNum(propInput.monthlyRent, 0)) / 10000);
+    const maintMan = Math.round(Math.max(0, safeNum(propInput.maintenanceFee, 0)) / 10000);
+    const pType = propInput.propertyType || 'villa';
+
+    let step3;
+    if (pType === 'officetel_base') {
+      step3 =
+        '③ 국세청 홈택스(https://www.hometax.go.kr)에서 오피스텔 기준시가를 조회해 기준시가 126% 통과 여부를 점검해줘.';
+    } else if (pType === 'officetel_kb' || pType === 'apartment') {
+      step3 =
+        '③ KB시세 하위평균가 및 국토부 실거래가(https://rt.molit.go.kr) 기준 KB시세 90% 담보인정 한도 통과 여부를 점검해줘.';
+    } else if (pType === 'dagagu') {
+      step3 =
+        '③ 부동산공시가격 알리미(https://www.realtyprice.kr) 개별단독주택 공시가격 126% 및 세움터(https://www.eais.go.kr) 다가구 가구수·선순위 80% 룰 통과 여부를 점검해줘.';
+    } else {
+      step3 =
+        '③ 부동산공시가격 알리미(https://www.realtyprice.kr) 기준 공시가격 126% 통과 여부를 점검해줘.';
+    }
+
+    const extraPortal =
+      pType === 'youth_private'
+        ? ' ④ 서울시 청년안심주택 SOCO(https://soco.seoul.go.kr/youth/main/main.do) 및 국토부 렌트홈(https://www.renthome.go.kr)에서 해당 단지의 공공/민간 구분과 HUG 의무 임대보증금보증 가입 이력을 함께 확인해줘.'
+        : '';
+
+    return `/browser "${label}${memo}" 온라인 가상 임장을 진행해줘. 조건: 보증금 ${depMan.toLocaleString('ko-KR')}만 원 / 월세 ${rentMan.toLocaleString('ko-KR')}만 원 / 관리비 ${maintMan.toLocaleString('ko-KR')}만 원, 권역: ${meta.name}(${meta.district}, ${meta.exits}). ① 카카오맵(https://map.kakao.com) 로드뷰로 역 출구→단지 경사도·밤길 가로등·유흥가/철길 소음 여부를 확인·캡처하고, ② 국토부 실거래가 공개시스템(https://rt.molit.go.kr)에서 최근 6개월 동일 동·유형 전월세 실거래가 시세를 대조하며, ${step3}${extraPortal} (※ 로봇 방지 CAPTCHA가 나타나면 우회하지 말고 멈춰서 사용자에게 알려줘.)`;
+  }
+
   return {
     CONSTANTS,
     PERSONA_FILES,
     COVERAGE_PROOF_META,
     POLICY_UNIVERSE_LEDGER,
+    IMJANG_RED_FLAGS,
+    IMJANG_QUALITY_CHECKS,
+    IMJANG_NEIGHBORHOOD_META,
+    IMJANG_SAMPLE_PRESETS,
     safeNum,
     floor10,
     calculatePayrollAndTax,
@@ -3859,5 +4554,8 @@
     recommendNeighborhoodsAndPersonas,
     summarizePolicyLedger,
     filterPolicyLedger,
+    evaluateImjangProperty,
+    compareImjangProperties,
+    buildBrowserImjangPrompt,
   };
 });

@@ -4,6 +4,9 @@
   const E = window.SweetHomeEngine;
   const PERSONA_FILES = E.PERSONA_FILES;
   const STORAGE_KEY = 'sweet_home_checklist_v1';
+  const IMJANG_STORAGE_KEY = 'sweet_home_imjang_v1';
+  let activeImjangSlot = 0;
+  let imjangHugTransferNotice = '';
 
   const PRESETS = {
     default: {
@@ -519,7 +522,10 @@
         : safety.verdict === 'CAUTION_PASS'
         ? '⚠️ 조건부 통과 — 아래 임대인·매물 유형 주의사항을 반드시 확인하세요'
         : '🚨 HUG 보증 거절 또는 고위험 물건 — 구조적 결함 확인 또는 계약 포기 권고';
-    $('hugVerdictBanner').innerHTML = `
+    const transferNoticeHtml = imjangHugTransferNotice
+      ? `<div class="alert alert-warn"><strong>${escapeHtml(imjangHugTransferNotice)}</strong></div>`
+      : '';
+    $('hugVerdictBanner').innerHTML = `${transferNoticeHtml}
       <div class="alert ${bannerClass}">
         <strong>${escapeHtml(bannerTitle)}</strong>
         ${safety.blockers.length ? '<ul>' + safety.blockers.map((b) => `<li>${escapeHtml(b)}</li>`).join('') + '</ul>' : ''}
@@ -751,6 +757,349 @@
 
     // Tab 5: Dynamic checklist
     renderChecklist(profile, payroll, eligibility, propInput, safety);
+
+    // Tab 7: Imjang scorecard & A/B/C comparison (live sync with profile/commute changes)
+    renderImjangTab(profile);
+  }
+
+  function cloneSampleImjangSlots() {
+    return E.IMJANG_SAMPLE_PRESETS.map((p) =>
+      Object.assign({}, p, {
+        redFlags: p.redFlags.slice(),
+        qualityChecks: p.qualityChecks.slice(),
+      })
+    );
+  }
+
+  function loadImjangSlots() {
+    const defaults = cloneSampleImjangSlots();
+    try {
+      const raw = JSON.parse(localStorage.getItem(IMJANG_STORAGE_KEY) || 'null');
+      if (
+        Array.isArray(raw) &&
+        raw.length === 3 &&
+        raw.every((s) => s && typeof s === 'object' && !Array.isArray(s))
+      ) {
+        return raw.map((s, idx) =>
+          Object.assign({}, defaults[idx], s, {
+            slotId: ['A', 'B', 'C'][idx],
+            isTrust: Boolean(s.isTrust),
+            isIllegal: Boolean(s.isIllegal),
+            isGeunSaeng: Boolean(s.isGeunSaeng),
+            isRegisteredLandlord: Boolean(s.isRegisteredLandlord),
+            isCorpLandlord: Boolean(s.isCorpLandlord),
+            redFlags: Array.isArray(s.redFlags)
+              ? s.redFlags.filter((x) => typeof x === 'string')
+              : [],
+            qualityChecks: Array.isArray(s.qualityChecks)
+              ? s.qualityChecks.filter((x) => typeof x === 'string')
+              : [],
+          })
+        );
+      }
+    } catch (_) {
+      // ignore storage errors
+    }
+    return defaults;
+  }
+
+  function saveImjangSlots(slots) {
+    try {
+      localStorage.setItem(IMJANG_STORAGE_KEY, JSON.stringify(slots));
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  function updateImjangOfficialLabel() {
+    const typeEl = $('imjPropType');
+    const labelEl = $('imjOfficialLabel');
+    if (!typeEl || !labelEl) return;
+    const t = typeEl.value;
+    if (t === 'apartment') {
+      labelEl.textContent = '아파트 KB시세 하위평균가 (만 원 · 90% 룰)';
+    } else if (t === 'officetel_kb') {
+      labelEl.textContent = '오피스텔 KB시세 하위평균가 (만 원 · 90% 룰)';
+    } else if (t === 'officetel_base') {
+      labelEl.textContent = '오피스텔 국세청 기준시가 (만 원 · 126% 룰)';
+    } else if (t === 'youth_private') {
+      labelEl.textContent = '청년안심주택 공시가격 / 평가액 기준 (만 원)';
+    } else {
+      labelEl.textContent = '공동·단독주택 공시가격 (만 원 · 126% 룰)';
+    }
+  }
+
+  function syncImjangFormFromSlot(slot) {
+    $('imjNickname').value = slot.nickname || '';
+    $('imjNeighborhood').value = slot.neighborhoodId || 'yeomchang';
+    $('imjLocationMemo').value = slot.locationMemo || '';
+    $('imjPropType').value = slot.propertyType || 'officetel_kb';
+    $('imjOfficialPrice').value = String(Math.round(E.safeNum(slot.officialPrice, 0) / 10000));
+    $('imjSeniorMortgage').value = String(Math.round(E.safeNum(slot.seniorMortgage, 0) / 10000));
+    $('imjOtherSenior').value = String(Math.round(E.safeNum(slot.otherSeniorDeposits, 0) / 10000));
+    $('imjVacantUnits').value = String(Math.max(0, Math.floor(E.safeNum(slot.vacantOrJuniorUnits, 0))));
+    $('imjDeposit').value = String(Math.round(E.safeNum(slot.deposit, 0) / 10000));
+    $('imjMonthlyRent').value = String(Math.round(E.safeNum(slot.monthlyRent, 0) / 10000));
+    $('imjMaintenanceFee').value = String(Math.round(E.safeNum(slot.maintenanceFee, 0) / 10000));
+    $('imjChkRegLandlord').checked = Boolean(slot.isRegisteredLandlord);
+    $('imjChkCorpLandlord').checked = Boolean(slot.isCorpLandlord);
+    $('imjChkTrust').checked = Boolean(slot.isTrust);
+    $('imjChkIllegal').checked = Boolean(slot.isIllegal);
+    $('imjChkGeunSaeng').checked = Boolean(slot.isGeunSaeng);
+    updateImjangOfficialLabel();
+  }
+
+  function readImjangFormIntoActiveSlot() {
+    const slots = loadImjangSlots();
+    const cur = slots[activeImjangSlot] || cloneSampleImjangSlots()[activeImjangSlot];
+    slots[activeImjangSlot] = Object.assign({}, cur, {
+      slotId: ['A', 'B', 'C'][activeImjangSlot],
+      nickname: $('imjNickname').value.trim() || `후보 매물 ${['A', 'B', 'C'][activeImjangSlot]}`,
+      neighborhoodId: $('imjNeighborhood').value,
+      locationMemo: $('imjLocationMemo').value.trim(),
+      propertyType: $('imjPropType').value,
+      officialPrice: Math.max(0, E.safeNum($('imjOfficialPrice').value, 0)) * 10000,
+      seniorMortgage: Math.max(0, E.safeNum($('imjSeniorMortgage').value, 0)) * 10000,
+      otherSeniorDeposits: Math.max(0, E.safeNum($('imjOtherSenior').value, 0)) * 10000,
+      vacantOrJuniorUnits: Math.max(0, Math.floor(E.safeNum($('imjVacantUnits').value, 0))),
+      deposit: Math.max(0, E.safeNum($('imjDeposit').value, 0)) * 10000,
+      monthlyRent: Math.max(0, E.safeNum($('imjMonthlyRent').value, 0)) * 10000,
+      maintenanceFee: Math.max(0, E.safeNum($('imjMaintenanceFee').value, 0)) * 10000,
+      isTrust: $('imjChkTrust').checked,
+      isIllegal: $('imjChkIllegal').checked,
+      isGeunSaeng: $('imjChkGeunSaeng').checked,
+      isRegisteredLandlord: $('imjChkRegLandlord').checked,
+      isCorpLandlord: $('imjChkCorpLandlord').checked,
+    });
+    saveImjangSlots(slots);
+    return slots;
+  }
+
+  function renderImjangTab(profileOverride) {
+    updateImjangOfficialLabel();
+    const profile = profileOverride || readProfileInput();
+    const slots = loadImjangSlots();
+    const activeSlot = slots[activeImjangSlot] || slots[0];
+    const ranked = E.compareImjangProperties(slots, profile);
+    const activeEval =
+      ranked.find((r) => r.slotId === activeSlot.slotId) ||
+      E.evaluateImjangProperty(activeSlot, profile);
+
+    document.querySelectorAll('.imjang-slot-btn').forEach((btn) => {
+      const idx = Number(btn.dataset.slot);
+      const isCur = idx === activeImjangSlot;
+      btn.classList.toggle('active', isCur);
+      btn.classList.toggle('btn-primary', isCur);
+    });
+
+    // Verdict banner
+    const vClass = activeEval.isDisqualified
+      ? 'alert-fail'
+      : activeEval.finalGrade === 'S_RECOMMEND' || activeEval.finalGrade === 'A_GOOD'
+      ? 'alert-pass'
+      : 'alert-warn';
+    const vIcon = activeEval.isDisqualified
+      ? '🚨'
+      : activeEval.finalGrade === 'S_RECOMMEND'
+      ? '🏆'
+      : activeEval.finalGrade === 'A_GOOD'
+      ? '✅'
+      : '⚠️';
+    const reasonParts = [];
+    if (activeEval.redFlagCount > 0) {
+      reasonParts.push(`즉시 탈락 레드플래그 ${activeEval.redFlagCount}건(${activeEval.redFlags.join(', ')})`);
+    }
+    if (activeEval.wastedRentCreditAnnual > 0 && activeEval.monthlyRent > 0) {
+      reasonParts.push(
+        `중기 90% 감면으로 월세 세액공제 연 ${fmtWon(activeEval.wastedRentCreditAnnual)} 소멸 반영`
+      );
+    }
+
+    const bannerListItems = []
+      .concat(
+        (activeEval.safety.blockers || []).map((b) => `<li>🚨 [HUG 차단] ${escapeHtml(b)}</li>`),
+        (activeEval.safety.warnings || []).map((w) => `<li>⚠️ [권리·보증 주의] ${escapeHtml(w)}</li>`),
+        (activeEval.loanWarnings || []).map((lw) => `<li>💡 [금융·자금 안내] ${escapeHtml(lw)}</li>`)
+      );
+
+    $('imjangVerdictBanner').innerHTML = `
+      <div class="alert ${vClass}">
+        <strong>${vIcon} [${escapeHtml(activeEval.slotId)}] ${escapeHtml(activeEval.nickname)} — ${escapeHtml(activeEval.finalGradeLabel)} (종합 ${escapeHtml(activeEval.totalImjangScore)}점 / 100점)</strong><br>
+        <span>${escapeHtml(activeEval.neighborhoodMeta.name)} (${escapeHtml(activeEval.neighborhoodMeta.exits)}) · 자치구 혜택: ${escapeHtml(activeEval.neighborhoodMeta.bonus)}</span>
+        ${reasonParts.length ? '<br><small>핵심 판정 근거: ' + escapeHtml(reasonParts.join(' · ')) + '</small>' : ''}
+        ${bannerListItems.length ? '<ul style="margin:8px 0 0;padding-left:20px;">' + bannerListItems.join('') + '</ul>' : ''}
+      </div>`;
+
+    const kpiHugValue =
+      activeEval.safety.verdict === 'REJECT'
+        ? `거절 · ${fmtMan(activeEval.safety.maxSafeDeposit)}`
+        : activeEval.hasRightRedFlag
+        ? '권리·계약 결격'
+        : `${activeEval.safety.verdict === 'SAFE_PASS' ? '통과' : '조건부'} · ${fmtMan(activeEval.safety.maxSafeDeposit)}`;
+
+    const kpiHugSub =
+      activeEval.hasRightRedFlag && activeEval.safety.verdict !== 'REJECT'
+        ? `RF-01/RF-02 결격(안전 0/35) · 126% 참고 ${fmtMan(activeEval.safety.maxSafeDeposit)}`
+        : `부채비율 ${activeEval.safety.debtRatioPct.toFixed(1)}% · 실부담 보증료 ${fmtWon(activeEval.safety.totalOutOfPocketFee)}`;
+
+    const kpiSeedSub =
+      activeEval.cashShortfall > 0
+        ? `가용 종잣돈 대비 ${fmtMan(activeEval.cashShortfall)} 부족`
+        : `가용 종잣돈(${fmtMan(activeEval.usableSeed)}) 이내 충족`;
+
+    $('imjangKpiStrip').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">HUG 권리 판정 · 최대 안전 보증금</div>
+        <div class="kpi-value">${escapeHtml(kpiHugValue)}</div>
+        <div class="kpi-sub">${escapeHtml(kpiHugSub)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">월 실질 총 주거비 (이자·월세·관리비+보증료/24−세액환급)</div>
+        <div class="kpi-value">${escapeHtml(fmtWon(activeEval.netMonthlyHousingCost))}</div>
+        <div class="kpi-sub">${escapeHtml(activeEval.loanTrackName)} (${escapeHtml(activeEval.loanRatePct.toFixed(2))}% · ${escapeHtml(fmtMan(activeEval.estimatedLoan))})</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">초기 필요 현금 (자기자본+보증료+이사 60만)</div>
+        <div class="kpi-value">${escapeHtml(fmtMan(activeEval.requiredInitCash))}</div>
+        <div class="kpi-sub">${escapeHtml(kpiSeedSub)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">P10 현장 품질 (CK-01~25)</div>
+        <div class="kpi-value">${escapeHtml(activeEval.physicalScore100)}점 (${escapeHtml(activeEval.physicalGrade)})</div>
+        <div class="kpi-sub">${escapeHtml(activeEval.physicalCheckedCount)} / 25항목 충족 · 여의도 ${escapeHtml(activeEval.commuteYbdMin)}분 / 선릉 ${escapeHtml(activeEval.commuteGbdMin)}분</div>
+      </div>`;
+
+    $('imjangBreakdownBox').innerHTML = `
+      <div class="score-pills">
+        <span class="badge badge-info">권리안전 ${escapeHtml(activeEval.scores.safetyScore)}/35</span>
+        <span class="badge badge-info">가성비·실부담 ${escapeHtml(activeEval.scores.costScore)}/25</span>
+        <span class="badge badge-info">현장품질 ${escapeHtml(activeEval.scores.physicalScore)}/25</span>
+        <span class="badge badge-info">여의도×선릉 통근 ${escapeHtml(activeEval.scores.commuteScore)}/15</span>
+        <span class="badge badge-tier">월 현금지출 ${escapeHtml(fmtWon(activeEval.grossMonthlyCashOut))} · 보증료/24 +${escapeHtml(fmtWon(activeEval.monthlyFeeAmortized))} · 월세환급 -${escapeHtml(fmtWon(activeEval.monthlyTaxRefund))}</span>
+      </div>`;
+
+    // Red Flags checkboxes
+    const rfWrap = $('imjangRedFlagsList');
+    rfWrap.innerHTML = '';
+    const rfSet = new Set(activeSlot.redFlags || []);
+    E.IMJANG_RED_FLAGS.forEach((rf) => {
+      const checked = rfSet.has(rf.code);
+      const label = document.createElement('label');
+      label.className = 'redflag-item' + (checked ? ' triggered' : '');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = checked;
+      cb.addEventListener('change', () => {
+        const latest = loadImjangSlots();
+        const cur = latest[activeImjangSlot];
+        const set = new Set(cur.redFlags || []);
+        if (cb.checked) set.add(rf.code);
+        else set.delete(rf.code);
+        cur.redFlags = Array.from(set);
+        saveImjangSlots(latest);
+        renderImjangTab();
+      });
+      const span = document.createElement('span');
+      span.innerHTML = `<strong>${escapeHtml(rf.code)} [${escapeHtml(rf.tag)}]</strong> ${escapeHtml(rf.label)}`;
+      label.appendChild(cb);
+      label.appendChild(span);
+      rfWrap.appendChild(label);
+    });
+
+    // 25 Quality checks grouped by 10 P10 domains
+    const qWrap = $('imjangQualityChecksList');
+    qWrap.innerHTML = '';
+    const qSet = new Set(activeSlot.qualityChecks || []);
+    let lastGroup = '';
+    E.IMJANG_QUALITY_CHECKS.forEach((qc) => {
+      if (qc.group !== lastGroup) {
+        lastGroup = qc.group;
+        const h = document.createElement('div');
+        h.className = 'imjang-group-title';
+        h.textContent = `■ ${qc.group}`;
+        qWrap.appendChild(h);
+      }
+      const checked = qSet.has(qc.code);
+      const label = document.createElement('label');
+      label.className = 'quality-item' + (checked ? ' checked' : '');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = checked;
+      cb.addEventListener('change', () => {
+        const latest = loadImjangSlots();
+        const cur = latest[activeImjangSlot];
+        const set = new Set(cur.qualityChecks || []);
+        if (cb.checked) set.add(qc.code);
+        else set.delete(qc.code);
+        cur.qualityChecks = Array.from(set);
+        saveImjangSlots(latest);
+        renderImjangTab();
+      });
+      const span = document.createElement('span');
+      span.innerHTML = `<strong>${escapeHtml(qc.code)}</strong> (+4점) ${escapeHtml(qc.label)}`;
+      label.appendChild(cb);
+      label.appendChild(span);
+      qWrap.appendChild(label);
+    });
+
+    // Comparison ranking table A vs B vs C
+    $('imjangCompareTableBody').innerHTML = ranked
+      .map((r) => {
+        const gradeBadge = r.isDisqualified
+          ? '<span class="badge badge-fail">계약 금지</span>'
+          : r.finalGrade === 'S_RECOMMEND'
+          ? '<span class="badge badge-pass">S · 강력 추천</span>'
+          : r.finalGrade === 'A_GOOD'
+          ? '<span class="badge badge-pass">A · 유력 후보</span>'
+          : r.finalGrade === 'B_HOLD'
+          ? '<span class="badge badge-warn">B · 조건부 협상</span>'
+          : '<span class="badge badge-fail">C · 비추천</span>';
+        const hugBadge =
+          r.safety.verdict === 'REJECT'
+            ? '<span class="badge badge-fail">HUG 거절</span>'
+            : r.hasRightRedFlag
+            ? '<span class="badge badge-fail">권리·계약 결격</span>'
+            : r.safety.verdict === 'SAFE_PASS'
+            ? '<span class="badge badge-pass">HUG 통과</span>'
+            : '<span class="badge badge-warn">HUG 조건부</span>';
+        const rfText =
+          r.redFlagCount > 0
+            ? `<br><span class="badge badge-fail">RF ${escapeHtml(r.redFlagCount)}건 (${escapeHtml(r.redFlags.join(','))})</span>`
+            : '<br><small>RF 0건</small>';
+        return `
+      <tr class="${r.isDisqualified ? 'tr-disabled' : ''}">
+        <td><strong>#${escapeHtml(r.rank)}</strong> (${escapeHtml(r.slotId)})</td>
+        <td><strong>${escapeHtml(r.nickname)}</strong><br><small>${escapeHtml(r.neighborhoodMeta.name)} · 보증금 ${escapeHtml(fmtMan(r.deposit))}${r.monthlyRent > 0 ? ' / 월세 ' + escapeHtml(fmtMan(r.monthlyRent)) : ''}</small></td>
+        <td>${gradeBadge}<br><strong>${escapeHtml(r.totalImjangScore)}점</strong> / 100</td>
+        <td>${hugBadge}${rfText}</td>
+        <td class="num"><strong>${escapeHtml(fmtWon(r.netMonthlyHousingCost))}</strong><br><small>이자 ${escapeHtml(fmtWon(r.monthlyInterest))} · 관리비 ${escapeHtml(fmtWon(r.maintenanceFee))}</small></td>
+        <td class="num">${r.cashShortfall > 0 ? `<span class="badge badge-fail">-${escapeHtml(fmtMan(r.cashShortfall))}</span>` : '<span class="badge badge-pass">충족</span>'}<br><small>필요 ${escapeHtml(fmtMan(r.requiredInitCash))}</small></td>
+        <td><strong>${escapeHtml(r.physicalScore100)}점 (${escapeHtml(r.physicalGrade)})</strong><br><small>가중 ${escapeHtml(r.commuteWeightedMin)}분 (여 ${escapeHtml(r.commuteYbdMin)}/선 ${escapeHtml(r.commuteGbdMin)})</small></td>
+      </tr>`;
+      })
+      .join('');
+
+    // /browser prompt & quick links
+    $('imjangBrowserPrompt').value = E.buildBrowserImjangPrompt(activeSlot);
+    const portals = [
+      { title: '카카오맵 (로드뷰·경사·거리)', url: 'https://map.kakao.com', sub: `${activeEval.neighborhoodMeta.exits} 로드뷰 점검` },
+      { title: '네이버지도 (거리뷰·편의시설)', url: 'https://map.naver.com', sub: '야간 귀갓길·상권·CCTV 확인' },
+      { title: '국토부 실거래가 공개시스템', url: 'https://rt.molit.go.kr', sub: '최근 6개월 전월세 실거래가 대조' },
+      { title: '부동산공시가격 알리미', url: 'https://www.realtyprice.kr', sub: '126% 룰 공시가격 원문 조회' },
+      { title: '국세청 홈택스', url: 'https://www.hometax.go.kr', sub: '오피스텔 기준시가 126% 조회·소득금액증명원' },
+      { title: '세움터 건축물대장', url: 'https://www.eais.go.kr', sub: '위반건축물·근생·호수 현황도 확인' },
+      { title: '대법원 인터넷등기소', url: 'https://www.iros.go.kr', sub: '말소사항 포함 등기부·신탁원부' },
+      { title: 'HUG 안심전세포털', url: 'https://www.khug.or.kr/jeonse/', sub: '반환보증·안심대출 한도 및 보증서 진위 조회' },
+      { title: '국토부 렌트홈', url: 'https://www.renthome.go.kr', sub: '등록임대사업자·의무보증 가입 여부 조회 (☎ 1670-8004)' },
+      { title: '서울시 1인가구 안심계약', url: 'https://1in.seoul.go.kr', sub: `${activeEval.neighborhoodMeta.district} 주거안심매니저 무료 동행 예약` },
+      { title: '서울주거포털 전세가격 상담', url: 'https://housing.seoul.go.kr', sub: '감정평가사 무료 시세 검증 (2영업일)' },
+    ];
+    $('imjangPortalLinks').innerHTML = portals
+      .map(
+        (p) =>
+          `<a class="portal-card" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(p.title)} ↗</strong><span>${escapeHtml(p.sub)}</span></a>`
+      )
+      .join('');
   }
 
   function renderLedgerTable() {
@@ -896,6 +1245,7 @@
   function applyPreset(name) {
     const p = PRESETS[name];
     if (!p) return;
+    imjangHugTransferNotice = '';
     Object.keys(p).forEach((key) => {
       const el = $(key);
       if (!el) return;
@@ -933,11 +1283,178 @@
       btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
     });
 
-    // Live inputs (Tab 1~4 only; exclude checklist & Tab 6 ledger filters)
+    // Live inputs (Tab 1~4 only; exclude checklist, Tab 6 ledger filters, Tab 7 imjang inputs)
     document.querySelectorAll('input, select').forEach((el) => {
-      if (el.closest('#dynamicChecklist') || el.closest('#tab-coverage')) return;
-      el.addEventListener('input', renderAll);
-      el.addEventListener('change', renderAll);
+      if (
+        el.closest('#dynamicChecklist') ||
+        el.closest('#tab-coverage') ||
+        el.closest('#tab-imjang')
+      ) {
+        return;
+      }
+      const onEdit = () => {
+        if (el.closest('#tab-hug')) {
+          imjangHugTransferNotice = '';
+        }
+        renderAll();
+      };
+      el.addEventListener('input', onEdit);
+      el.addEventListener('change', onEdit);
+    });
+
+    // Tab 7 Imjang slot switching & live edits
+    const initialSlots = loadImjangSlots();
+    syncImjangFormFromSlot(initialSlots[activeImjangSlot]);
+
+    document.querySelectorAll('.imjang-slot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeImjangSlot = Number(btn.dataset.slot) || 0;
+        const slots = loadImjangSlots();
+        syncImjangFormFromSlot(slots[activeImjangSlot]);
+        renderImjangTab();
+      });
+    });
+
+    [
+      'imjNickname',
+      'imjNeighborhood',
+      'imjLocationMemo',
+      'imjPropType',
+      'imjOfficialPrice',
+      'imjSeniorMortgage',
+      'imjOtherSenior',
+      'imjVacantUnits',
+      'imjDeposit',
+      'imjMonthlyRent',
+      'imjMaintenanceFee',
+      'imjChkRegLandlord',
+      'imjChkCorpLandlord',
+      'imjChkTrust',
+      'imjChkIllegal',
+      'imjChkGeunSaeng',
+    ].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        readImjangFormIntoActiveSlot();
+        renderImjangTab();
+      });
+      el.addEventListener('change', () => {
+        readImjangFormIntoActiveSlot();
+        renderImjangTab();
+      });
+    });
+
+    $('btnImjangLoadSamples').addEventListener('click', () => {
+      if (!window.confirm('매물 A·B·C 입력값을 검증 예시 3종(염창·영등포구청·신림)으로 덮어쓸까요?')) {
+        return;
+      }
+      const fresh = cloneSampleImjangSlots();
+      saveImjangSlots(fresh);
+      syncImjangFormFromSlot(fresh[activeImjangSlot]);
+      renderImjangTab();
+    });
+
+    $('btnImjangResetSlot').addEventListener('click', () => {
+      const letter = ['A', 'B', 'C'][activeImjangSlot];
+      if (!window.confirm(`현재 편집 중인 매물 ${letter}의 입력값과 체크항목을 초기화할까요?`)) {
+        return;
+      }
+      const slots = loadImjangSlots();
+      slots[activeImjangSlot] = {
+        slotId: letter,
+        nickname: `후보 매물 ${letter}`,
+        neighborhoodId: 'dangsan',
+        locationMemo: '',
+        propertyType: 'villa',
+        officialPrice: 150000000,
+        seniorMortgage: 0,
+        otherSeniorDeposits: 0,
+        vacantOrJuniorUnits: 0,
+        deposit: 180000000,
+        monthlyRent: 0,
+        maintenanceFee: 100000,
+        isTrust: false,
+        isIllegal: false,
+        isGeunSaeng: false,
+        isRegisteredLandlord: false,
+        isCorpLandlord: false,
+        redFlags: [],
+        qualityChecks: [],
+      };
+      saveImjangSlots(slots);
+      syncImjangFormFromSlot(slots[activeImjangSlot]);
+      renderImjangTab();
+    });
+
+    $('btnImjangPrint').addEventListener('click', () => window.print());
+
+    $('btnImjangSendToHug').addEventListener('click', () => {
+      const slots = readImjangFormIntoActiveSlot();
+      const cur = slots[activeImjangSlot];
+      const profile = readProfileInput();
+      const evalRes = E.evaluateImjangProperty(cur, profile);
+      $('propType').value = cur.propertyType;
+      $('propOfficialPrice').value = String(Math.round(cur.officialPrice / 10000));
+      $('propSeniorMortgage').value = String(Math.round(cur.seniorMortgage / 10000));
+      $('propOtherSenior').value = String(Math.round(cur.otherSeniorDeposits / 10000));
+      $('propVacantUnits').value = String(cur.vacantOrJuniorUnits);
+      $('propDeposit').value = String(Math.round(cur.deposit / 10000));
+      $('propLoanAmount').value = String(Math.round(evalRes.estimatedLoan / 10000));
+      $('propMonthlyRent').value = String(Math.round(cur.monthlyRent / 10000));
+      $('propDays').value = '730';
+      $('chkTrust').checked = Boolean(cur.isTrust);
+      $('chkIllegal').checked = Boolean(cur.isIllegal);
+      $('chkGeunSaeng').checked = Boolean(cur.isGeunSaeng);
+      $('chkRegLandlord').checked = Boolean(cur.isRegisteredLandlord);
+      $('chkCorpLandlord').checked = Boolean(cur.isCorpLandlord);
+
+      const curRedFlags = Array.isArray(cur.redFlags) ? cur.redFlags : [];
+      const hasRf0102 = curRedFlags.includes('RF-01') || curRedFlags.includes('RF-02');
+      const hasExplicitHazard = Boolean(cur.isTrust || cur.isIllegal || cur.isGeunSaeng);
+      imjangHugTransferNotice =
+        hasRf0102 && !hasExplicitHazard
+          ? '⚠️ 탭 7에서 권리·용도 레드플래그(RF-01/RF-02)가 체크된 매물입니다. 등기부·건축물대장 실물을 확인해 신탁·위반·근생 항목을 직접 점검하세요.'
+          : '';
+
+      renderAll();
+      const hugTabBtn = $('tab-btn-hug');
+      if (hugTabBtn) hugTabBtn.click();
+    });
+
+    const ORIG_COPY_LABEL = '/browser 명령어 복사';
+    let copyPromptTimer = null;
+    $('btnCopyBrowserPrompt').addEventListener('click', () => {
+      const promptEl = $('imjangBrowserPrompt');
+      const txt = promptEl.value;
+      const btn = $('btnCopyBrowserPrompt');
+      const showFeedback = (msg) => {
+        if (copyPromptTimer) clearTimeout(copyPromptTimer);
+        btn.textContent = msg;
+        copyPromptTimer = setTimeout(() => {
+          btn.textContent = ORIG_COPY_LABEL;
+          copyPromptTimer = null;
+        }, 1800);
+      };
+      const fallbackCopy = () => {
+        try {
+          promptEl.focus();
+          promptEl.select();
+          promptEl.setSelectionRange(0, txt.length);
+          const ok = document.execCommand('copy');
+          showFeedback(ok ? '복사 완료! 채팅창에 붙여넣으세요' : '복사 실패 — 텍스트를 직접 복사하세요');
+        } catch (_) {
+          showFeedback('복사 실패 — 텍스트를 직접 복사하세요');
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(txt)
+          .then(() => showFeedback('복사 완료! 채팅창에 붙여넣으세요'))
+          .catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
     });
 
     // Tab 6 ledger filters (fast isolated re-render)

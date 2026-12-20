@@ -876,7 +876,7 @@ test('여의도×선릉 9대 통근 조합 동점 역전 0건 및 핵심 권역 
 
 // 30. 페르소나 매칭 검증 (5,000만 초과 P9 1순위 & P2 제외, 3,600만 P2 포함, COFIX 동적 금리)
 test('페르소나 매칭: 연 5,000만 초과 P9 최우선·P2 제외, 3,600만 P2 포함, COFIX 동적 반영', () => {
-  assert.strictEqual(Object.keys(E.PERSONA_FILES).length, 9);
+  assert.strictEqual(Object.keys(E.PERSONA_FILES).length, 10);
 
   // 1) 연봉 5,400만(과세 5,160만 > 5,000만): P9 1위 & P2 미포함
   const highInput = {
@@ -1075,6 +1075,529 @@ test('COVERAGE_COMPLETENESS_PROOF.md 111건 1:1 ID·계층·수단·분류 일�
       assert.ok(fs.existsSync(absTarget), `Missing docLink file: ${absTarget}`);
     });
   });
+});
+
+// 35. 임장 30대 체크리스트 스키마 (RF-01~05 5항목 + CK-01~25 25항목×4점=100점) 검증
+test('P10 연동 임장 스키마: RF-01~05 (5건) + CK-01~25 (25건×4점=100점) 및 7대 권역 메타 정합성', () => {
+  assert.strictEqual(E.IMJANG_RED_FLAGS.length, 5);
+  assert.strictEqual(E.IMJANG_QUALITY_CHECKS.length, 25);
+  const totalPts = E.IMJANG_QUALITY_CHECKS.reduce((acc, q) => acc + q.points, 0);
+  assert.strictEqual(totalPts, 100);
+  assert.deepStrictEqual(
+    E.IMJANG_RED_FLAGS.map((r) => r.code),
+    ['RF-01', 'RF-02', 'RF-03', 'RF-04', 'RF-05']
+  );
+  assert.strictEqual(Object.keys(E.IMJANG_NEIGHBORHOOD_META).length, 7);
+  assert.ok(E.IMJANG_NEIGHBORHOOD_META.yeomchang.exits.includes('1·2번'));
+  assert.ok(E.IMJANG_NEIGHBORHOOD_META.yeongdeungpo_gucheong.exits.includes('포레나당산'));
+});
+
+// 36. evaluateImjangProperty: 예시 A 통과 (버팀목 2.6%·HUG 통과·S등급) 및 4점 배수 PASS/HOLD/DROP 분기
+test('evaluateImjangProperty: 예시 A(염창 1.8억) HUG 통과·S등급 및 4점 배수 PASS(80)/HOLD(76)/DROP(64) 경계', () => {
+  const sampleA = E.IMJANG_SAMPLE_PRESETS[0];
+  const resA = E.evaluateImjangProperty(sampleA, {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 45000000,
+    emergencyReserve: 2000000,
+  });
+  assert.strictEqual(resA.isDisqualified, false);
+  assert.strictEqual(resA.safety.verdict, 'SAFE_PASS');
+  assert.strictEqual(resA.estimatedLoan, 144000000);
+  assert.strictEqual(resA.loanRatePct, 2.6);
+  assert.strictEqual(resA.monthlyInterest, 312000);
+  assert.strictEqual(resA.physicalScore100, 92);
+  assert.strictEqual(resA.physicalGrade, 'PASS');
+  assert.strictEqual(resA.finalGrade, 'S_RECOMMEND');
+  assert.strictEqual(resA.cashShortfall, 0);
+
+  // 경계 테스트: 20개=80 PASS, 19개=76 HOLD, 16개=64 DROP
+  const all25 = E.IMJANG_QUALITY_CHECKS.map((q) => q.code);
+  assert.strictEqual(E.evaluateImjangProperty({ ...sampleA, qualityChecks: all25.slice(0, 20) }).physicalGrade, 'PASS');
+  assert.strictEqual(E.evaluateImjangProperty({ ...sampleA, qualityChecks: all25.slice(0, 19) }).physicalGrade, 'HOLD');
+  assert.strictEqual(E.evaluateImjangProperty({ ...sampleA, qualityChecks: all25.slice(0, 17) }).physicalGrade, 'HOLD');
+  assert.strictEqual(E.evaluateImjangProperty({ ...sampleA, qualityChecks: all25.slice(0, 16) }).physicalGrade, 'DROP');
+});
+
+// 37. 레드플래그 1건 또는 HUG REJECT 시 점수 무관 CONTRACT_FORBIDDEN 및 compareImjangProperties 최하위 격리
+test('레드플래그 1건 또는 HUG REJECT 시 CONTRACT_FORBIDDEN 강제 및 비교표 최하위 격리', () => {
+  const all25 = E.IMJANG_QUALITY_CHECKS.map((q) => q.code);
+  const perfectWithRedFlag = {
+    slotId: 'R',
+    nickname: '100점이지만 레드플래그 1건 매물',
+    neighborhoodId: 'dangsan',
+    propertyType: 'officetel_kb',
+    officialPrice: 250000000,
+    deposit: 180000000,
+    monthlyRent: 0,
+    maintenanceFee: 80000,
+    redFlags: ['RF-05'],
+    qualityChecks: all25,
+  };
+  const weakClean = {
+    slotId: 'W',
+    nickname: '점수 낮지만 안전한 매물',
+    neighborhoodId: 'sillim',
+    propertyType: 'villa',
+    officialPrice: 150000000,
+    deposit: 150000000,
+    monthlyRent: 0,
+    maintenanceFee: 100000,
+    redFlags: [],
+    qualityChecks: all25.slice(0, 17), // 68점 HOLD
+  };
+  const ranked = E.compareImjangProperties([perfectWithRedFlag, weakClean], {
+    baseYear: 2026,
+    annualSalary: 45000000,
+    seedMoney: 45000000,
+  });
+  assert.strictEqual(ranked[0].slotId, 'W', '정상 매물이 레드플래그 매물보다 반드시 상위 랭크');
+  assert.strictEqual(ranked[1].slotId, 'R');
+  assert.strictEqual(ranked[1].isDisqualified, true);
+  assert.strictEqual(ranked[1].finalGrade, 'CONTRACT_FORBIDDEN');
+
+  // 샘플 3종 비교: A(#1) > B(#2) > C(#3 CONTRACT_FORBIDDEN, 다가구 80% 초과 + RF-02)
+  const sampleRanked = E.compareImjangProperties(E.IMJANG_SAMPLE_PRESETS, {
+    baseYear: 2026,
+    annualSalary: 45000000,
+    seedMoney: 45000000,
+  });
+  assert.strictEqual(sampleRanked[0].slotId, 'A');
+  assert.strictEqual(sampleRanked[1].slotId, 'B');
+  assert.strictEqual(sampleRanked[2].slotId, 'C');
+  assert.strictEqual(sampleRanked[2].isDisqualified, true);
+  assert.strictEqual(sampleRanked[2].finalGrade, 'CONTRACT_FORBIDDEN');
+});
+
+// 38. 임장 매물 월세 세액공제 중기 90% 감면 결정세액 상한 연동 검증
+test('evaluateImjangProperty: 중기 90% 감면 하 반전세 월세 세액공제 실환급 및 소멸액 정확 반영', () => {
+  const propMonthly = {
+    slotId: 'M',
+    nickname: '관악 반전세',
+    neighborhoodId: 'sillim',
+    propertyType: 'villa',
+    officialPrice: 150000000,
+    deposit: 10000000,
+    monthlyRent: 600000,
+    maintenanceFee: 100000,
+    redFlags: [],
+    qualityChecks: E.IMJANG_QUALITY_CHECKS.slice(0, 20).map((q) => q.code),
+  };
+  const smeRes = E.evaluateImjangProperty(propMonthly, {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    subscriptionAnnual: 0,
+    companyType: 'sme_eligible',
+  });
+  const largeRes = E.evaluateImjangProperty(propMonthly, {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    subscriptionAnnual: 0,
+    companyType: 'large',
+  });
+  assert.ok(smeRes.wastedRentCreditAnnual > 900000, '중기 감면 시 월세 세액공제 소멸 발생');
+  assert.strictEqual(largeRes.wastedRentCreditAnnual, 0, '일반 과세 시 월세 세액공제 전액 환급');
+  assert.ok(smeRes.monthlyTaxRefund < largeRes.monthlyTaxRefund);
+});
+
+// 39. buildBrowserImjangPrompt 유형별 포털 분기·공식 URL·비문 없음·CAPTCHA 고지 검증
+test('buildBrowserImjangPrompt: /browser 접두사·유형별 공식 포털 분기·비문 없음·CAPTCHA 미우회 수칙', () => {
+  const base = E.IMJANG_SAMPLE_PRESETS[0]; // officetel_kb
+  const pKb = E.buildBrowserImjangPrompt(base);
+  assert.ok(pKb.startsWith('/browser '));
+  assert.ok(pKb.includes('https://map.kakao.com'));
+  assert.ok(pKb.includes('https://rt.molit.go.kr'));
+  assert.ok(pKb.includes('KB시세 90%'));
+  assert.ok(pKb.includes('CAPTCHA'));
+
+  const pBase = E.buildBrowserImjangPrompt({ ...base, propertyType: 'officetel_base' });
+  assert.ok(pBase.includes('https://www.hometax.go.kr'));
+  assert.ok(pBase.includes('기준시가 126%'));
+
+  const pVilla = E.buildBrowserImjangPrompt({ ...base, propertyType: 'villa' });
+  assert.ok(pVilla.includes('https://www.realtyprice.kr'));
+  assert.ok(pVilla.includes('공시가격 126%'));
+
+  const pDagagu = E.buildBrowserImjangPrompt({ ...base, propertyType: 'dagagu' });
+  assert.ok(pDagagu.includes('https://www.realtyprice.kr'));
+  assert.ok(pDagagu.includes('https://www.eais.go.kr'));
+  assert.ok(pDagagu.includes('80%'));
+
+  const pYouth = E.buildBrowserImjangPrompt({ ...base, propertyType: 'youth_private' });
+  assert.ok(pYouth.includes('https://soco.seoul.go.kr/youth/main/main.do'));
+  assert.ok(pYouth.includes('https://www.renthome.go.kr'));
+  assert.ok(!pYouth.includes('확인하고,'), 'youth_private 프롬프트 비문(쉼표 끊김) 제거 확인');
+});
+
+// 40. 임장 스키마·샘플 금지 패턴 0건 및 P10 파일 디스크 실존 검증
+test('임장 데이터 금지 패턴 0건 및 P10 문서 실존 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const serialized = JSON.stringify({
+    rf: E.IMJANG_RED_FLAGS,
+    qc: E.IMJANG_QUALITY_CHECKS,
+    nb: E.IMJANG_NEIGHBORHOOD_META,
+    samples: E.IMJANG_SAMPLE_PRESETS,
+    p10: E.PERSONA_FILES.P10,
+  });
+  ['vertexaisearch', 'grounding-api-redirect', '서울주택도시공사', 'http://'].forEach((bad) => {
+    assert.ok(!serialized.includes(bad), `Banned substring in imjang engine: ${bad}`);
+  });
+  assert.ok(fs.existsSync(path.resolve(__dirname, E.PERSONA_FILES.P10)), 'P10 file must exist');
+});
+
+// 41. [P0-1] 신탁·위반·근생 3종 전달 시 REJECT+CONTRACT_FORBIDDEN+safetyScore=0 & RF-01/RF-02 단독 체크 시 safetyScore=0
+test('[P0-1] 신탁·위반·근생 3종 연동 REJECT·safetyScore=0 및 RF-01/RF-02 단독 결격 정합화', () => {
+  const base = { ...E.IMJANG_SAMPLE_PRESETS[0], redFlags: [] };
+  const profile = { baseYear: 2026, age: 29, annualSalary: 45000000, seedMoney: 45000000 };
+
+  ['isTrust', 'isIllegal', 'isGeunSaeng'].forEach((flag) => {
+    const res = E.evaluateImjangProperty({ ...base, [flag]: true }, profile);
+    assert.strictEqual(res[flag], true, `${flag} returned on result`);
+    assert.strictEqual(res.safety.verdict, 'REJECT', `${flag} must trigger HUG REJECT`);
+    assert.strictEqual(res.scores.safetyScore, 0, `${flag} must force safetyScore=0`);
+    assert.strictEqual(res.isDisqualified, true);
+    assert.strictEqual(res.finalGrade, 'CONTRACT_FORBIDDEN');
+  });
+
+  ['RF-01', 'RF-02'].forEach((rf) => {
+    const res = E.evaluateImjangProperty({ ...base, redFlags: [rf] }, profile);
+    assert.strictEqual(res.safety.verdict, 'SAFE_PASS');
+    assert.strictEqual(res.hasRightRedFlag, true);
+    assert.strictEqual(res.scores.safetyScore, 0, `${rf} must force safetyScore=0`);
+    assert.strictEqual(res.isDisqualified, true);
+    assert.strictEqual(res.finalGrade, 'CONTRACT_FORBIDDEN');
+  });
+});
+
+// 42. [P0-3] 기본 프리셋(종잣돈 3,000만) Sample A(서울시 HF 90%)·Sample B(반전세)·youth_private(CAUTION_PASS S등급 차단)
+test('[P0-3] 기본 프리셋 Sample A(서울시 HF 90% SAFE_PASS·S등급) · Sample B(반전세 모순 해소) · youth_private(S등급 차단)', () => {
+  const defaultProf = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 30000000,
+    emergencyReserve: 2000000,
+  };
+  const resA = E.evaluateImjangProperty(E.IMJANG_SAMPLE_PRESETS[0], defaultProf);
+  assert.strictEqual(resA.loanTrackType, 'seoul_interest');
+  assert.strictEqual(resA.isHugCombinedLoan, false);
+  assert.strictEqual(resA.safety.verdict, 'SAFE_PASS');
+  assert.strictEqual(resA.safety.loanSpecialFee, 0);
+  assert.strictEqual(resA.scores.safetyScore, 35);
+  assert.strictEqual(resA.finalGrade, 'S_RECOMMEND');
+  assert.ok(resA.hfGuaranteeFeeRef > 0, '서울시 이자지원 HF 참고 보증료 산출');
+  assert.ok(resA.loanWarnings.some((w) => w.includes('HF 보증 90%')));
+
+  // Sample B: 종잣돈 3,000만(서울시 이자지원) 및 종잣돈 4,500만(버팀목 반전세 차감) 모두 자가모순 -11점 제거
+  const resB30 = E.evaluateImjangProperty(E.IMJANG_SAMPLE_PRESETS[1], defaultProf);
+  assert.strictEqual(resB30.safety.verdict, 'SAFE_PASS');
+  assert.strictEqual(resB30.scores.safetyScore, 35);
+
+  const resB45 = E.evaluateImjangProperty(E.IMJANG_SAMPLE_PRESETS[1], {
+    ...defaultProf,
+    seedMoney: 45000000,
+  });
+  assert.strictEqual(resB45.loanTrackType, 'beotimmok');
+  assert.strictEqual(resB45.safety.verdict, 'SAFE_PASS');
+  assert.strictEqual(resB45.scores.safetyScore, 35);
+  assert.ok(resB45.loanWarnings.some((w) => w.includes('24개월 월세 총액 차감')));
+
+  // youth_private: 법인+등록임대 경고 2건 이상 + CAUTION_PASS 시 총점 85+여도 S_RECOMMEND 차단(최대 A_GOOD)
+  const all25 = E.IMJANG_QUALITY_CHECKS.map((q) => q.code);
+  const resYouth = E.evaluateImjangProperty(
+    {
+      slotId: 'Y',
+      nickname: '청년안심주택 민간임대',
+      neighborhoodId: 'wangsimni',
+      propertyType: 'youth_private',
+      officialPrice: 200000000,
+      deposit: 100000000,
+      monthlyRent: 0,
+      maintenanceFee: 80000,
+      redFlags: [],
+      qualityChecks: all25,
+    },
+    { ...defaultProf, seedMoney: 45000000 }
+  );
+  assert.ok(resYouth.safety.warnings.length >= 2);
+  assert.strictEqual(resYouth.safety.verdict, 'CAUTION_PASS');
+  assert.ok(resYouth.totalImjangScore >= 85, '총점 85+ 구간에서 CAUTION_PASS 캡 검증');
+  assert.strictEqual(resYouth.finalGrade, 'A_GOOD');
+});
+
+// 43. [P0-3] pre_hire·2026_under_1m Step 0 경고·S등급 차단·시중대출 차단 & 동적 트랙 라벨
+test('[P0-3] pre_hire/1개월 미만 Step 0 경고·B_HOLD 제한·3.5억 시중대출 차단 및 동적 트랙 라벨', () => {
+  const sampleA = E.IMJANG_SAMPLE_PRESETS[0];
+  const profPre = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    joinTiming: 'pre_hire',
+    companyType: 'sme_eligible',
+    seedMoney: 45000000,
+  };
+  const resPreA = E.evaluateImjangProperty(sampleA, profPre);
+  assert.ok(resPreA.loanWarnings.length >= 1);
+  assert.ok(resPreA.loanWarnings.some((w) => w.includes('Step 0')));
+  assert.strictEqual(resPreA.finalGrade, 'B_HOLD');
+
+  const resUnder1mA = E.evaluateImjangProperty(sampleA, {
+    ...profPre,
+    joinTiming: '2026_under_1m',
+  });
+  assert.ok(resUnder1mA.loanWarnings.some((w) => w.includes('Step 0')));
+  assert.strictEqual(resUnder1mA.finalGrade, 'B_HOLD');
+
+  // pre_hire 보증금 3.5억(기금·서울시 초과): 시중은행 2억 자동 승인 차단
+  const resPre35 = E.evaluateImjangProperty(
+    { ...sampleA, officialPrice: 450000000, deposit: 350000000 },
+    profPre
+  );
+  assert.strictEqual(resPre35.estimatedLoan, 0);
+  assert.strictEqual(resPre35.loanTrackType, 'none');
+  assert.ok(resPre35.loanWarnings.some((w) => w.includes('Step 0')));
+
+  // 동적 라벨: large (+중기우대 미포함), midsize (+중견우대), 만 42세/9,000만 (HF 특례 미포함)
+  const resLarge = E.evaluateImjangProperty(sampleA, {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    companyType: 'large',
+    joinTiming: '2026_hired_full',
+    seedMoney: 45000000,
+  });
+  assert.ok(!resLarge.loanTrackName.includes('(+중기우대)'));
+  assert.strictEqual(resLarge.loanTrackName, '청년전용 버팀목 (기본)');
+
+  const resMid = E.evaluateImjangProperty(sampleA, {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    companyType: 'midsize',
+    joinTiming: '2026_hired_full',
+    seedMoney: 45000000,
+  });
+  assert.ok(resMid.loanTrackName.includes('(+중견우대)'));
+
+  const resAge42 = E.evaluateImjangProperty(
+    { ...sampleA, officialPrice: 300000000, deposit: 250000000 },
+    {
+      baseYear: 2026,
+      age: 42,
+      annualSalary: 90000000,
+      companyType: 'large',
+      joinTiming: 'over_1y',
+      seedMoney: 50000000,
+    }
+  );
+  assert.strictEqual(resAge42.loanTrackType, 'bank_general');
+  assert.ok(!resAge42.loanTrackName.includes('HF'));
+});
+
+// 44. [P0-3] 소액 월세 · #03 보증부월세대출 · 3,000만 1원 절벽 제거 · 대량 자금 부족 패널티/경고
+test('[P0-3] 소액월세(0원)·#03 보증부월세(1.3%)·3,000만 1원 절벽 제거·대량 자금부족 패널티(>8) 및 S등급 차단', () => {
+  const all25 = E.IMJANG_QUALITY_CHECKS.map((q) => q.code);
+  const baseProf = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    seedMoney: 30000000,
+    emergencyReserve: 2000000,
+  };
+
+  // 소액 월세 (보증금 <= 2,000만): 대출 0
+  const resSmallWolse = E.evaluateImjangProperty(
+    {
+      slotId: 'S',
+      neighborhoodId: 'sillim',
+      propertyType: 'villa',
+      officialPrice: 120000000,
+      deposit: 20000000,
+      monthlyRent: 550000,
+      maintenanceFee: 80000,
+      qualityChecks: all25,
+    },
+    baseProf
+  );
+  assert.strictEqual(resSmallWolse.estimatedLoan, 0);
+  assert.strictEqual(resSmallWolse.loanTrackType, 'none');
+
+  // #03 청년전용 보증부월세대출 (2,000만 < 보증금 <= 6,500만, 월세 <= 70만 -> LTV 70%, 최대 4,500만, 연 1.3%)
+  const resBosung = E.evaluateImjangProperty(
+    {
+      slotId: 'BW',
+      neighborhoodId: 'sillim',
+      propertyType: 'villa',
+      officialPrice: 120000000,
+      deposit: 60000000,
+      monthlyRent: 600000,
+      maintenanceFee: 80000,
+      qualityChecks: all25,
+    },
+    baseProf
+  );
+  assert.strictEqual(resBosung.loanTrackType, 'bosung_wolse');
+  assert.strictEqual(resBosung.estimatedLoan, 42000000);
+  assert.strictEqual(resBosung.loanRatePct, 1.3);
+  assert.strictEqual(resBosung.isHugCombinedLoan, false);
+
+  // 3,000만 1원 절벽 제거 (29,999,999 vs 30,000,000): 자기자본 충분 시 둘 다 0, 부족 시 연속(1원 차이)
+  const highIncRich = {
+    baseYear: 2026,
+    age: 32,
+    annualSalary: 65000000,
+    joinTiming: 'over_1y',
+    seedMoney: 50000000,
+    emergencyReserve: 2000000,
+  };
+  const r29Rich = E.evaluateImjangProperty(
+    { propertyType: 'villa', officialPrice: 150000000, deposit: 29999999, monthlyRent: 0 },
+    highIncRich
+  );
+  const r30Rich = E.evaluateImjangProperty(
+    { propertyType: 'villa', officialPrice: 150000000, deposit: 30000000, monthlyRent: 0 },
+    highIncRich
+  );
+  assert.strictEqual(r29Rich.estimatedLoan, 0);
+  assert.strictEqual(r30Rich.estimatedLoan, 0);
+
+  const highIncTight = { ...highIncRich, seedMoney: 20000000, emergencyReserve: 2000000 };
+  const r29Tight = E.evaluateImjangProperty(
+    { propertyType: 'villa', officialPrice: 150000000, deposit: 29999999, monthlyRent: 0 },
+    highIncTight
+  );
+  const r30Tight = E.evaluateImjangProperty(
+    { propertyType: 'villa', officialPrice: 150000000, deposit: 30000000, monthlyRent: 0 },
+    highIncTight
+  );
+  assert.ok(
+    Math.abs(r30Tight.estimatedLoan - r29Tight.estimatedLoan) <= 1,
+    '3,000만 경계 1원 절벽 없음 확인'
+  );
+
+  // 대량 자금 부족 (cashShortfall >= 3,000만 -> shortfallPenalty > 8, S_RECOMMEND 차단 & 경고)
+  const resShort = E.evaluateImjangProperty(
+    {
+      slotId: 'SH',
+      neighborhoodId: 'wangsimni',
+      propertyType: 'officetel_kb',
+      officialPrice: 350000000,
+      deposit: 280000000,
+      monthlyRent: 0,
+      maintenanceFee: 80000,
+      redFlags: [],
+      qualityChecks: all25,
+    },
+    {
+      baseYear: 2026,
+      age: 29,
+      annualSalary: 45000000,
+      seedMoney: 40000000,
+      emergencyReserve: 2000000,
+    }
+  );
+  assert.ok(resShort.cashShortfall >= 30000000);
+  assert.ok(resShort.shortfallPenalty > 8);
+  assert.notStrictEqual(resShort.finalGrade, 'S_RECOMMEND');
+  assert.ok(resShort.loanWarnings.some((w) => w.includes('초기 자금 부족 경고')));
+});
+
+// 45. [P0-4] compareImjangProperties에서 physicalGrade==='DROP'(64점) 매물 순위 역전 원천 차단
+test('[P0-4] compareImjangProperties: physicalGrade=DROP(64점) 매물이 PASS/HOLD보다 상위에 오르지 못하도록 차단', () => {
+  const all25 = E.IMJANG_QUALITY_CHECKS.map((q) => q.code);
+  const prof = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    seedMoney: 45000000,
+    emergencyReserve: 2000000,
+  };
+  // 총점은 높게 나오지만 현장품질 64점(DROP)인 매물
+  const dropHighScore = {
+    slotId: 'D',
+    nickname: '총점 높지만 64점 DROP 매물',
+    neighborhoodId: 'wangsimni',
+    propertyType: 'officetel_kb',
+    officialPrice: 220000000,
+    deposit: 120000000,
+    monthlyRent: 0,
+    maintenanceFee: 50000,
+    redFlags: [],
+    qualityChecks: all25.slice(0, 16), // 64점 DROP
+  };
+  // 총점은 다소 낮지만 현장품질 68점(HOLD)인 매물
+  const holdLowerScore = {
+    slotId: 'H',
+    nickname: '총점 낮지만 68점 HOLD 매물',
+    neighborhoodId: 'yeomchang',
+    propertyType: 'officetel_kb',
+    officialPrice: 220000000,
+    deposit: 180000000,
+    monthlyRent: 450000,
+    maintenanceFee: 150000,
+    redFlags: [],
+    qualityChecks: all25.slice(0, 17), // 68점 HOLD
+  };
+  const passClean = {
+    slotId: 'P',
+    nickname: '80점 PASS 매물',
+    neighborhoodId: 'yeongdeungpo_gucheong',
+    propertyType: 'officetel_kb',
+    officialPrice: 220000000,
+    deposit: 180000000,
+    monthlyRent: 300000,
+    maintenanceFee: 120000,
+    redFlags: [],
+    qualityChecks: all25.slice(0, 20), // 80점 PASS
+  };
+
+  const ranked = E.compareImjangProperties([dropHighScore, holdLowerScore, passClean], prof);
+  assert.strictEqual(ranked[2].slotId, 'D', 'DROP 매물은 PASS·HOLD 매물보다 반드시 하위 정렬');
+  assert.strictEqual(ranked[2].physicalGrade, 'DROP');
+  assert.ok(ranked[0].physicalGrade !== 'DROP' && ranked[1].physicalGrade !== 'DROP');
+});
+
+// 46. [P1-1] IMJANG_NEIGHBORHOOD_META 출구·자치구 단서 정합성 & commuteScore 비용 이중반영 제거
+test('[P1-1] 권역 출구·자치구 단서 교정 및 commuteScore 순수 통근 산출(low_cost 전환 시 선정릉 통근점수 불변)', () => {
+  const m = E.IMJANG_NEIGHBORHOOD_META;
+  assert.ok(m.sillim.exits.includes('1·2·7·8번'));
+  assert.ok(m.noryangjin.exits.includes('4·6번'));
+  assert.ok(m.yeongdeungpo_gucheong.bonus.includes('환산 9,500만↓'));
+  assert.ok(m.dangsan.bonus.includes('환산 9,500만↓'));
+  assert.ok(m.seonjeongneung.bonus.includes('중복 불가'));
+
+  const seonProp = {
+    slotId: 'G',
+    neighborhoodId: 'seonjeongneung',
+    propertyType: 'officetel_kb',
+    officialPrice: 260000000,
+    deposit: 180000000,
+    monthlyRent: 0,
+    maintenanceFee: 100000,
+    qualityChecks: E.IMJANG_QUALITY_CHECKS.slice(0, 20).map((q) => q.code),
+  };
+  const evalBal = E.evaluateImjangProperty(seonProp, {
+    ybdWeightPct: 50,
+    commutePriority: 'balanced',
+  });
+  const evalLowCost = E.evaluateImjangProperty(seonProp, {
+    ybdWeightPct: 50,
+    commutePriority: 'low_cost',
+  });
+  assert.strictEqual(
+    evalLowCost.scores.commuteScore,
+    evalBal.scores.commuteScore,
+    'low_cost 전환 시 선정릉 commuteScore 불변 (비용 이중반영 제거)'
+  );
+  assert.ok(evalBal.scores.commuteScore >= 10, '여의도 19분·선릉 6분 선정릉 순수 통근 점수 정상 산출');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
