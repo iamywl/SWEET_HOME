@@ -48,13 +48,14 @@
       </div>
     </section>
 
-    <!-- 5대 기능 탭 (WAI-ARIA) -->
+    <!-- 6대 기능 탭 (WAI-ARIA) -->
     <nav class="tabs" role="tablist" aria-label="시뮬레이터 분석 탭">
       <button type="button" class="tab-btn active" id="tab-btn-eligibility" role="tab" aria-selected="true" aria-controls="tab-eligibility" data-tab="tab-eligibility">1. 스펙 입력 · 10대 자격 보정</button>
       <button type="button" class="tab-btn" id="tab-btn-hug" role="tab" aria-selected="false" aria-controls="tab-hug" data-tab="tab-hug">2. 매물 권리분석 · HUG 126%/60%</button>
       <button type="button" class="tab-btn" id="tab-btn-compare" role="tab" aria-selected="false" aria-controls="tab-compare" data-tab="tab-compare">3. 전세·월세·사택 실부담 · 세금 비교</button>
       <button type="button" class="tab-btn" id="tab-btn-commute" role="tab" aria-selected="false" aria-controls="tab-commute" data-tab="tab-commute">4. 여의도×선릉 입지 · P1~P9 매칭</button>
       <button type="button" class="tab-btn" id="tab-btn-checklist" role="tab" aria-selected="false" aria-controls="tab-checklist" data-tab="tab-checklist">5. 계약 전 0% 보정 체크리스트 · 포털</button>
+      <button type="button" class="tab-btn" id="tab-btn-coverage" role="tab" aria-selected="false" aria-controls="tab-coverage" data-tab="tab-coverage">6. 전수 정책 100% 커버리지 증명 원장 (111건)</button>
     </nav>
 
     <!-- TAB 1: 스펙 입력 및 10대 자격 판정 -->
@@ -423,6 +424,7 @@
           <a class="portal-card" href="../personas/P8_전세사기방어_권리분석_보증법률실전형.md" target="_blank" rel="noopener noreferrer"><strong>P8 전세사기·권리분석 실전형</strong><span>126%/60%/다가구·보증사고 (신빙성 98점)</span></a>
           <a class="portal-card" href="../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md" target="_blank" rel="noopener noreferrer"><strong>P9 연봉인상·이직·결혼 미리내집형</strong><span>이직 손익·신혼·미리내집 (신빙성 99점)</span></a>
           <a class="portal-card" href="../personas/reviews/PERSONA_FRAMEWORK_REVIEW.md" target="_blank" rel="noopener noreferrer"><strong>PERSONA_FRAMEWORK_REVIEW.md</strong><span>9대 페르소나 MECE 감사 보고서</span></a>
+          <a class="portal-card" href="../personas/COVERAGE_COMPLETENESS_PROOF.md" target="_blank" rel="noopener noreferrer"><strong>COVERAGE_COMPLETENESS_PROOF.md</strong><span>전수 정책 100% 커버리지 완결성 증명서 · 111건 원장 (신빙성 99점)</span></a>
         </div>
 
         <h3>공식 정부 · 공공기관 확인 포털</h3>
@@ -447,6 +449,131 @@
           <a class="portal-card" href="https://www.sbcplan.or.kr" target="_blank" rel="noopener noreferrer"><strong>중진공 우대 저축공제</strong><span>중소기업 재직자 우대 저축공제 (기업 20%)</span></a>
           <a class="portal-card" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer"><strong>국세청 홈택스</strong><span>오피스텔 기준시가·중기 소득세 감면·소득금액증명원 (※ 미납국세 단독 열람은 개시일 전 세무서·지자체 방문 한정)</span></a>
           <a class="portal-card" href="https://www.nhis.or.kr" target="_blank" rel="noopener noreferrer"><strong>국민건강보험공단</strong><span>보수월액·건보료 납부확인서 조회</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 전수 정책 100% 커버리지 증명 원장 (111건) -->
+    <section id="tab-coverage" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-coverage">
+      <div class="card">
+        <h2>대한민국 청년 주거·금융·세제 정책 100% 커버리지 증명 원장 (2차 적대적 재감사 111건)</h2>
+        <div class="alert alert-pass">
+          <strong>검증 방법론 — 법치행정 30셀 완전 분할 × 2단계 포획-재포획(Capture-Recapture):</strong>
+          단순 웹 키워드 검색만으로는 100%를 보장할 수 없습니다. 대한민국 헌법(예산법률주의·조세법률주의·지방자치 조례주의)에 따라 모든 공공 혜택은 <strong>5대 법정 발행 계층(L1~L5) × 6대 정책 수단(I1~I6) = 30셀</strong>의 공식 원장에 등재되어야 집행됩니다. 1차 전수 감사(92건)에 대해 6대 적대적 페르소나(R1~R6)가 반증·재포획(+19건)하여 확정된 <strong>2차 공식 원장 범위(Ω<sub>pub</sub><sup>(2)</sup> = 111건)</strong> 내 적격·잠재 모수(69건)의 재현율을 <strong>100.00%(69/69)</strong>로 폐쇄했습니다.
+        </div>
+        <div id="coverageKpiStrip" class="kpi-strip"></div>
+      </div>
+
+      <div class="card">
+        <h2>5대 발행 계층 × 6대 정책 수단 (30셀) 완전 분할 매트릭스 — 셀 클릭 시 하단 원장 즉시 필터</h2>
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>발행 계층 (클릭 시 계층 필터)</th>
+                <th>I1 현물·공급</th>
+                <th>I2 융자·이자</th>
+                <th>I3 보증·환급</th>
+                <th>I4 현금·자산·교통</th>
+                <th>I5 조세·비과세</th>
+                <th>I6 법률·안전·인프라</th>
+                <th class="num">계층 합계</th>
+              </tr>
+            </thead>
+            <tbody id="coverageMatrixBody"></tbody>
+          </table>
+        </div>
+        <p class="footnote">
+          ※ 형식: <strong>총계 (S 기수록 / Δ 신규·보강 / E 법정 소거)</strong> · 회색 <code>0 (구조적 공셀)</code> 9개 셀은 조세법률주의·기관 법정 직무상 발행 권한 자체가 부재한 셀입니다(1차 오판했던 L4×I2·I4는 2차 재감사로 자치구 7건을 포획해 공셀 철회).
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>111건 전수 정책 마스터 원장 실시간 탐색 · 필터</h2>
+        <div class="ledger-filter-bar">
+          <div class="form-group">
+            <label for="ledgerLayer">발행 계층 (L1~L5)</label>
+            <select id="ledgerLayer">
+              <option value="ALL" selected>전체 계층 (111건)</option>
+              <option value="L1">L1 중앙부처·기금·3대세법 (48건)</option>
+              <option value="L2">L2 주거·서민 공기업·보증 (21건)</option>
+              <option value="L3">L3 서울특별시 (17건)</option>
+              <option value="L4">L4 8대 통근권 자치구 (17건)</option>
+              <option value="L5">L5 근로자·중기·장학기관 (8건)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ledgerInstrument">정책 수단 (I1~I6)</label>
+            <select id="ledgerInstrument">
+              <option value="ALL" selected>전체 수단</option>
+              <option value="I1">I1 현물·공급 (22건)</option>
+              <option value="I2">I2 융자·이자 (30건)</option>
+              <option value="I3">I3 보증·환급 (6건)</option>
+              <option value="I4">I4 현금·자산·교통 (28건)</option>
+              <option value="I5">I5 조세·비과세 (13건)</option>
+              <option value="I6">I6 법률·안전·인프라 (12건)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ledgerStatus">분류 상태 ([S]/[Δ]/[E])</label>
+            <select id="ledgerStatus">
+              <option value="ALL" selected>전체 분류 (111건)</option>
+              <option value="ELIGIBLE">적격·잠재 전체 [S]+[Δ] (69건)</option>
+              <option value="S">[S] 적격 기수록 (28건)</option>
+              <option value="DELTA">[Δ] 감사 신규·보강 전체 (41건)</option>
+              <option value="DELTA_NEW">[Δ-신규] 최초 발굴 (33건)</option>
+              <option value="DELTA_UP">[Δ-보강] P1~P9 편입 보강 (8건)</option>
+              <option value="E">[E] 법정 자격미달 명시적 소거 (42건)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ledgerTier">실행 티어 ([Δ] 41건)</label>
+            <select id="ledgerTier">
+              <option value="ALL" selected>전체 티어</option>
+              <option value="Tier 1">Tier 1: 즉시 실행·확정 이익 (8건)</option>
+              <option value="Tier 2">Tier 2: 조건부·추첨·자치구 (29건)</option>
+              <option value="Tier 3">Tier 3: 중장기 내집마련·매수 (4건)</option>
+            </select>
+          </div>
+          <div class="form-group ledger-search-group">
+            <label for="ledgerSearch">정책명·ID·법령·자치구 키워드 검색</label>
+            <input type="search" id="ledgerSearch" placeholder="예: 서민형 ISA, 전세지킴, 강남구, K-패스, #87, 소득초과" />
+          </div>
+          <div class="form-group ledger-reset-group">
+            <label for="btnResetLedgerFilter">&nbsp;</label>
+            <button type="button" class="btn" id="btnResetLedgerFilter">필터 초기화</button>
+          </div>
+        </div>
+
+        <div id="ledgerResultMeta" class="ledger-meta"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>계층 · 수단</th>
+                <th>공식 정책 · 상품 · 법령명</th>
+                <th>분류 · 티어</th>
+                <th>2026~2027 법정 기준 · 프로필 판정 / 소거 사유</th>
+                <th>공식 포털 · 수록 문서</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>정직한 3대 잔여 경계 (ε1 ~ ε3) 폐쇄 프로토콜 및 증명 문서 원문</h2>
+        <div id="coverageBoundariesGrid" class="boundaries-grid"></div>
+        <h3>증명 본문 및 6페르소나 독립 감사·신빙성 판정서</h3>
+        <div class="portal-grid">
+          <a class="portal-card" href="../personas/COVERAGE_COMPLETENESS_PROOF.md" target="_blank" rel="noopener noreferrer"><strong>COVERAGE_COMPLETENESS_PROOF.md</strong><span>5대 계층 × 6대 수단 111건 전수 커버리지 증명서 전문</span></a>
+          <a class="portal-card" href="../personas/reviews/PROOF/AUDIT_review_compliance.md" target="_blank" rel="noopener noreferrer"><strong>PROOF 검토 이행 감사 보고서</strong><span>R1~R6 transcript.jsonl 완독·독립성 감사 PASS</span></a>
+          <a class="portal-card" href="../personas/reviews/PROOF/CREDIBILITY_verdict.md" target="_blank" rel="noopener noreferrer"><strong>PROOF 신빙성 최종 판정서</strong><span>1차 57점 → 2차 재조사 후 99/100 (APPROVED_FOR_PUSH)</span></a>
+          <a class="portal-card" href="../personas/reviews/WEB/AUDIT_review_compliance.md" target="_blank" rel="noopener noreferrer"><strong>WEB 검토 이행 감사 보고서</strong><span>웹 시뮬레이터 R1~R6 전수 감사 PASS</span></a>
+          <a class="portal-card" href="../personas/reviews/WEB/CREDIBILITY_verdict.md" target="_blank" rel="noopener noreferrer"><strong>WEB 신빙성 최종 판정서</strong><span>웹 시뮬레이터 1차 71점 → 99/100 (APPROVED_FOR_PUSH)</span></a>
         </div>
       </div>
     </section>

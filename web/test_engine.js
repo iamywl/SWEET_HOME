@@ -912,4 +912,169 @@ test('페르소나 매칭: 연 5,000만 초과 P9 최우선·P2 제외, 3,600만
   assert.ok(!p3.reason.includes('2.47%'), 'P3 reason must not hardcode 2.47%');
 });
 
+// 31. 전수 정책 111건 원장 · 30셀 매트릭스 · 구조적 공셀 9개 · 41건 3티어 정확 일치 검증
+test('POLICY_UNIVERSE_LEDGER 111건 (S 28 / Δ 41[신규 33+보강 8] / E 42), 30셀·공셀 9개·티어 41건 정합성', () => {
+  const fs = require('fs');
+  const path = require('path');
+  assert.ok(fs && path);
+  assert.strictEqual(E.POLICY_UNIVERSE_LEDGER.length, 111);
+  const sum = E.summarizePolicyLedger();
+  assert.strictEqual(sum.totals.total, 111);
+  assert.strictEqual(sum.totals.S, 28);
+  assert.strictEqual(sum.totals.DELTA_NEW, 33);
+  assert.strictEqual(sum.totals.DELTA_UP, 8);
+  assert.strictEqual(sum.totals.DELTA, 41);
+  assert.strictEqual(sum.totals.E, 42);
+  assert.strictEqual(sum.totals.eligiblePool, 69);
+
+  // 계층별 합계
+  assert.strictEqual(sum.byLayer.L1.total, 48);
+  assert.strictEqual(sum.byLayer.L2.total, 21);
+  assert.strictEqual(sum.byLayer.L3.total, 17);
+  assert.strictEqual(sum.byLayer.L4.total, 17);
+  assert.strictEqual(sum.byLayer.L5.total, 8);
+
+  // 수단별 합계
+  assert.strictEqual(sum.byInstrument.I1.total, 22);
+  assert.strictEqual(sum.byInstrument.I2.total, 30);
+  assert.strictEqual(sum.byInstrument.I3.total, 6);
+  assert.strictEqual(sum.byInstrument.I4.total, 28);
+  assert.strictEqual(sum.byInstrument.I5.total, 13);
+  assert.strictEqual(sum.byInstrument.I6.total, 12);
+
+  // 구조적 공셀 9개 정확 일치
+  const zeroKeys = [];
+  ['L1', 'L2', 'L3', 'L4', 'L5'].forEach((l) => {
+    ['I1', 'I2', 'I3', 'I4', 'I5', 'I6'].forEach((i) => {
+      if (sum.matrix[l][i].total === 0) zeroKeys.push(`${l}:${i}`);
+    });
+  });
+  assert.strictEqual(zeroKeys.length, 9);
+  assert.deepStrictEqual(
+    zeroKeys.sort(),
+    Object.keys(E.COVERAGE_PROOF_META.structuralZeroReasons).sort()
+  );
+
+  // 41건 3티어(8 / 29 / 4) 검증
+  const tierCounts = { 'Tier 1': 0, 'Tier 2': 0, 'Tier 3': 0 };
+  E.POLICY_UNIVERSE_LEDGER.forEach((item, idx) => {
+    assert.strictEqual(item.num, idx + 1);
+    assert.strictEqual(item.id, `#${String(idx + 1).padStart(2, '0')}`);
+    if (item.status === 'DELTA_NEW' || item.status === 'DELTA_UP') {
+      assert.ok(tierCounts[item.tier] !== undefined, `${item.id} must have valid tier`);
+      tierCounts[item.tier] += 1;
+    } else {
+      assert.strictEqual(item.tier, null, `${item.id} non-DELTA must have null tier`);
+    }
+  });
+  assert.deepStrictEqual(tierCounts, { 'Tier 1': 8, 'Tier 2': 29, 'Tier 3': 4 });
+});
+
+// 32. filterPolicyLedger 위치 인자 및 옵션 객체 필터링·검색 정확성 검증
+test('filterPolicyLedger 위치 인자·객체 API · 계층·수단·분류·티어·한글 검색 검증', () => {
+  // 위치 인자: (layer, status, query, instrument)
+  const l4Delta = E.filterPolicyLedger('L4', 'DELTA', '');
+  assert.strictEqual(l4Delta.items.length, 15);
+  assert.strictEqual(l4Delta.summary.totals.DELTA, 15);
+
+  const l4I2 = E.filterPolicyLedger('L4', 'ALL', '', 'I2');
+  assert.strictEqual(l4I2.items.length, 3);
+  assert.deepStrictEqual(
+    l4I2.items.map((x) => x.id),
+    ['#87', '#88', '#89']
+  );
+
+  // 옵션 객체 API
+  const eligible = E.filterPolicyLedger({ status: 'ELIGIBLE' });
+  assert.strictEqual(eligible.items.length, 69);
+
+  const excluded = E.filterPolicyLedger({ status: 'E' });
+  assert.strictEqual(excluded.items.length, 42);
+
+  const t1 = E.filterPolicyLedger({ tier: 'Tier 1' });
+  assert.strictEqual(t1.items.length, 8);
+
+  // 키워드 검색
+  const isa = E.filterPolicyLedger({ query: '서민형 ISA' });
+  assert.ok(isa.items.some((x) => x.id === '#45'));
+
+  const hfGuard = E.filterPolicyLedger({ query: '전세지킴' });
+  assert.ok(hfGuard.items.some((x) => x.id === '#51'));
+
+  const gangnam = E.filterPolicyLedger({ query: '강남구' });
+  assert.ok(gangnam.items.some((x) => x.id === '#87'));
+  assert.ok(gangnam.items.some((x) => x.id === '#96'));
+
+  const byId = E.filterPolicyLedger({ query: '#87' });
+  assert.strictEqual(byId.items.length, 1);
+  assert.strictEqual(byId.items[0].id, '#87');
+});
+
+// 33. 금지 패턴(리다이렉트 URL, 구 SH 사명, http://) 0건 및 전수 https:// 포털 검증
+test('전수 원장·메타 금지 패턴(vertexaisearch·서울주택도시공사·http://) 0건 및 https:// 강제', () => {
+  const serialized = JSON.stringify({
+    meta: E.COVERAGE_PROOF_META,
+    ledger: E.POLICY_UNIVERSE_LEDGER,
+  });
+  ['vertexaisearch', 'grounding-api-redirect', '서울주택도시공사', 'http://'].forEach((bad) => {
+    assert.ok(!serialized.includes(bad), `Banned substring found in ledger/meta: ${bad}`);
+  });
+  E.POLICY_UNIVERSE_LEDGER.forEach((item) => {
+    assert.ok(
+      typeof item.portalUrl === 'string' && item.portalUrl.startsWith('https://'),
+      `${item.id} portalUrl must start with https://`
+    );
+  });
+});
+
+// 34. 디스크 COVERAGE_COMPLETENESS_PROOF.md 111건 1:1 동기화 및 상대 문서 링크 실존 검증
+test('COVERAGE_COMPLETENESS_PROOF.md 111건 1:1 ID·계층·수단·분류 일치 및 docLinks 실존 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const proofPath = path.resolve(__dirname, '../personas/COVERAGE_COMPLETENESS_PROOF.md');
+  const md = fs.readFileSync(proofPath, 'utf8');
+  const sec3 = md.split('## 제3장.')[1].split('## 제4장.')[0];
+  const layerHeaders = [
+    ['### 3-1.', 'L1'],
+    ['### 3-2.', 'L2'],
+    ['### 3-3.', 'L3'],
+    ['### 3-4.', 'L4'],
+    ['### 3-5.', 'L5'],
+  ];
+  let curLayer = null;
+  const parsed = [];
+  sec3.split('\n').forEach((line) => {
+    layerHeaders.forEach(([h, l]) => {
+      if (line.includes(h)) curLayer = l;
+    });
+    if (line.startsWith('| #')) {
+      const parts = line
+        .trim()
+        .replace(/^\||\|$/g, '')
+        .split('|')
+        .map((s) => s.trim());
+      const inst = 'I' + parts[1].match(/I_([1-6])/)[1];
+      const stRaw = parts[3].replace(/`/g, '').trim();
+      const stMap = { '[S]': 'S', '[E]': 'E', '[Δ-신규]': 'DELTA_NEW', '[Δ-보강]': 'DELTA_UP' };
+      parsed.push({ id: parts[0], layer: curLayer, instrument: inst, status: stMap[stRaw] });
+    }
+  });
+  assert.strictEqual(parsed.length, 111);
+  parsed.forEach((row, idx) => {
+    const item = E.POLICY_UNIVERSE_LEDGER[idx];
+    assert.strictEqual(item.id, row.id);
+    assert.strictEqual(item.layer, row.layer);
+    assert.strictEqual(item.instrument, row.instrument);
+    assert.strictEqual(item.status, row.status);
+    (item.docLinks || []).forEach((dl) => {
+      assert.ok(
+        !dl.href.includes('research/09_') && !dl.href.includes('research/10_'),
+        `${item.id} must not link to untracked research 09/10`
+      );
+      const absTarget = path.resolve(__dirname, dl.href);
+      assert.ok(fs.existsSync(absTarget), `Missing docLink file: ${absTarget}`);
+    });
+  });
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);

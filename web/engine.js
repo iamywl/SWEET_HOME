@@ -1637,9 +1637,2219 @@
     return { neighborhoods: ranked, personaRecs };
   }
 
+  /**
+   * 6. 대한민국 청년 주거·금융·세제 정책 전수 커버리지 완결성 증명 원장 (2차 적대적 재감사 111건)
+   * 원문: personas/COVERAGE_COMPLETENESS_PROOF.md (기준일 2026-12-20, 5대 계층 × 6대 수단 = 30셀)
+   */
+  const COVERAGE_PROOF_META = {
+    baseDate: '2026-12-20',
+    totalPolicies: 111,
+    counts: {
+      S: 28,
+      DELTA: 41,
+      DELTA_NEW: 33,
+      DELTA_UP: 8,
+      E: 42,
+      eligiblePool: 69,
+    },
+    pass1Total: 92,
+    pass1EligibleFound: 58,
+    structuralZeroCount: 9,
+    recall: {
+      personasP1P9Pct: 40.58,
+      repoBeforePct: 52.17,
+      pass1SoloPct: 84.06,
+      pass2ClosedPct: 100.0,
+    },
+    layers: {
+      L1: 'L1 중앙부처·기금·3대세법',
+      L2: 'L2 주거·서민 공기업·보증',
+      L3: 'L3 서울특별시',
+      L4: 'L4 8대 통근권 자치구',
+      L5: 'L5 근로자·중기·장학기관',
+    },
+    instruments: {
+      I1: 'I1 현물·공급',
+      I2: 'I2 융자·이자',
+      I3: 'I3 보증·환급',
+      I4: 'I4 현금·자산·교통',
+      I5: 'I5 조세·비과세',
+      I6: 'I6 법률·안전·인프라',
+    },
+    structuralZeroReasons: {
+      'L2:I4': '공기업 정관·고유업무 범위(현금 복지바우처 미발행)',
+      'L2:I5': '헌법 제59조 조세법률주의(세법 감면 국회 전속)',
+      'L2:I6': '공기업 정관·고유업무 범위(자치구 방범인프라 미발행)',
+      'L3:I5': '헌법 제59조 조세법률주의(지자체 독자 세법 감면 불가)',
+      'L4:I3': '기초자치단체 전세·반환보증 발행 권한 부재',
+      'L4:I5': '헌법 제59조 조세법률주의(기초지자체 세법 감면 불가)',
+      'L5:I1': '근로·장학 유관기관 법정 직무 범위(주택 현물공급 미수행)',
+      'L5:I3': '근로·장학 유관기관 법정 직무 범위(전세보증 발행 불가)',
+      'L5:I6': '근로·장학 유관기관 법정 직무 범위(주거 방범인프라 미수행)',
+    },
+    residualBoundaries: [
+      {
+        code: 'ε1',
+        title: '사내 비공개 복지 (기업 취업규칙·복리후생 내규)',
+        cause: '개별 중소기업의 사택·주택자금 저리대여·사내/공동근로복지기금·식대 분리 여부는 외부 공공 원장에 미등재',
+        protocol: '입사 첫 주 필수 행정 3문항(식대 분리·중소기업확인서/업종·취업규칙) → 수습 종료 3개월 후 협약·건의 3문항(사택/복지기금·우대저축공제·복지플랫폼) 2단계 HR 체크리스트로 폐쇄',
+      },
+      {
+        code: 'ε2',
+        title: '기준일(2026-12-20) 이후 하위 시행령·추경·신규 공고',
+        cause: '2026-12-02 국회 통과 세법 하위 시행령 세부기준, 2027 본예산(더드림집+ 관리비 월 8만)·8대 자치구 2027 정원·공고는 미래 사건',
+        protocol: 'SH·LH·청약홈 SMS/알림톡 + 서울주거포털·씽글벙글 서울·거주 구청 카카오톡 채널 Push 구독 + HUG 든든전세 격주 5분 점검 + 연 4회 시즌 캘린더로 폐쇄',
+      },
+      {
+        code: 'ε3',
+        title: '민간 시중·인터넷은행 한시 특판 및 카드 제휴 프로모션',
+        cause: '카카오·케이·토스·시중은행의 한시 가산금리 할인·보증료 대납 및 K-패스 제휴카드 할인은 수시 개폐',
+        protocol: '대출 실행 D-45 시점 은행연합회 소비자포털·금융비교 플랫폼 + 주거래·인터넷은행 3사 가심사 비교로 폐쇄',
+      },
+    ],
+  };
+
+  const POLICY_UNIVERSE_LEDGER = [
+    {
+      "id": "#01",
+      "num": 1,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "청년전용 버팀목전세자금 (+중소기업 우대 0.3%p)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "연소득 5,000만·순자산 3.45억 이하, 만 19~34세, 한도 1.5억(80%), 연 2.6%(2.9%-0.3%p) → 여유 통과",
+      "docLinks": [
+        {
+          "label": "P2",
+          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+        },
+        {
+          "label": "R01",
+          "href": "../research/01_전세대출.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#02",
+      "num": 2,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "버팀목전세자금 (일반형)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "연소득 5,000만·순자산 3.45억 이하, 만 34세 초과 후 후속 활용 가능 → 적격(후속)",
+      "docLinks": [
+        {
+          "label": "R01",
+          "href": "../research/01_전세대출.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#03",
+      "num": 3,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "청년전용 보증부월세대출",
+      "status": "DELTA_UP",
+      "statusLabel": "[Δ-보강]",
+      "tier": "Tier 2",
+      "detail": "연소득 5,000만·순자산 3.45억↓, 전용 60㎡↓·보증금 6,500만·월세 70만↓. 보증금 4,500만(연 1.3%, LTV 70%↓) + 월세 1,200만(연 0~1.0%, 합계 80%↓; 1년 미만 재직자 2,000만↓ 제한 가능) → 적격 (P1~P9 누락)",
+      "docLinks": [
+        {
+          "label": "R03",
+          "href": "../research/03_월세지원.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020701.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#04",
+      "num": 4,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "주거안정월세대출 (일반형 / 우대형 분기)",
+      "status": "DELTA_UP",
+      "statusLabel": "[Δ-보강]",
+      "tier": "Tier 2",
+      "detail": "2026 라이브 기준 최대 1,440만 원(월 60만×24개월). 우대형 사회초년생(연 4,000만↓)은 소거, 일반형(연 5,000만↓·연 1.8%)은 통과",
+      "docLinks": [
+        {
+          "label": "P4",
+          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020201.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#05",
+      "num": 5,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "중소기업취업청년 전월세보증금대출 (중기청 100%)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "폐지·통합: nhuf.molit.go.kr 개인상품 목록에서 공식 삭제. 청년버팀목 중기 우대(0.3%p)로 통합",
+      "docLinks": [
+        {
+          "label": "P2",
+          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+        },
+        {
+          "label": "R01",
+          "href": "../research/01_전세대출.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#06",
+      "num": 6,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "신혼부부전용 전세자금대출",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "생애요건(미혼): 혼인 7년 이내·결혼예정자 전용. 현재 프로필 소거 (향후 결혼 시 P9 전환)",
+      "docLinks": [
+        {
+          "label": "P9",
+          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+        },
+        {
+          "label": "R08",
+          "href": "../research/08_총비용_세금_생애시나리오.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#07",
+      "num": 7,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "신생아 특례 버팀목대출",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "생애요건(무자녀): 대출접수일 기준 2년 내 출산·입양 가구 전용. 현재 프로필 소거 (P9 연계)",
+      "docLinks": [
+        {
+          "label": "P9",
+          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+        },
+        {
+          "label": "R08",
+          "href": "../research/08_총비용_세금_생애시나리오.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#08",
+      "num": 8,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "주거취약계층 이주지원 버팀목전세자금",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "특수요건: 쪽방·고시원·반지하 등 비정상거처 3개월 이상 거주 후 공공·민간 이주 대상자 전용",
+      "docLinks": [],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#09",
+      "num": 9,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "전세피해 임차인 버팀목 3종 (신규·대환·최우선변제금)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "비상전용: 전세사기피해자 결정·임차권등기 피해 임차인 전용. 현재 비피해자 소거 (사고 시 P8 연계)",
+      "docLinks": [
+        {
+          "label": "P8",
+          "href": "../personas/P8_전세사기방어_권리분석_보증법률실전형.md"
+        },
+        {
+          "label": "R06",
+          "href": "../research/06_계약실무_대출심사.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#10",
+      "num": 10,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "갱신만료 임차인 지원 버팀목전세자금",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "특수요건: 계약갱신청구권 사용 후 만료·5% 초과 증액 갱신 임차인 전용. 신규 독립 해당 없음",
+      "docLinks": [],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#11",
+      "num": 11,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "뉴:홈 전용 버팀목 대출 (6년 분양전환)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "기한도과: nhuf.molit.go.kr 원문상 2026.8.25 이전 입주자모집공고 사업장 한정. 신규 청약자 소거",
+      "docLinks": [],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#12",
+      "num": 12,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "청년 주택드림 디딤돌 대출",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "미혼 연소득 7,000만 이하, 드림청약통장 1년·1,000만 납입 후 분양 당첨 연계(최대 3억·연 2%대) → 적격",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#13",
+      "num": 13,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "내집마련 디딤돌대출 (만 30세 단독세대주)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "연소득 6,000만(생애최초 7,000만)·순자산 5.11억 이하. 만 30세 미만 단독 제외 → 2027년 생일 만 30세 해금",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#14",
+      "num": 14,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "오피스텔구입자금대출",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "연령·실효제약 (2차 재분류): nhuf.molit.go.kr 라이브 원문 기준 일반 한도 7,000만 원(다자녀 7,500만)·연 3.1%, 전용 60㎡ 이하 · 매매가 1억 5,000만 원 이하 한정 + 만 30세 미만 단독 제외(2026.12 불가) & 서울 1.5억↓ 물량 사실상 부재 (#18과 동일 기준 소거)",
+      "docLinks": [],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#15",
+      "num": 15,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "신혼부부전용 구입자금 & 신혼희망타운 전용 대출",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "생애요건(미혼): 혼인 7년 이내 신혼부부·예비신혼부부·한부모 전용",
+      "docLinks": [
+        {
+          "label": "P9",
+          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#16",
+      "num": 16,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "신생아 특례 디딤돌대출",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "생애요건(무자녀): 2년 내 출산·입양 가구 전용 (출산 시 P9 연계)",
+      "docLinks": [
+        {
+          "label": "P9",
+          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+        },
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#17",
+      "num": 17,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "전세사기피해자 전용 디딤돌 대출",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "비상전용: 전세사기피해자의 피해주택 경락·신규 구입 전용",
+      "docLinks": [],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#18",
+      "num": 18,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "수익공유형 · 손익공유형 모기지",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "연령·실효제약: 만 30세 미만 단독세대주 제외(2026.12 현재 불가) 및 서울 6억 이하 아파트 물량 극소",
+      "docLinks": [],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#19",
+      "num": 19,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "뉴:홈 전용 디딤돌 대출 (토지임대부 분양주택)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "기한도과: nhuf.molit.go.kr 원문상 2026.8.25 이전 입주자모집공고 사업장 한정. 신규 청약자 소거",
+      "docLinks": [],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#20",
+      "num": 20,
+      "layer": "L1",
+      "instrument": "I2",
+      "name": "기타 기금 4종 (재해주택복구·부도임대 경락/퇴거·사업자대환)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "특수요건: 자연재해 피해자·부도공공임대 임차인·분양전 사업자대출 대환 대상자 전용",
+      "docLinks": [],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#21",
+      "num": 21,
+      "layer": "L1",
+      "instrument": "I1",
+      "name": "뉴:홈 공공분양 (청년 특별공급·나눔/선택/일반형)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "만 19~39세 미혼 무주택 청년, 소득 140% 이하 → 적격 (5년 내집마련 핵심)",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://www.applyhome.co.kr",
+      "portalLabel": "청약홈"
+    },
+    {
+      "id": "#22",
+      "num": 22,
+      "layer": "L1",
+      "instrument": "I1",
+      "name": "중소기업 장기근속자 주택 우선공급 (중기부 산학인)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "중소기업 5년 이상(동일기업 3년) 재직 무주택 근로자 민영·국민주택 특별공급 → 적격(장기트랙)",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "P9",
+          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+        }
+      ],
+      "portalUrl": "https://www.smes.go.kr/sanhakin",
+      "portalLabel": "중기부 산학인"
+    },
+    {
+      "id": "#23",
+      "num": 23,
+      "layer": "L1",
+      "instrument": "I1",
+      "name": "공공지원 민간임대주택 청년 특별공급",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "만 19~39세 미혼 무주택 청년, 본인 소득 140% 이하(2026 1인 5,338,708원), 시세 85% 이하 → 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.applyhome.co.kr",
+      "portalLabel": "청약홈"
+    },
+    {
+      "id": "#24",
+      "num": 24,
+      "layer": "L1",
+      "instrument": "I1",
+      "name": "민영주택 생애최초 1인가구 특별공급 (「주택공급에 관한 규칙」 §43)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 3",
+      "detail": "2차 신규: 미혼 1인가구 전용 60㎡ 이하, 소득 160% 이하(6,101,381원)(초과 시 부동산 자산 추첨), 소득세 통산 5년 납부(감면 0원 연도 포함) 충족 시 해금 → 조건부 적격(중장기 출구)",
+      "docLinks": [],
+      "portalUrl": "https://www.applyhome.co.kr",
+      "portalLabel": "청약홈"
+    },
+    {
+      "id": "#25",
+      "num": 25,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "청년 주택드림 청약통장 (가입 및 우대금리 4.5%)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "2026.11.30 확대 시행 연소득 7,000만 원 이하 가입 통과 (월 최대 100만 납입) → 적격",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0501/FP0501.jsp",
+      "portalLabel": "주택도시기금"
+    },
+    {
+      "id": "#26",
+      "num": 26,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "청년미래적금 (2026.06 출시, 중소기업 신규취업자 우대형 12%)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "3년 만기·월 최대 50만 납입·이자비과세. 일반형(총급여 6,000만↓·중위 200%↓) 정부기여금 6%(월 3만·3년 108만), 중소기업 신규취업자 우대형(동일 소득기준 충족 + 중기 신규취업·29개월 유지)은 12%(월 6만·3년 216만) → 적격(핵심)",
+      "docLinks": [
+        {
+          "label": "P1",
+          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+        },
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://www.kinfa.or.kr",
+      "portalLabel": "서민금융진흥원"
+    },
+    {
+      "id": "#27",
+      "num": 27,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "청년도약계좌",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "제도종료: 2025년 12월 신규 가입 종료 (#26 청년미래적금으로 전환)",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://www.kinfa.or.kr",
+      "portalLabel": "서민금융진흥원"
+    },
+    {
+      "id": "#28",
+      "num": 28,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "국토부 청년월세 지원사업 (2026 상시화 전환)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 2026년 계속사업(상시화) 전환, 월 20만×최장 24개월. 청년가구 중위 60% 이하(1,538,543원) & 원가구 중위 100% 이하(만 30세 미만·생계분리 미인정 시) 동시 충족 → 과세 355만으로 원천 초과",
+      "docLinks": [
+        {
+          "label": "P4",
+          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+        },
+        {
+          "label": "R03",
+          "href": "../research/03_월세지원.md"
+        }
+      ],
+      "portalUrl": "https://www.bokjiro.go.kr",
+      "portalLabel": "복지로"
+    },
+    {
+      "id": "#29",
+      "num": 29,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "국토부 주거급여 & 청년 주거급여 분리지급",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 기준 중위소득 48% 이하(2026 1인 1,230,834원) · 분리지급은 부모 수급자 전제",
+      "docLinks": [
+        {
+          "label": "P4",
+          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+        },
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://www.bokjiro.go.kr",
+      "portalLabel": "복지로"
+    },
+    {
+      "id": "#30",
+      "num": 30,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "보건복지부 청년내일저축계좌",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 2026년부터 중위 50~100% 신규 모집 중단, 중위 50% 이하(1,282,119원) 한정",
+      "docLinks": [
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://www.bokjiro.go.kr",
+      "portalLabel": "복지로"
+    },
+    {
+      "id": "#31",
+      "num": 31,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "고용부 국민취업지원제도 구직촉진수당 & 장병내일준비적금",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "신분불일치: 미취업 구직자·현역 군복무자 전용. 중소기업 정규직 재직자 소거",
+      "docLinks": [],
+      "portalUrl": "https://www.work24.go.kr",
+      "portalLabel": "고용24"
+    },
+    {
+      "id": "#32",
+      "num": 32,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "고용부 청년일자리도약장려금 (2026 비수도권 청년 인센티브 / 수도권 기업지원)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "지역불일치 (2차 신규): 2026년 수도권·비수도권 2트랙 전면 개편으로 구 유형Ⅱ(빈일자리 청년 480만)의 청년 본인 근속인센티브(480만~720만)는 비수도권 전용화. 서울/수도권 중소기업은 취업애로청년 채용 시 기업에만 720만 지원(청년 본인 직접 지원 없음)",
+      "docLinks": [],
+      "portalUrl": "https://www.work24.go.kr",
+      "portalLabel": "고용24"
+    },
+    {
+      "id": "#33",
+      "num": 33,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "국세청 근로장려금 (EITC, 「조세특례제한법」 §100의3)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과 (2차 신규): 2026년 단독가구 연 총소득 2,200만 원 미만(2027년 귀속 상향 추진안 2,600만 원 미만 적용 시에도 연 1,660만~1,900만 원 초과). 과세 4,260만/세전 4,500만으로 원천 초과",
+      "docLinks": [],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#34",
+      "num": 34,
+      "layer": "L1",
+      "instrument": "I4",
+      "name": "국토부 K-패스 (청년 30% 환급 + 2026 모두의 카드 정액패스)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 1",
+      "detail": "만 19~34세 30% 정률 vs 모두의 카드 수도권 청년 일반형 월 55,000원(1회 3,000원 미만 초과분 전액 환급)·플러스형 월 90,000원 중 매월 최적 자동적용 → 적격 (따릉이 미사용 시 전 구간 기후동행카드 동등 이상 우위!)",
+      "docLinks": [],
+      "portalUrl": "https://korea-pass.kr",
+      "portalLabel": "K-패스"
+    },
+    {
+      "id": "#35",
+      "num": 35,
+      "layer": "L1",
+      "instrument": "I3",
+      "name": "금융위 청년 주거지원 3종 세트 (2027.1 청년 전월세결합보증)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "2027.1 시행 예정 청년 전월세 보증·금융 패키지 → 적격(2027 시행)",
+      "docLinks": [
+        {
+          "label": "P2",
+          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+        },
+        {
+          "label": "R01",
+          "href": "../research/01_전세대출.md"
+        }
+      ],
+      "portalUrl": "https://www.khug.or.kr/jeonse/",
+      "portalLabel": "HUG 안심전세포털"
+    },
+    {
+      "id": "#36",
+      "num": 36,
+      "layer": "L1",
+      "instrument": "I6",
+      "name": "주택임대차분쟁조정위원회 (무료 상담·조정)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "소송 전 법정 무료 상담·저비용 조정(1644-5599/132). 단, 「주택임대차보호법」 §21 임의절차(임대인 거부 시 각하·14일 미수락 불성립) 한계 유의 → 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.hldcc.or.kr",
+      "portalLabel": "분쟁조정위원회"
+    },
+    {
+      "id": "#37",
+      "num": 37,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "중소기업 취업자 소득세 감면 90% (「조세특례제한법」 §30)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "2026-12-02 국회 본회의 통과: 일몰기한 2029년 12월 31일까지 3년 연장 확정! 청년(15~34세) 5년간 근로소득세 90% 감면(연 200만 한도). 금융·보험 등 제외 업종 확인 필수",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R03",
+          "href": "../research/03_월세지원.md"
+        },
+        {
+          "label": "R08",
+          "href": "../research/08_총비용_세금_생애시나리오.md"
+        }
+      ],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#38",
+      "num": 38,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "월세액 세액공제 17% (「조세특례제한법」 §95의2)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "2026-12-02 국회 본회의 통과: 2027.1.1 이후 지급분부터 연 한도 1,000만 → 1,400만 원 상향(17% 시 최대 238만 원) + 만 15~34세 청년 총급여 8,000만↓까지 2029.12.31까지 17% 우대 확정! (중기 90% 감면 시 결정세액 상한 주의)",
+      "docLinks": [
+        {
+          "label": "P3",
+          "href": "../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md"
+        },
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R03",
+          "href": "../research/03_월세지원.md"
+        },
+        {
+          "label": "R08",
+          "href": "../research/08_총비용_세금_생애시나리오.md"
+        }
+      ],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#39",
+      "num": 39,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "주택임차차입금 원리금상환액 소득공제 (「소득세법」 §52④)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "무주택 세대주·전용 85㎡ 이하, 원리금 상환액의 40%(청약저축 공제 합산 연 400만 한도) → 적격",
+      "docLinks": [
+        {
+          "label": "P2",
+          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+        },
+        {
+          "label": "R08",
+          "href": "../research/08_총비용_세금_생애시나리오.md"
+        }
+      ],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#40",
+      "num": 40,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "중소기업 사택 제공 & 회사 주택자금 대여 비과세 (「소득세법 시행령」 §17의4)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "중소기업 일반 종업원의 사택 이익 및 주택 구입·임차 자금 저리/무이자 대여 이익 근로소득 비과세 → 적격(회사제도)",
+      "docLinks": [
+        {
+          "label": "P7",
+          "href": "../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md"
+        },
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#41",
+      "num": 41,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "생애최초 주택 구입 취득세 감면 (「지방세특례제한법」 §36의3)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 3",
+      "detail": "2028.12.31까지, 소득 무관·12억↓ 주택: 본세 일반 200만 / 소형 비아파트(60㎡↓·수도권 6억↓) 300만 + 「지방세법」 §151①1호다목 지방교육세(10%) 비례감면 → 실질 최대 220만/330만 원 (추징 3요건·85㎡ 초과 농특세 0.2% 주의)",
+      "docLinks": [],
+      "portalUrl": "https://www.wetax.go.kr",
+      "portalLabel": "위택스"
+    },
+    {
+      "id": "#42",
+      "num": 42,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "출산·양육 주택 구입 취득세 감면 (「지방세특례제한법」 §36의5)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "생애요건(무자녀): 2024~2028 출산 부모 12억 이하 주택 최대 500만 원 감면. 현재 무자녀 소거",
+      "docLinks": [],
+      "portalUrl": "https://www.wetax.go.kr",
+      "portalLabel": "위택스"
+    },
+    {
+      "id": "#43",
+      "num": 43,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "주택청약종합저축 납입액 소득공제 (「조세특례제한법」 §87②)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 1",
+      "detail": "무주택 세대주·총급여 7,000만 원 이하, 연 납입 300만 한도의 40%(최대 120만 소득공제). 중기 90% 감면 5년간 실질 절세는 약 1.4만~15.4만 원(월세·전세공제 병행 시 0원) → 적격",
+      "docLinks": [
+        {
+          "label": "P7",
+          "href": "../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md"
+        }
+      ],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#44",
+      "num": 44,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "청년주택드림 청약통장 이자소득 비과세 (「조세특례제한법」 §87③)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 직전 과세기간 총급여 3,600만 원 이하 한정(이자 500만 비과세). (단, 입사 직전년도 무소득/3,600만 이하 해 가입 시 예외 적용)",
+      "docLinks": [
+        {
+          "label": "R08",
+          "href": "../research/08_총비용_세금_생애시나리오.md"
+        }
+      ],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#45",
+      "num": 45,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "서민형 ISA 개인종합자산관리계좌 비과세 특례 (「조세특례제한법」 §91의18)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 1",
+      "detail": "2차 신규: 직전 과세기간 총급여 5,000만 원 이하 근로자 비과세 한도 400만 원(일반형 200만의 2배) + 초과 순이익 9.9% 분리과세. 과세 4,260만/세전 4,500만 여유 통과 → 적격(즉시 실행)",
+      "docLinks": [],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#46",
+      "num": 46,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "청년형 장기집합투자증권저축(청년형 장기펀드, 「조세특례제한법」 §91의20)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "제도일몰 (2차 신규): 총급여 5,000만↓ 40% 소득공제였으나 2025년 12월 31일 최종 일몰(신규 가입 종료)",
+      "docLinks": [],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#47",
+      "num": 47,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "장기주택저당차입금 이자상환액 소득공제 (「소득세법」 §52⑤·⑥)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 3",
+      "detail": "취득 시 기준시가 6억 이하 주택·소유권이전등기일 3개월 이내 차입 주담대 이자 연 600만~최대 2,000만 원 소득공제(§52⑥ 통합한도 적용) → 적격(매수 시)",
+      "docLinks": [
+        {
+          "label": "R08",
+          "href": "../research/08_총비용_세금_생애시나리오.md"
+        }
+      ],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#48",
+      "num": 48,
+      "layer": "L1",
+      "instrument": "I5",
+      "name": "1세대 1주택 양도소득세 비과세 (「소득세법」 §89)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 3",
+      "detail": "실거래가 12억 원 이하 1세대 1주택 2년 보유(조정대상지역 취득 시 2년 거주) 양도차익 비과세 → 적격(장기 출구)",
+      "docLinks": [],
+      "portalUrl": "https://www.hometax.go.kr",
+      "portalLabel": "국세청 홈택스"
+    },
+    {
+      "id": "#49",
+      "num": 49,
+      "layer": "L2",
+      "instrument": "I3",
+      "name": "HUG 전세보증금반환보증 & 전세금안심대출보증",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "청년(연 5,000만↓) 보증료 60% 할인·결합형, 공시가 126%·선순위 60% 룰 적용 → 적격",
+      "docLinks": [
+        {
+          "label": "P2",
+          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+        },
+        {
+          "label": "P8",
+          "href": "../personas/P8_전세사기방어_권리분석_보증법률실전형.md"
+        },
+        {
+          "label": "R01",
+          "href": "../research/01_전세대출.md"
+        }
+      ],
+      "portalUrl": "https://www.khug.or.kr/jeonse/",
+      "portalLabel": "HUG 안심전세포털"
+    },
+    {
+      "id": "#50",
+      "num": 50,
+      "layer": "L2",
+      "instrument": "I3",
+      "name": "HF 무주택 청년 특례전세자금보증 (구 청년 맞춤형 전월세보증)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 1",
+      "detail": "2026.10 만 39세 이하 확대, 연소득 7,000만↓, 수도권 보증금 7억↓, 한도 2억(90%), 최저보증료율 연 0.02% 적용. ※ 대출상환 신용보증일 뿐 반환보증 아님(#51 또는 #49 별도 가입 필수!) → 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.hf.go.kr",
+      "portalLabel": "한국주택금융공사 HF"
+    },
+    {
+      "id": "#51",
+      "num": 51,
+      "layer": "L2",
+      "instrument": "I3",
+      "name": "HF 전세지킴보증 (전세보증금반환보증)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 1",
+      "detail": "2차 신규: HF 전세자금보증 이용(또는 동시 신청) 세대주 대상, 수도권 7억↓, LTV 90%↓(공시가 126% 룰 등), 보증료율 70%↓ 연 0.04% / 70~80% 연 0.11% / 80~90% 연 0.18%(#50 필수 짝꿍) → 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.hf.go.kr",
+      "portalLabel": "한국주택금융공사 HF"
+    },
+    {
+      "id": "#52",
+      "num": 52,
+      "layer": "L2",
+      "instrument": "I3",
+      "name": "SGI서울보증 전세대출보증 & 전세금보장신용보험",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "소득·무주택 요건 없음, 대출보증 최대 5억(보증비율 90%, 수도권·리스크 구간 80%), 반환보험 2025.4 인상 요율(아파트 연 0.229% · 비아파트 연 0.260%, LTV 할인/할증). ※ (선순위+보증금)÷산정가액 ≤ 100% 사전 확인 필수! → 적격",
+      "docLinks": [
+        {
+          "label": "P2",
+          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+        },
+        {
+          "label": "R01",
+          "href": "../research/01_전세대출.md"
+        }
+      ],
+      "portalUrl": "https://www.sgic.co.kr",
+      "portalLabel": "SGI서울보증"
+    },
+    {
+      "id": "#53",
+      "num": 53,
+      "layer": "L2",
+      "instrument": "I2",
+      "name": "HF 보금자리론 (아낌e·u-보금자리론)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "부부합산 연소득 7,000만 이하, 6억 이하 주택 장기 고정금리 주담대 → 적격(향후 매수)",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R04",
+          "href": "../research/04_내집마련.md"
+        }
+      ],
+      "portalUrl": "https://www.hf.go.kr",
+      "portalLabel": "한국주택금융공사 HF"
+    },
+    {
+      "id": "#54",
+      "num": 54,
+      "layer": "L2",
+      "instrument": "I2",
+      "name": "서민금융진흥원 햇살론 유스 (Youth)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과 (2차 신규): 만 19~34세 연소득 3,500만 원 이하 대학생·취준생·중기 1년 이하 사회초년생(최대 1,200만·연 4.0%). 과세 4,260만/세전 4,500만으로 초과",
+      "docLinks": [],
+      "portalUrl": "https://www.kinfa.or.kr",
+      "portalLabel": "서민금융진흥원"
+    },
+    {
+      "id": "#55",
+      "num": 55,
+      "layer": "L2",
+      "instrument": "I2",
+      "name": "서민금융진흥원 햇살론 일반보증 (2026 근로자햇살론+햇살론뱅크 통합)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득·신용 미달 (2차 신규): ① 연 3,500만↓(신용무관) 또는 ② 연 4,500만↓+개인신용평점 하위 20%(KCB 700↓/NICE 749↓), 최대 1,500만·연 10%↓. 정상신용 직장인 소거 (※ 신용하위 20% 해당 시 예외 가능; 햇살론 특례보증은 연 3,500만↓+하위 20%로 이중 초과)",
+      "docLinks": [],
+      "portalUrl": "https://www.kinfa.or.kr",
+      "portalLabel": "서민금융진흥원"
+    },
+    {
+      "id": "#56",
+      "num": 56,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "SH 서울주택도시개발공사 · LH 청년 매입임대주택",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "3순위 본인 소득 1인가구 120%(+20%p 가산) = 4,576,036원 이하, 총자산 2.51억↓, 시세 50%·최장 10년 → 여유 통과",
+      "docLinks": [
+        {
+          "label": "P1",
+          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+        },
+        {
+          "label": "R02",
+          "href": "../research/02_공공임대.md"
+        },
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://www.i-sh.co.kr",
+      "portalLabel": "SH 서울주택도시개발공사"
+    },
+    {
+      "id": "#57",
+      "num": 57,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "SH 서울주택도시개발공사 · LH 행복주택 (청년계층)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "본인 소득 1인가구 120%(4,576,036원) 이하, 총자산 2.51억↓, 최장 10년 → 여유 통과",
+      "docLinks": [
+        {
+          "label": "P1",
+          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+        },
+        {
+          "label": "R02",
+          "href": "../research/02_공공임대.md"
+        }
+      ],
+      "portalUrl": "https://www.i-sh.co.kr",
+      "portalLabel": "SH 서울주택도시개발공사"
+    },
+    {
+      "id": "#58",
+      "num": 58,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "LH · SH 서울주택도시개발공사 일자리연계형 지원주택 (중소기업 전용)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "중소기업 근로자 전용·우선공급, 소득 120%(4,576,036원)·총자산 3.45억↓ → 여유 통과",
+      "docLinks": [
+        {
+          "label": "P1",
+          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+        }
+      ],
+      "portalUrl": "https://apply.lh.or.kr",
+      "portalLabel": "LH 청약플러스"
+    },
+    {
+      "id": "#59",
+      "num": 59,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "SH 서울주택도시개발공사 · LH 청년 전세임대주택",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "3순위 미가산 100%(3,813,363원) 경계 통과(과세 355만·세전 375만), 최대 1.2억 지원 → 조건부 통과",
+      "docLinks": [
+        {
+          "label": "P4",
+          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+        },
+        {
+          "label": "R02",
+          "href": "../research/02_공공임대.md"
+        }
+      ],
+      "portalUrl": "https://www.i-sh.co.kr",
+      "portalLabel": "SH 서울주택도시개발공사"
+    },
+    {
+      "id": "#60",
+      "num": 60,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "LH · SH 서울주택도시개발공사 통합공공임대주택",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "기준 중위소득 150% 이하(1인가구 +20%p 가산 170% = 약 435.9만 적용) → 여유 통과",
+      "docLinks": [
+        {
+          "label": "P1",
+          "href": "../personas/P1_최저주거비_공공임대_중기전용주택형.md"
+        }
+      ],
+      "portalUrl": "https://apply.lh.or.kr",
+      "portalLabel": "LH 청약플러스"
+    },
+    {
+      "id": "#61",
+      "num": 61,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "LH · SH 서울주택도시개발공사 기숙사형 청년주택",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "3순위 만 19~39세 청년(본인 소득 100% 이하). LH 서울(영등포·강남 포함) 보증금 60만·시세 40% → 조건부 적격",
+      "docLinks": [
+        {
+          "label": "P7",
+          "href": "../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md"
+        },
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://apply.lh.or.kr",
+      "portalLabel": "LH 청약플러스"
+    },
+    {
+      "id": "#62",
+      "num": 62,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "HUG 든든전세주택",
+      "status": "DELTA_UP",
+      "statusLabel": "[Δ-보강]",
+      "tier": "Tier 2",
+      "detail": "소득·자산 기준 전혀 없음, 무주택세대구성원(단독세대주 필수), 무작위 추첨, 시세 90%↓ 전세·최장 8년(공공임대인 반환보증 불필요 / 로또 경쟁률·경락 구축 하자·잔금일정 유의) → 적격 (P1~P9 누락)",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://www.khug.or.kr/jeonse/",
+      "portalLabel": "HUG 안심전세포털"
+    },
+    {
+      "id": "#63",
+      "num": 63,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "LH 신축매입 든든전세주택",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "소득·자산 기준 없음, 무주택세대구성원, 시세 90%↓ 최장 8년. 단, 신생아·자녀 수 배점제라 미혼 1인은 당첨 열위(자격 통과)",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://apply.lh.or.kr",
+      "portalLabel": "LH 청약플러스"
+    },
+    {
+      "id": "#64",
+      "num": 64,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "LH 전세임대형 든든주택",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "생애요건: 1·2순위 신생아·다자녀·(예비)신혼부부 중심 공급. 미혼 1인 대상 외/사실상 배제",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://apply.lh.or.kr",
+      "portalLabel": "LH 청약플러스"
+    },
+    {
+      "id": "#65",
+      "num": 65,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "SH 서울주택도시개발공사 보증금지원형 장기안심주택 (청년 특공)",
+      "status": "DELTA_UP",
+      "statusLabel": "[Δ-보강]",
+      "tier": "Tier 2",
+      "detail": "보증금 4.9억↓, 1.5억 초과 40%(최대 7,000만) / 1.5억 이하 50%(최대 6,000만) 무이자·10년. ※ SH SGI 보증은 지원금만 보호·본인부담금 미보호(개인 SGI 별도·가계약 특약 필수) & 집주인 동의 난이도 유의 → 적격",
+      "docLinks": [
+        {
+          "label": "R02",
+          "href": "../research/02_공공임대.md"
+        },
+        {
+          "label": "P3",
+          "href": "../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md"
+        }
+      ],
+      "portalUrl": "https://www.i-sh.co.kr",
+      "portalLabel": "SH 서울주택도시개발공사"
+    },
+    {
+      "id": "#66",
+      "num": 66,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "SH 서울주택도시개발공사 특화형 매입임대주택 (청년형, 구 사회적주택)",
+      "status": "DELTA_UP",
+      "statusLabel": "[Δ-보강]",
+      "tier": "Tier 2",
+      "detail": "세대 소득 1인가구 120%(4,576,036원)·총자산 3.45억↓, 운영기관 평가 선정(전대차 보증금 대출 불가 주의) → 적격 (P1~P9 누락)",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://www.i-sh.co.kr",
+      "portalLabel": "SH 서울주택도시개발공사"
+    },
+    {
+      "id": "#67",
+      "num": 67,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "SH 서울주택도시개발공사 · LH 국민임대주택",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 2026 1인가구 70%+20%p 가산 = 90%(3,432,027원 이하)(50㎡ 미만 우선 70%=2,669,354원). 과세 355만/세전 375만 모두 초과",
+      "docLinks": [
+        {
+          "label": "P4",
+          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+        },
+        {
+          "label": "R02",
+          "href": "../research/02_공공임대.md"
+        }
+      ],
+      "portalUrl": "https://www.i-sh.co.kr",
+      "portalLabel": "SH 서울주택도시개발공사"
+    },
+    {
+      "id": "#68",
+      "num": 68,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "SH 서울주택도시개발공사 · LH 영구임대주택",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 생계·의료급여 수급자 및 1인가구 50%+20%p = 70%(2,669,354원 이하)(우선 90%=3,432,027원). 전면 초과",
+      "docLinks": [],
+      "portalUrl": "https://www.i-sh.co.kr",
+      "portalLabel": "SH 서울주택도시개발공사"
+    },
+    {
+      "id": "#69",
+      "num": 69,
+      "layer": "L2",
+      "instrument": "I1",
+      "name": "SH 서울주택도시개발공사 장기전세주택(시프트) & 미리내집(장기전세Ⅱ)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "생애요건(미혼): 미리내집은 신혼·예비신혼 전용, 일반 장기전세는 2~4인 대형·고가 전세 중심 (결혼 시 P9 연계)",
+      "docLinks": [
+        {
+          "label": "P9",
+          "href": "../personas/P9_연봉인상_이직퇴사_결혼미리내집_생애변수형.md"
+        },
+        {
+          "label": "R02",
+          "href": "../research/02_공공임대.md"
+        }
+      ],
+      "portalUrl": "https://www.i-sh.co.kr",
+      "portalLabel": "SH 서울주택도시개발공사"
+    },
+    {
+      "id": "#70",
+      "num": 70,
+      "layer": "L3",
+      "instrument": "I1",
+      "name": "서울시 청년안심주택 (공공/민간 특공·일반 + 보증금 무이자 4,500만)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "입주: 공공 3순위(457.6만) 여유, 민간 특공 1순위(381.3만) 경계·3순위(457.6만) 여유. ※ 보증금 무이자 최대 4,500만 지원은 별도로 청년 본인 소득 100%(3,813,363원) 이하 경계 충족 필수(서울시 이자지원 중복 불가) → 적격",
+      "docLinks": [
+        {
+          "label": "P3",
+          "href": "../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md"
+        },
+        {
+          "label": "R02",
+          "href": "../research/02_공공임대.md"
+        }
+      ],
+      "portalUrl": "https://soco.seoul.go.kr/youth/main/main.do",
+      "portalLabel": "청년안심주택 SOCO"
+    },
+    {
+      "id": "#71",
+      "num": 71,
+      "layer": "L3",
+      "instrument": "I2",
+      "name": "서울시 청년 임차보증금 이자지원",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "2026.06.05 완화 미혼 연소득 5,000만 원 이하, 최대 2억(90%), 시 지원 2~3%p(실금리 약 2.47%). (버팀목·장기안심·자치구 이자지원과 중복 불가) → 적격",
+      "docLinks": [
+        {
+          "label": "P3",
+          "href": "../personas/P3_초역세권신축_청년안심주택_서울시이자지원형.md"
+        },
+        {
+          "label": "R01",
+          "href": "../research/01_전세대출.md"
+        }
+      ],
+      "portalUrl": "https://housing.seoul.go.kr",
+      "portalLabel": "서울주거포털"
+    },
+    {
+      "id": "#72",
+      "num": 72,
+      "layer": "L3",
+      "instrument": "I2",
+      "name": "서울시 신혼부부 임차보증금 이자지원",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "생애요건(미혼, 2차 신규): 혼인 7년↓·예비신혼(6개월 내), 부부합산 1.3억↓·보증금 7억↓·최대 3억(90%)·연 3.0~4.5% 지원(최장 10~12년). 현재 미혼 소거 (결혼 시 P9 해금)",
+      "docLinks": [],
+      "portalUrl": "https://housing.seoul.go.kr",
+      "portalLabel": "서울주거포털"
+    },
+    {
+      "id": "#73",
+      "num": 73,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울시 청년월세지원",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "기준 중위소득 150%(2026 3,846,357원 / 2027 4,104,063원), 월 20만×12개월(생애 1회) → 조건부 통과(2027 공고 대기)",
+      "docLinks": [
+        {
+          "label": "P4",
+          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+        },
+        {
+          "label": "R03",
+          "href": "../research/03_월세지원.md"
+        }
+      ],
+      "portalUrl": "https://housing.seoul.go.kr",
+      "portalLabel": "서울주거포털"
+    },
+    {
+      "id": "#74",
+      "num": 74,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울시 청년 부동산 중개보수 및 이사비 지원",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "기준 중위소득 150% 이하, 거래가 2억 이하, 실비 최대 40만 원(생애 1회, 저소득순) → 조건부 통과",
+      "docLinks": [
+        {
+          "label": "P4",
+          "href": "../personas/P4_입사전후타이밍_전세임대_월세현금지원형.md"
+        },
+        {
+          "label": "R03",
+          "href": "../research/03_월세지원.md"
+        },
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://youth.seoul.go.kr",
+      "portalLabel": "청년몽땅정보통"
+    },
+    {
+      "id": "#75",
+      "num": 75,
+      "layer": "L3",
+      "instrument": "I3",
+      "name": "서울시·국토부 전세보증금반환보증 보증료 지원",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "청년 연소득 5,000만↓·보증금 3억↓, 납부 보증료 최대 40만 원 전액 환급(동일 자치구 2년 제한) → 적격",
+      "docLinks": [
+        {
+          "label": "P2",
+          "href": "../personas/P2_자력전세독립_청년버팀목_중기우대형.md"
+        },
+        {
+          "label": "P8",
+          "href": "../personas/P8_전세사기방어_권리분석_보증법률실전형.md"
+        },
+        {
+          "label": "R06",
+          "href": "../research/06_계약실무_대출심사.md"
+        }
+      ],
+      "portalUrl": "https://housing.seoul.go.kr",
+      "portalLabel": "서울주거포털"
+    },
+    {
+      "id": "#76",
+      "num": 76,
+      "layer": "L3",
+      "instrument": "I1",
+      "name": "서울 사회주택 & 공동체주택",
+      "status": "DELTA_UP",
+      "statusLabel": "[Δ-보강]",
+      "tier": "Tier 2",
+      "detail": "소득 120% 이하(431.8만~457.6만)·2026 청년 총자산 2.51억↓(일부 공고 2.54억 병기 확인), 시세 80%·최장 10년. ※ 토지임대부 보증보험 사각지대·민간 운영사 파산/경매 리스크 주의(4대 사전 확인 필수!) → 조건부 적격",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://housing.seoul.go.kr",
+      "portalLabel": "서울주거포털"
+    },
+    {
+      "id": "#77",
+      "num": 77,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울시 더드림집+ 신규 2종 (관리비 월 8만 & 청년동행 임대인)",
+      "status": "DELTA_UP",
+      "statusLabel": "[Δ-보강]",
+      "tier": "Tier 2",
+      "detail": "청년월세 미선정자 관리비 월 8만 원(2027 하반기 본사업 추진 계획 — 본예산·세부공고 미확정, 타 공공 월세 현금지원 중복 불가) + 청년동행 임대인(2027.02 종료 임박, 안전주택 보증 아님) → 조건부 (P1~P9 누락)",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://housing.seoul.go.kr",
+      "portalLabel": "서울주거포털"
+    },
+    {
+      "id": "#78",
+      "num": 78,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울시 기후동행카드 청년권",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "만 19~39세 월 55,000원(따릉이 포함 58,000원) 서울 대중교통 무제한 (따릉이 정기 이용·선불 선호·만 35~39세 구간 우위) → 적격",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        }
+      ],
+      "portalUrl": "https://youth.seoul.go.kr",
+      "portalLabel": "청년몽땅정보통"
+    },
+    {
+      "id": "#79",
+      "num": 79,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울시 학자금대출 이자지원",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "서울 거주 대학(원) 재학·휴학·졸업 후 5년 이내 청년, 소득 1~7분위 해당 반기 이자 전액(8분위+ 심의) → 조건부 적격(학자금 보유 시)",
+      "docLinks": [],
+      "portalUrl": "https://youth.seoul.go.kr",
+      "portalLabel": "청년몽땅정보통"
+    },
+    {
+      "id": "#80",
+      "num": 80,
+      "layer": "L3",
+      "instrument": "I6",
+      "name": "서울시 1인가구 전월세 안심계약 도움서비스 & 전월세 종합지원센터",
+      "status": "DELTA_UP",
+      "statusLabel": "[Δ-보강]",
+      "tier": "Tier 1",
+      "detail": "주거안심매니저(공인중개사) 무료 권리분석·집보기 동행(25개 구청 거점 운영, L3 단일 귀속으로 L4 중복 제거) + 전월세 종합지원센터(02-2133-1200) 무료 법률상담 → 적격",
+      "docLinks": [
+        {
+          "label": "P8",
+          "href": "../personas/P8_전세사기방어_권리분석_보증법률실전형.md"
+        }
+      ],
+      "portalUrl": "https://1in.seoul.go.kr",
+      "portalLabel": "씽글벙글 서울"
+    },
+    {
+      "id": "#81",
+      "num": 81,
+      "layer": "L3",
+      "instrument": "I6",
+      "name": "서울시 서울영테크 (청년 1:1 재무상담·금융교육)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 1",
+      "detail": "2차 신규: 서울 거주 만 19~39세(제대군인 42세) 청년 소득 무관 무료 1:1 맞춤형 재무상담(부채·저축·주거자금 설계)·금융교육(청년몽땅정보통 상시 접수) → 적격",
+      "docLinks": [],
+      "portalUrl": "https://youth.seoul.go.kr",
+      "portalLabel": "청년몽땅정보통"
+    },
+    {
+      "id": "#82",
+      "num": 82,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울시 희망두배 청년통장",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 본인 근로소득 세전 월평균 255만 원 이하 한정(월 15만 1:1 매칭). 세전 375만으로 초과",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://youth.seoul.go.kr",
+      "portalLabel": "청년몽땅정보통"
+    },
+    {
+      "id": "#83",
+      "num": 83,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울시 청년수당",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "신분불일치: 미취업 또는 주 30시간 이하·3개월 이하 단기근로 청년 전용. 정규직 신입 소거",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://youth.seoul.go.kr",
+      "portalLabel": "청년몽땅정보통"
+    },
+    {
+      "id": "#84",
+      "num": 84,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울형 주택바우처",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 기준 중위소득 60% 이하(2026 1인 1,538,543원) 민간 월세 가구(월 12만) 한정. 전면 초과",
+      "docLinks": [],
+      "portalUrl": "https://housing.seoul.go.kr",
+      "portalLabel": "서울주거포털"
+    },
+    {
+      "id": "#85",
+      "num": 85,
+      "layer": "L3",
+      "instrument": "I4",
+      "name": "서울시 디딤돌소득 (구 서울형 안심소득)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과 (2차 신규): 기준 중위소득 85% 이하(2026 1인 2,179,602원)(본사업 100% 확대 추진 시 2,564,238원) 대상 차액 50% 현금 보장. 전면 초과",
+      "docLinks": [],
+      "portalUrl": "https://youth.seoul.go.kr",
+      "portalLabel": "청년몽땅정보통"
+    },
+    {
+      "id": "#86",
+      "num": 86,
+      "layer": "L3",
+      "instrument": "I1",
+      "name": "서울시 이공계 인재 성장주택",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "신분불일치: 서울 소재 대학 이공계 전일제(미취업) 대학원생·박사후 연구원 전용",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://housing.seoul.go.kr",
+      "portalLabel": "서울주거포털"
+    },
+    {
+      "id": "#87",
+      "num": 87,
+      "layer": "L4",
+      "instrument": "I2",
+      "name": "[강남구] 청년 전월세 보증금 대출이자 지원사업",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "2차 신규: 강남구 만 19~39세 무주택 단독세대주, 연소득 6,000만↓, 60㎡↓ 또는 보증금 3억↓ 주택·오피스텔. 연 2% 이내 최장 3년: 4,000만↓ 연 200만 / 4,000~6,000만↓ 연 최대 180만(프로필 구간!). 기금·서울시 중복 불가(시중은행·HF 특례 시 활용) → 적격(강남 전입 시)",
+      "docLinks": [],
+      "portalUrl": "https://www.gangnam.go.kr",
+      "portalLabel": "강남구청"
+    },
+    {
+      "id": "#88",
+      "num": 88,
+      "layer": "L4",
+      "instrument": "I2",
+      "name": "[서초구] 청년 전월세 보증금 대출이자 지원사업",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "2차 신규: 서초구 만 19~39세 무주택 청년, 연소득 6,000만↓, 60㎡↓ 또는 보증금 3억↓ 주택·오피스텔. 대출잔액 연 2% 이내 연 최대 100만 원(최장 3년). 기금·서울시 중복 불가 → 적격(서초 전입 시)",
+      "docLinks": [],
+      "portalUrl": "https://www.seocho.go.kr",
+      "portalLabel": "서초구청"
+    },
+    {
+      "id": "#89",
+      "num": 89,
+      "layer": "L4",
+      "instrument": "I2",
+      "name": "[동작구] 청년·신혼부부 월세 및 전세보증금 대출이자 지원사업 (택1)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "2차 신규: 동작구 만 19~39세 무주택 1인가구(60㎡↓), 별도 중위소득 제한 없이 전산 무작위 추첨(2026 총 320명: 월세 220·전세이자 100). ① 전세이자 최대 150만 일시금(잔액 2%) 또는 ② 월세 월 20만×10개월(200만) 택1(중복 불가, MECE 단일셀 I2 귀속) → 적격(동작 전입 시)",
+      "docLinks": [],
+      "portalUrl": "https://www.dongjak.go.kr",
+      "portalLabel": "동작구청"
+    },
+    {
+      "id": "#90",
+      "num": 90,
+      "layer": "L4",
+      "instrument": "I4",
+      "name": "[성동구] 성동형 청년월세 지원사업",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "2차 신규: 성동구 만 19~39세 1인가구 무주택 청년, 중위 150%↓(3,846,357원↓), 보증금 8,000만↓·월세 70만↓(환산합계 100만↓)·일반재산 1.3억↓. 월 최대 20만×12개월(240만, 생애 1회). 타 공공 월세 중복 불가 → 조건부 적격(성동 전입 시)",
+      "docLinks": [],
+      "portalUrl": "https://www.sd.go.kr",
+      "portalLabel": "성동구청"
+    },
+    {
+      "id": "#91",
+      "num": 91,
+      "layer": "L4",
+      "instrument": "I4",
+      "name": "[관악구] 관악형 청년월세 지원사업",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "2차 신규: 관악구 만 19~39세 무주택 청년 1인가구, 중위 150%↓. 월 최대 20만×12개월(240만, 생애 1회, 2026 50명[청년 45·신혼 5]). 타 공공 월세 중복 불가 → 조건부 적격(관악 전입 시)",
+      "docLinks": [],
+      "portalUrl": "https://www.gwanak.go.kr",
+      "portalLabel": "관악구청"
+    },
+    {
+      "id": "#92",
+      "num": 92,
+      "layer": "L4",
+      "instrument": "I4",
+      "name": "[관악구] 청년 주거환경개선비 지원사업",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "2차 신규: 관악구 전입·관내 이사 만 19~39세 무주택 청년 세대주, 중위 150%↓(2026 100명 내외). 입주·이사·거주·에어컨 청소 및 방역·소독 실비(자부담 10% 제외 최대 20만 원) → 조건부 적격(관악 전입 시)",
+      "docLinks": [],
+      "portalUrl": "https://www.gwanak.go.kr",
+      "portalLabel": "관악구청"
+    },
+    {
+      "id": "#93",
+      "num": 93,
+      "layer": "L4",
+      "instrument": "I4",
+      "name": "[영등포구] 청년 임차인 중개보수 감면 사업",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "2차 신규: 영등포구 거주·전입 예정 만 19~29세 한정(1997년생 2027년 생일 전까지 유효!), 환산보증금 9,500만 원 미만 구 지정 참여 중개사무소 계약 시 중개보수 20% 감면(한도 20만/30만) → 시한부 적격(영등포 계약 시)",
+      "docLinks": [],
+      "portalUrl": "https://www.ydp.go.kr",
+      "portalLabel": "영등포구청"
+    },
+    {
+      "id": "#94",
+      "num": 94,
+      "layer": "L4",
+      "instrument": "I1",
+      "name": "[동작구] 청년 맞춤형 공공주택 '만원주택'",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 월 임대료 1만 원 공공주택이나 1인가구 +20%p 가산 기준 도시근로자 90%(3,432,027원 이하) 적용(2차 정정). 과세 355만/세전 375만 모두 초과",
+      "docLinks": [],
+      "portalUrl": "https://www.dongjak.go.kr",
+      "portalLabel": "동작구청"
+    },
+    {
+      "id": "#95",
+      "num": 95,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[영등포구] 1인가구 안심장비(안심홈세트) · 무료법률상담",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "여의도 직주근접 1위(당산·영등포구청·양평). 구 거주 1인가구 방범장비 상·하반기 무료 지원 + 무료법률상담 (비아파트·보증금 공고 요건 확인; 안심계약은 L3 #80 거점 연계) → 조건부 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.ydp.go.kr",
+      "portalLabel": "영등포구청"
+    },
+    {
+      "id": "#96",
+      "num": 96,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[강남구] 1인가구 커뮤니티센터 STAY.G(역삼) · 안심홈세트",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "선릉 직주근접(역삼·선정릉). STAY.G는 강남 거주자뿐 아니라 강남구(선릉) 소재 직장인도 G멤버 무료 가입·이용 가능(일부 특화강좌 소액 재료비 예외) + 구 거주자 안심홈세트(5월경) → 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.gangnam.go.kr",
+      "portalLabel": "강남구청"
+    },
+    {
+      "id": "#97",
+      "num": 97,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[동작구] 1인가구 안심홈세트 · 무료법률상담",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "여의도·선릉 물리 최단축(노량진·상도·흑석). 1인가구 방범장비(비아파트 등 요건 확인)·무료법률상담 (토요 안심계약은 L3 #80 거점 연계) → 조건부 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.dongjak.go.kr",
+      "portalLabel": "동작구청"
+    },
+    {
+      "id": "#98",
+      "num": 98,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[관악구] 1인가구 안심장비(안심홈세트) · 무료법률상담",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "서울 최저 주거비·청년 1인가구 최다 밀집구(신림·봉천·낙성대). 상·하반기 방범장비(비아파트 등 요건 확인) 및 무료법률상담 → 조건부 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.gwanak.go.kr",
+      "portalLabel": "관악구청"
+    },
+    {
+      "id": "#99",
+      "num": 99,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[강서구] 1인가구 안심홈세트 · 무료법률상담",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "9호선 급행 버팀목 1위(염창·등촌·가양). 1인가구 방범장비 지원·무료법률상담 (계약 전 L3 #80 권리분석 병행 필수) → 조건부 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.gangseo.seoul.kr",
+      "portalLabel": "강서구청"
+    },
+    {
+      "id": "#100",
+      "num": 100,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[강서구] 전세사기 피해자 종합지원 (소송경비 100만·이사비 100만·전세피해 청년 월세 실비 월 20만×12개월)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "비상전용 (2차 보완): 국토부 전세사기피해자 결정·HUG 피해확인서 발급 강서구 임차인 전용(소송경비 100만·이사비 100만 + 만 19~39세 민간 월세 실비 월 최대 20만×12개월, ~2027.7.25). 비피해자 소거",
+      "docLinks": [],
+      "portalUrl": "https://www.gangseo.seoul.kr",
+      "portalLabel": "강서구청"
+    },
+    {
+      "id": "#101",
+      "num": 101,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[성동구] '성동 웰컴 이사지원(이음이사)' · 1인가구 안심홈세트",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "왕십리 양방향 무환승(행당역은 5호선 단독역→왕십리 1회 환승). 서울 타구→성동·관내 이동 한정(비서울 전입 제외)·연 70명 조기마감·1층→1층 소량이사(20박스↓) 무료 + 안심홈세트 → 조건부 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.sd.go.kr",
+      "portalLabel": "성동구청"
+    },
+    {
+      "id": "#102",
+      "num": 102,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[마포구] '마포 안심장비 지원사업' · 무료법률상담",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "5호선 마포역→여의도역 2정거장(여의나루 1정거장)·공덕역 3정거장. 비아파트·보증금 2.5억↓ 등 구 공고 요건 충족 1인가구 CCTV·스마트초인종·잠금장치 지원 → 조건부 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.mapo.go.kr",
+      "portalLabel": "마포구청"
+    },
+    {
+      "id": "#103",
+      "num": 103,
+      "layer": "L4",
+      "instrument": "I6",
+      "name": "[서초구] '서리풀 보디가드' (1인가구 홈방범)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "9호선 신논현·사평·고속터미널축. 비아파트·비오피스텔 한정(전용 33㎡↓·보증금 2.5억↓ 등 구 요건 충족 시) 도어카메라 설치 및 이용료 최대 2년 한정 지원 → 조건부 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.seocho.go.kr",
+      "portalLabel": "서초구청"
+    },
+    {
+      "id": "#104",
+      "num": 104,
+      "layer": "L5",
+      "instrument": "I4",
+      "name": "중소기업 재직자 우대 저축공제 (중진공)",
+      "status": "S",
+      "statusLabel": "[S]",
+      "tier": null,
+      "detail": "월 10~50만 3년/5년 저축 시 기업 20% 매칭 + 은행 우대금리 + 청년 기업기여금 소득세 90% 감면(조특법 §29의6) → 적격(회사협약)",
+      "docLinks": [
+        {
+          "label": "P5",
+          "href": "../personas/P5_중소기업풀패키지_절세_5년내집마련형.md"
+        },
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://www.sbcplan.or.kr",
+      "portalLabel": "중진공 내일채움공제"
+    },
+    {
+      "id": "#105",
+      "num": 105,
+      "layer": "L5",
+      "instrument": "I4",
+      "name": "고용부·중기부 청년내일채움공제",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "제도폐지 (2차 신규): 중소기업 신규 청년 목돈마련 사업이었으나 신규 가입 전면 폐지(종료). #104 중진공 재직자 우대 저축공제로 대체",
+      "docLinks": [],
+      "portalUrl": "https://www.sbcplan.or.kr",
+      "portalLabel": "중진공 내일채움공제"
+    },
+    {
+      "id": "#106",
+      "num": 106,
+      "layer": "L5",
+      "instrument": "I4",
+      "name": "중소기업 복지플랫폼 (중기부·대한상의·베네피아 제휴)",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "중소기업 임직원 무료 B2B 복지몰(welfare.korcham.net). 자비 제휴 할인 폐쇄몰(복지포인트 미출연 시 오픈마켓 최저가 비교 필수), 수습 종료 후 HR 무료가입 건의 → 적격(회사 가입 시)",
+      "docLinks": [],
+      "portalUrl": "https://welfare.korcham.net",
+      "portalLabel": "중소기업 복지플랫폼"
+    },
+    {
+      "id": "#107",
+      "num": 107,
+      "layer": "L5",
+      "instrument": "I5",
+      "name": "사내근로복지기금 주택자금 보조·대부 비과세 특례",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 2",
+      "detail": "소득세·4대보험 비과세 + 증여세 비과세(「상증세법 시행령」 §35④제6호: 총연면적 85㎡↓ 취득 5%·임차 10% 이하 / 「상증세법」 §41의4·시행령 §31의4: 저리대부 이익 연 1,000만 미만). 영세·100인 미만 미설치율 높음·근속 1년 미만 제외·공동근로복지기금 확인 → 조건부 적격",
+      "docLinks": [
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://www.comwel.or.kr",
+      "portalLabel": "근로복지공단"
+    },
+    {
+      "id": "#108",
+      "num": 108,
+      "layer": "L5",
+      "instrument": "I2",
+      "name": "근로복지공단 근로자생활안정자금 융자 (연 1.5%)",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "소득초과: 2026년 3인가구 기준 중위소득(5,359,036원)의 1/2 = 월평균소득 268만 원 이하 한정. 과세 355만/세전 375만 초과 (별도 이차보전 트랙 공고 시 확인)",
+      "docLinks": [],
+      "portalUrl": "https://www.comwel.or.kr",
+      "portalLabel": "근로복지공단"
+    },
+    {
+      "id": "#109",
+      "num": 109,
+      "layer": "L5",
+      "instrument": "I2",
+      "name": "한국장학재단 취업 후 상환 학자금대출(ICL) 의무상환 & 1.7% 저리 유지",
+      "status": "DELTA_NEW",
+      "statusLabel": "[Δ-신규]",
+      "tier": "Tier 1",
+      "detail": "2026 상환기준소득 총급여 3,037만(소득금액 2,056만) · 연 1.7%. 학부 20%(연 208만~248.8만) / 대학원 25%(연 260만~311만) 원천공제 + 익년 7월 개시 시차(2026.12 입사자는 2028년 7월 본격 공제) → 조건부 적격",
+      "docLinks": [],
+      "portalUrl": "https://www.kosaf.go.kr",
+      "portalLabel": "한국장학재단"
+    },
+    {
+      "id": "#110",
+      "num": 110,
+      "layer": "L5",
+      "instrument": "I4",
+      "name": "한국장학재단 주거안정장학금(월 20만) & 연합/행복기숙사",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "신분불일치: 기초·차상위 원거리 대학 학부 재학생 전용(대학원생·직장인 제외)",
+      "docLinks": [],
+      "portalUrl": "https://www.kosaf.go.kr",
+      "portalLabel": "한국장학재단"
+    },
+    {
+      "id": "#111",
+      "num": 111,
+      "layer": "L5",
+      "instrument": "I4",
+      "name": "지자체 중소기업 근로자 기숙사 임차비 지원사업",
+      "status": "E",
+      "statusLabel": "[E]",
+      "tier": null,
+      "detail": "지역불일치: 김포·화성·경산·세종 등 비서울 지자체 사업주 대상. 서울시·서울 자치구 일반 내국인 사업 미확인",
+      "docLinks": [
+        {
+          "label": "P7",
+          "href": "../personas/P7_입사초기공백기_단기브릿지_사택코리빙형.md"
+        },
+        {
+          "label": "R07",
+          "href": "../research/07_대안주거_추가지원.md"
+        }
+      ],
+      "portalUrl": "https://www.bizinfo.go.kr",
+      "portalLabel": "기업마당"
+    }
+  ];
+
+  function summarizePolicyLedger(list) {
+    const rows = Array.isArray(list) ? list : POLICY_UNIVERSE_LEDGER;
+    const layerKeys = ['L1', 'L2', 'L3', 'L4', 'L5'];
+    const instKeys = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6'];
+    const byLayer = {};
+    const byInstrument = {};
+    const matrix = {};
+
+    layerKeys.forEach((l) => {
+      byLayer[l] = { total: 0, S: 0, DELTA: 0, DELTA_NEW: 0, DELTA_UP: 0, E: 0 };
+      matrix[l] = {};
+      instKeys.forEach((i) => {
+        matrix[l][i] = { total: 0, S: 0, DELTA: 0, DELTA_NEW: 0, DELTA_UP: 0, E: 0 };
+      });
+    });
+    instKeys.forEach((i) => {
+      byInstrument[i] = { total: 0, S: 0, DELTA: 0, DELTA_NEW: 0, DELTA_UP: 0, E: 0 };
+    });
+
+    const totals = { total: 0, S: 0, DELTA: 0, DELTA_NEW: 0, DELTA_UP: 0, E: 0, eligiblePool: 0 };
+
+    rows.forEach((r) => {
+      totals.total += 1;
+      const isS = r.status === 'S';
+      const isNew = r.status === 'DELTA_NEW';
+      const isUp = r.status === 'DELTA_UP';
+      const isDelta = isNew || isUp;
+      const isE = r.status === 'E';
+
+      if (isS) { totals.S += 1; totals.eligiblePool += 1; }
+      if (isNew) { totals.DELTA_NEW += 1; totals.DELTA += 1; totals.eligiblePool += 1; }
+      if (isUp) { totals.DELTA_UP += 1; totals.DELTA += 1; totals.eligiblePool += 1; }
+      if (isE) { totals.E += 1; }
+
+      const targets = [byLayer[r.layer], byInstrument[r.instrument], matrix[r.layer] && matrix[r.layer][r.instrument]];
+      targets.forEach((bucket) => {
+        if (!bucket) return;
+        bucket.total += 1;
+        if (isS) bucket.S += 1;
+        if (isNew) { bucket.DELTA_NEW += 1; bucket.DELTA += 1; }
+        if (isUp) { bucket.DELTA_UP += 1; bucket.DELTA += 1; }
+        if (isE) bucket.E += 1;
+      });
+    });
+
+    return { totals, byLayer, byInstrument, matrix };
+  }
+
+  function filterPolicyLedger(layerOrOpts, status, query, instrument) {
+    let opts;
+    if (layerOrOpts && typeof layerOrOpts === 'object') {
+      opts = layerOrOpts;
+    } else {
+      opts = {
+        layer: layerOrOpts || 'ALL',
+        status: status || 'ALL',
+        query: query || '',
+        instrument: instrument || 'ALL',
+        tier: 'ALL',
+      };
+    }
+
+    const layer = opts.layer || 'ALL';
+    const inst = opts.instrument || 'ALL';
+    const st = opts.status || 'ALL';
+    const tier = opts.tier || 'ALL';
+    const q = String(opts.query || '').trim().toLowerCase();
+
+    const items = POLICY_UNIVERSE_LEDGER.filter((item) => {
+      if (layer !== 'ALL' && item.layer !== layer) return false;
+      if (inst !== 'ALL' && item.instrument !== inst) return false;
+      if (st === 'ELIGIBLE') {
+        if (item.status === 'E') return false;
+      } else if (st === 'DELTA') {
+        if (item.status !== 'DELTA_NEW' && item.status !== 'DELTA_UP') return false;
+      } else if (st !== 'ALL' && item.status !== st) {
+        return false;
+      }
+      if (tier !== 'ALL' && item.tier !== tier) return false;
+      if (q) {
+        const hay = [
+          item.id,
+          item.layer,
+          item.instrument,
+          item.name,
+          item.statusLabel,
+          item.tier || '',
+          item.detail,
+          item.portalLabel || '',
+          (item.docLinks || []).map((d) => d.label).join(' '),
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    return {
+      items,
+      summary: summarizePolicyLedger(items),
+    };
+  }
+
   return {
     CONSTANTS,
     PERSONA_FILES,
+    COVERAGE_PROOF_META,
+    POLICY_UNIVERSE_LEDGER,
     safeNum,
     floor10,
     calculatePayrollAndTax,
@@ -1647,5 +3857,7 @@
     analyzePropertySafety,
     compareHousingTracks,
     recommendNeighborhoodsAndPersonas,
+    summarizePolicyLedger,
+    filterPolicyLedger,
   };
 });

@@ -753,6 +753,146 @@
     renderChecklist(profile, payroll, eligibility, propInput, safety);
   }
 
+  function renderLedgerTable() {
+    const layer = $('ledgerLayer').value;
+    const instrument = $('ledgerInstrument').value;
+    const status = $('ledgerStatus').value;
+    const tier = $('ledgerTier').value;
+    const query = $('ledgerSearch').value;
+
+    const filtered = E.filterPolicyLedger({ layer, instrument, status, tier, query });
+    const t = filtered.summary.totals;
+
+    $('ledgerResultMeta').innerHTML = `
+      <span>표시 중: <strong>${t.total} / ${E.COVERAGE_PROOF_META.totalPolicies}건</strong></span>
+      <span class="badge badge-pass">[S] 기수록 ${t.S}건</span>
+      <span class="badge badge-delta">[Δ-신규] ${t.DELTA_NEW}건</span>
+      <span class="badge badge-delta-up">[Δ-보강] ${t.DELTA_UP}건</span>
+      <span class="badge badge-fail">[E] 명시적 소거 ${t.E}건</span>`;
+
+    if (filtered.items.length === 0) {
+      $('ledgerTableBody').innerHTML =
+        '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">조건에 일치하는 정책이 없습니다. 필터를 초기화하거나 다른 검색어를 입력하세요.</td></tr>';
+      return;
+    }
+
+    $('ledgerTableBody').innerHTML = filtered.items
+      .map((item) => {
+        let statusBadge;
+        if (item.status === 'S') {
+          statusBadge = '<span class="badge badge-pass">[S] 적격 기수록</span>';
+        } else if (item.status === 'DELTA_NEW') {
+          statusBadge = '<span class="badge badge-delta">[Δ-신규] 최초 발굴</span>';
+        } else if (item.status === 'DELTA_UP') {
+          statusBadge = '<span class="badge badge-delta-up">[Δ-보강] P1~P9 편입</span>';
+        } else {
+          statusBadge = '<span class="badge badge-fail">[E] 명시적 소거</span>';
+        }
+
+        const tierHtml = item.tier
+          ? `<br><span class="badge badge-tier">${escapeHtml(item.tier)}</span>`
+          : '';
+
+        const portalLink = `<a href="${escapeHtml(item.portalUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.portalLabel)} ↗</a>`;
+        const docLinksHtml = (item.docLinks || [])
+          .map(
+            (d) =>
+              `<a href="${escapeHtml(d.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(d.label)}</a>`
+          )
+          .join('');
+
+        return `
+      <tr class="${item.status === 'E' ? 'tr-disabled' : ''}">
+        <td class="num"><strong>${escapeHtml(item.id)}</strong></td>
+        <td><span class="badge badge-info">${escapeHtml(item.layer)} · ${escapeHtml(item.instrument)}</span></td>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td>${statusBadge}${tierHtml}</td>
+        <td>${escapeHtml(item.detail)}</td>
+        <td><div class="ledger-links">${portalLink}${docLinksHtml}</div></td>
+      </tr>`;
+      })
+      .join('');
+  }
+
+  function renderCoverageTab() {
+    const meta = E.COVERAGE_PROOF_META;
+    const summary = E.summarizePolicyLedger();
+    const layers = ['L1', 'L2', 'L3', 'L4', 'L5'];
+    const insts = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6'];
+
+    $('coverageKpiStrip').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">2차 확정 공식 원장 모수 (Ω<sub>pub</sub><sup>(2)</sup>)</div>
+        <div class="kpi-value">${meta.totalPolicies}건 (1차 ${meta.pass1Total} → +${meta.totalPolicies - meta.pass1Total})</div>
+        <div class="kpi-sub">5대 계층 × 6대 수단 = 30셀 · 구조적 공셀 ${meta.structuralZeroCount}개</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">적격·잠재 정책 전체 ([S] + [Δ])</div>
+        <div class="kpi-value">${meta.counts.eligiblePool}건</div>
+        <div class="kpi-sub">[S] 기수록 ${meta.counts.S} + [Δ-신규] ${meta.counts.DELTA_NEW} + [Δ-보강] ${meta.counts.DELTA_UP}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">법정 자격미달 명시적 소거 ([E])</div>
+        <div class="kpi-value">${meta.counts.E}건</div>
+        <div class="kpi-sub">소득 14 · 생애 8 · 특수/실효 5 · 신분 4 · 폐지 4 · 비상 3 · 기한 2 · 지역 2</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">2차 고정 원장 적격 재현율</div>
+        <div class="kpi-value">${meta.recall.pass2ClosedPct.toFixed(2)}% (${meta.counts.eligiblePool}/${meta.counts.eligiblePool})</div>
+        <div class="kpi-sub">P1~P9 ${meta.recall.personasP1P9Pct}% → 저장소 ${meta.recall.repoBeforePct}% → 1차 ${meta.recall.pass1SoloPct}%</div>
+      </div>`;
+
+    const matrixRowsHtml = layers
+      .map((l) => {
+        const rowSum = summary.byLayer[l];
+        const cells = insts
+          .map((i) => {
+            const cell = summary.matrix[l][i];
+            if (cell.total === 0) {
+              const reason = meta.structuralZeroReasons[`${l}:${i}`] || '구조적 공셀';
+              return `<td><span class="matrix-zero" title="${escapeHtml(reason)}">0 (공셀)</span></td>`;
+            }
+            return `<td><button type="button" class="matrix-cell-btn" data-layer="${escapeHtml(l)}" data-inst="${escapeHtml(i)}" title="${escapeHtml(meta.layers[l])} × ${escapeHtml(meta.instruments[i])} 필터"><strong>${cell.total}건</strong><span>${cell.S} / ${cell.DELTA} / ${cell.E}</span></button></td>`;
+          })
+          .join('');
+        return `
+      <tr>
+        <td><button type="button" class="matrix-layer-btn" data-layer="${escapeHtml(l)}">${escapeHtml(meta.layers[l])}</button></td>
+        ${cells}
+        <td class="num"><strong>${rowSum.total}</strong><br><small>${rowSum.S} / ${rowSum.DELTA} / ${rowSum.E}</small></td>
+      </tr>`;
+      })
+      .join('');
+
+    const totalCells = insts
+      .map((i) => {
+        const s = summary.byInstrument[i];
+        return `<td><strong>${s.total}</strong><br><small>${s.S} / ${s.DELTA} / ${s.E}</small></td>`;
+      })
+      .join('');
+
+    $('coverageMatrixBody').innerHTML =
+      matrixRowsHtml +
+      `<tr style="background:#f8fafc;">
+        <td><strong>수단 합계 (S / Δ / E)</strong></td>
+        ${totalCells}
+        <td class="num"><strong>${summary.totals.total}</strong><br><small>${summary.totals.S} / ${summary.totals.DELTA} / ${summary.totals.E}</small></td>
+      </tr>`;
+
+    $('coverageBoundariesGrid').innerHTML = meta.residualBoundaries
+      .map(
+        (b) => `
+      <div class="boundary-card">
+        <h4><span class="badge badge-warn">${escapeHtml(b.code)}</span> ${escapeHtml(b.title)}</h4>
+        <p><strong>불가시성 원인:</strong> ${escapeHtml(b.cause)}</p>
+        <p><strong>폐쇄 프로토콜:</strong> ${escapeHtml(b.protocol)}</p>
+      </div>`
+      )
+      .join('');
+
+    renderLedgerTable();
+  }
+
   function applyPreset(name) {
     const p = PRESETS[name];
     if (!p) return;
@@ -793,11 +933,44 @@
       btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
     });
 
-    // Live inputs
+    // Live inputs (Tab 1~4 only; exclude checklist & Tab 6 ledger filters)
     document.querySelectorAll('input, select').forEach((el) => {
-      if (el.closest('#dynamicChecklist')) return;
+      if (el.closest('#dynamicChecklist') || el.closest('#tab-coverage')) return;
       el.addEventListener('input', renderAll);
       el.addEventListener('change', renderAll);
+    });
+
+    // Tab 6 ledger filters (fast isolated re-render)
+    ['ledgerLayer', 'ledgerInstrument', 'ledgerStatus', 'ledgerTier'].forEach((id) => {
+      $(id).addEventListener('change', renderLedgerTable);
+    });
+    $('ledgerSearch').addEventListener('input', renderLedgerTable);
+    $('btnResetLedgerFilter').addEventListener('click', () => {
+      $('ledgerLayer').value = 'ALL';
+      $('ledgerInstrument').value = 'ALL';
+      $('ledgerStatus').value = 'ALL';
+      $('ledgerTier').value = 'ALL';
+      $('ledgerSearch').value = '';
+      renderLedgerTable();
+    });
+    $('coverageMatrixBody').addEventListener('click', (ev) => {
+      const cellBtn = ev.target.closest('.matrix-cell-btn');
+      const layerBtn = ev.target.closest('.matrix-layer-btn');
+      if (cellBtn) {
+        $('ledgerLayer').value = cellBtn.dataset.layer;
+        $('ledgerInstrument').value = cellBtn.dataset.inst;
+        $('ledgerStatus').value = 'ALL';
+        $('ledgerTier').value = 'ALL';
+        renderLedgerTable();
+        $('ledgerResultMeta').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else if (layerBtn) {
+        $('ledgerLayer').value = layerBtn.dataset.layer;
+        $('ledgerInstrument').value = 'ALL';
+        $('ledgerStatus').value = 'ALL';
+        $('ledgerTier').value = 'ALL';
+        renderLedgerTable();
+        $('ledgerResultMeta').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     });
 
     // Buttons
@@ -808,6 +981,7 @@
     });
 
     renderAll();
+    renderCoverageTab();
   }
 
   if (document.readyState === 'loading') {
