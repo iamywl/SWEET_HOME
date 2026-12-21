@@ -208,28 +208,6 @@
 
   function resolveDocUrl(href) {
     if (!href || typeof href !== 'string') return '#';
-    const hashIdx = href.indexOf('#');
-    const pathPart = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
-    const hashPart = hashIdx >= 0 ? href.slice(hashIdx + 1) : '';
-    if (
-      typeof window !== 'undefined' &&
-      window.location &&
-      window.location.hostname &&
-      window.location.hostname.endsWith('github.io') &&
-      pathPart.startsWith('../') &&
-      pathPart.endsWith('.md')
-    ) {
-      const encodedPath = pathPart
-        .slice(3)
-        .split('/')
-        .map((seg) => encodeURIComponent(seg))
-        .join('/');
-      return (
-        'https://github.com/iamywl/SWEET_HOME/blob/main/' +
-        encodedPath +
-        (hashPart ? '#' + encodeURIComponent(hashPart) : '')
-      );
-    }
     return href;
   }
 
@@ -1363,7 +1341,88 @@
     renderAll();
   }
 
+  function renderExtendedReferenceTables() {
+    const big3Body = $('big3PublicHousingTableBody');
+    if (big3Body && Array.isArray(E.PUBLIC_HOUSING_BIG3_COMPARISON)) {
+      big3Body.innerHTML = E.PUBLIC_HOUSING_BIG3_COMPARISON.map(
+        (t) => `
+      <tr>
+        <td><strong>${escapeHtml(t.name)}</strong><br><small>${escapeHtml(t.agency)}</small></td>
+        <td>${escapeHtml(t.incomeAssetRule)}</td>
+        <td>${escapeHtml(t.rentLevel)}<br><small>최장: ${escapeHtml(t.maxStay)}</small></td>
+        <td>${escapeHtml(t.keyCheatCode)}</td>
+        <td>${escapeHtml(t.carRule)}</td>
+      </tr>`
+      ).join('');
+    }
+
+    const trapBox = $('borderTrapsBox');
+    if (trapBox && Array.isArray(E.NON_SEOUL_BORDER_TRAPS)) {
+      trapBox.innerHTML = E.NON_SEOUL_BORDER_TRAPS.map(
+        (tr) => `
+      <div class="alert alert-fail" style="margin-bottom:8px;">
+        <strong>🚨 비서울 경계 함정 — ${escapeHtml(tr.area)}:</strong> ${escapeHtml(tr.excludedBenefits)}<br>
+        <small>${escapeHtml(tr.annualLossSummary)}</small>
+      </div>`
+      ).join('');
+    }
+
+    const guBody = $('seoul25GuTableBody');
+    if (guBody && Array.isArray(E.SEOUL_25_GU_AUDIT)) {
+      guBody.innerHTML = E.SEOUL_25_GU_AUDIT.map((g) => {
+        const tierCls =
+          g.tier === 'Tier S'
+            ? 'badge-pass'
+            : g.tier === 'Tier A'
+            ? 'badge-info'
+            : g.tier === 'Tier B'
+            ? 'badge-warn'
+            : 'badge-fail';
+        return `
+      <tr>
+        <td><strong>${escapeHtml(g.name)}</strong><br><small>${escapeHtml(g.region)}</small></td>
+        <td>${g.hasLine7 ? '<span class="badge badge-pass">O</span>' : '<span class="badge">X</span>'}</td>
+        <td>${escapeHtml(g.keyRoute)}</td>
+        <td>여 ${escapeHtml(g.ybdMinRange)}<br>선 ${escapeHtml(g.gbdMinRange)}</td>
+        <td>월: ${escapeHtml(g.marketWolse)}<br>전: ${escapeHtml(g.marketJeonse)}</td>
+        <td>${escapeHtml(g.districtPolicy)}</td>
+        <td><span class="badge ${tierCls}">${escapeHtml(g.tier)}</span></td>
+      </tr>`;
+      }).join('');
+    }
+
+    const nonBusBox = $('nonStoppingBusNotice');
+    if (nonBusBox && Array.isArray(E.SEOLLEUNG_NON_STOPPING_BUSES)) {
+      nonBusBox.innerHTML = `
+        <div class="alert alert-warn" style="margin-bottom:10px;">
+          <strong>❌ 선릉역 미경유 오해 노선 주의:</strong> <code>${escapeHtml(E.SEOLLEUNG_NON_STOPPING_BUSES.join(' · '))}</code>번은 선릉역에 정차하지 않습니다! (강동 직통은 <strong>341번</strong> · 여의도↔선릉 직통은 <strong>360번</strong> · 동대문 주간 직통버스 없음, 심야 <strong>N13</strong>만 직통)
+        </div>`;
+    }
+
+    const busBody = $('seolleungBusTableBody');
+    if (busBody && Array.isArray(E.SEOLLEUNG_DIRECT_BUSES)) {
+      busBody.innerHTML = E.SEOLLEUNG_DIRECT_BUSES.map(
+        (b) => `
+      <tr>
+        <td><strong>${escapeHtml(b.route)}</strong></td>
+        <td>${escapeHtml(b.type)}<br><small>${escapeHtml(b.axis)}</small></td>
+        <td>${
+          b.bidirectional
+            ? '<span class="badge badge-pass">양방향</span>'
+            : String(b.axis || '').includes('회차') || String(b.note || '').includes('회차')
+            ? '<span class="badge badge-warn">회차(단방향)</span>'
+            : '<span class="badge badge-warn">출근 편도</span>'
+        }</td>
+        <td>${escapeHtml(b.corridor)}</td>
+        <td>${escapeHtml(b.interval)} · ${escapeHtml(b.note)}</td>
+      </tr>`
+      ).join('');
+    }
+  }
+
   function renderRealComplexTable() {
+    const scopeEl = $('cxCatalogScope');
+    const leaseEl = $('cxLeaseFilter');
     const nbEl = $('cxNeighborhood');
     const vEl = $('cxVerdict');
     const qEl = $('cxSearch');
@@ -1371,15 +1430,27 @@
     const bodyEl = $('realComplexTableBody');
     if (!nbEl || !vEl || !qEl || !metaEl || !bodyEl) return;
 
+    const scopeVal = scopeEl ? scopeEl.value : 'ALL';
+    const leaseVal = leaseEl ? leaseEl.value : 'ALL';
     const filtered = E.filterRealComplexCatalog({
+      catalogScope: scopeVal,
+      leaseFilter: leaseVal,
       neighborhood: nbEl.value,
       verdict: vEl.value,
       query: qEl.value,
     });
     const c = filtered.counts;
+    const poolTotal =
+      scopeVal === 'ALL'
+        ? E.ALL_COMPLEX_IMJANG_CATALOG.length
+        : scopeVal === 'LINE7'
+        ? E.LINE7_COMPLEX_IMJANG_CATALOG.length
+        : scopeVal === 'SEOLLEUNG'
+        ? E.SEOLLEUNG_COMPLEX_IMJANG_CATALOG.length
+        : E.REAL_COMPLEX_IMJANG_CATALOG.length;
 
     metaEl.innerHTML = `
-      <span>표시 중: <strong>${c.total} / ${E.REAL_COMPLEX_IMJANG_CATALOG.length}곳</strong></span>
+      <span>표시 중: <strong>${c.total} / ${poolTotal}곳</strong></span>
       <span class="badge badge-pass">S 최우선 ${c.S}곳</span>
       <span class="badge badge-info">A 우수 ${c.A}곳</span>
       <span class="badge badge-warn">B 조건부 ${c.B}곳</span>
@@ -1405,6 +1476,14 @@
           item.verdict === 'X'
             ? '<span class="badge badge-fail">민간 진입 금지(X)</span><br><small>SH 공공분 별도 분리</small>'
             : `<strong>${escapeHtml(fmtWon(item.monthlyCostWon))}</strong><br><small>RIR ${escapeHtml(item.rirPct.toFixed(1))}% · 초기 ${escapeHtml(fmtMan(item.initCashWon))}</small>`;
+        const altBtnsHtml = item.altSlotPreset
+          ? `<div class="cx-slot-btns cx-alt-btns" style="margin-top:4px;">
+               <span class="cx-alt-tag">${escapeHtml(item.altLabel || '대안')}</span>
+               <button type="button" class="cx-load-btn cx-load-alt" data-cx-id="${escapeHtml(item.id)}" data-target-slot="0" data-use-alt="1" title="대안 조건을 매물 A 슬롯에 대입">A</button>
+               <button type="button" class="cx-load-btn cx-load-alt" data-cx-id="${escapeHtml(item.id)}" data-target-slot="1" data-use-alt="1" title="대안 조건을 매물 B 슬롯에 대입">B</button>
+               <button type="button" class="cx-load-btn cx-load-alt" data-cx-id="${escapeHtml(item.id)}" data-target-slot="2" data-use-alt="1" title="대안 조건을 매물 C 슬롯에 대입">C</button>
+             </div>`
+          : '';
 
         return `
       <tr class="${item.verdict === 'X' ? 'tr-danger' : ''}">
@@ -1420,21 +1499,23 @@
             <button type="button" class="cx-load-btn" data-cx-id="${escapeHtml(item.id)}" data-target-slot="1" title="매물 B 슬롯에 대입">B</button>
             <button type="button" class="cx-load-btn" data-cx-id="${escapeHtml(item.id)}" data-target-slot="2" title="매물 C 슬롯에 대입">C</button>
           </div>
+          ${altBtnsHtml}
         </td>
       </tr>`;
       })
       .join('');
   }
 
-  function loadComplexIntoSlot(cxId, slotIdx) {
-    const item = E.REAL_COMPLEX_IMJANG_CATALOG.find((x) => x.id === cxId);
-    if (!item || !item.slotPreset) return;
+  function loadComplexIntoSlot(cxId, slotIdx, useAlt) {
+    const item = E.ALL_COMPLEX_IMJANG_CATALOG.find((x) => x.id === cxId);
+    const preset = useAlt && item && item.altSlotPreset ? item.altSlotPreset : item && item.slotPreset;
+    if (!item || !preset) return;
     const idx = Math.max(0, Math.min(2, Number(slotIdx) || 0));
     const slots = loadImjangSlots();
-    slots[idx] = Object.assign({}, item.slotPreset, {
+    slots[idx] = Object.assign({}, preset, {
       slotId: ['A', 'B', 'C'][idx],
-      redFlags: (item.slotPreset.redFlags || []).slice(),
-      qualityChecks: (item.slotPreset.qualityChecks || []).slice(),
+      redFlags: (preset.redFlags || []).slice(),
+      qualityChecks: (preset.qualityChecks || []).slice(),
     });
     saveImjangSlots(slots);
     activeImjangSlot = idx;
@@ -1447,15 +1528,6 @@
   }
 
   function init() {
-    // Rewrite static relative .md links to GitHub Blob when hosted on github.io
-    document.querySelectorAll('a[href]').forEach((a) => {
-      const rawHref = a.getAttribute('href');
-      const resolved = resolveDocUrl(rawHref);
-      if (resolved !== rawHref) {
-        a.setAttribute('href', resolved);
-      }
-    });
-
     // Tabs with WAI-ARIA aria-selected sync
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1686,7 +1758,13 @@
       }
     });
 
-    // Tab 7: 21 Real Complexes Catalog filters & 1-click A/B/C loader
+    // Tab 7: 57 Real Complexes Catalog filters & 1-click A/B/C loader
+    if ($('cxCatalogScope')) {
+      $('cxCatalogScope').addEventListener('change', renderRealComplexTable);
+    }
+    if ($('cxLeaseFilter')) {
+      $('cxLeaseFilter').addEventListener('change', renderRealComplexTable);
+    }
     if ($('cxNeighborhood')) {
       $('cxNeighborhood').addEventListener('change', renderRealComplexTable);
     }
@@ -1698,6 +1776,8 @@
     }
     if ($('btnResetCxFilter')) {
       $('btnResetCxFilter').addEventListener('click', () => {
+        if ($('cxCatalogScope')) $('cxCatalogScope').value = 'ALL';
+        if ($('cxLeaseFilter')) $('cxLeaseFilter').value = 'ALL';
         $('cxNeighborhood').value = 'ALL';
         $('cxVerdict').value = 'ALL';
         $('cxSearch').value = '';
@@ -1708,7 +1788,11 @@
       $('realComplexTableBody').addEventListener('click', (ev) => {
         const btn = ev.target.closest('.cx-load-btn');
         if (!btn) return;
-        loadComplexIntoSlot(btn.dataset.cxId, Number(btn.dataset.targetSlot));
+        loadComplexIntoSlot(
+          btn.dataset.cxId,
+          Number(btn.dataset.targetSlot),
+          btn.dataset.useAlt === '1'
+        );
       });
     }
 
@@ -1721,6 +1805,7 @@
 
     renderAll();
     renderCoverageTab();
+    renderExtendedReferenceTables();
     renderRealComplexTable();
   }
 

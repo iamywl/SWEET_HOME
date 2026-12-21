@@ -876,7 +876,7 @@ test('여의도×선릉 9대 통근 조합 동점 역전 0건 및 핵심 권역 
 
 // 30. 페르소나 매칭 검증 (5,000만 초과 P9 1순위 & P2 제외, 3,600만 P2 포함, COFIX 동적 금리)
 test('페르소나 매칭: 연 5,000만 초과 P9 최우선·P2 제외, 3,600만 P2 포함, COFIX 동적 반영', () => {
-  assert.strictEqual(Object.keys(E.PERSONA_FILES).length, 11);
+  assert.strictEqual(Object.keys(E.PERSONA_FILES).length, 14);
 
   // 1) 연봉 5,400만(과세 5,160만 > 5,000만): P9 1위 & P2 미포함
   const highInput = {
@@ -1087,7 +1087,7 @@ test('P10 연동 임장 스키마: RF-01~05 (5건) + CK-01~25 (25건×4점=100�
     E.IMJANG_RED_FLAGS.map((r) => r.code),
     ['RF-01', 'RF-02', 'RF-03', 'RF-04', 'RF-05']
   );
-  assert.strictEqual(Object.keys(E.IMJANG_NEIGHBORHOOD_META).length, 7);
+  assert.strictEqual(Object.keys(E.IMJANG_NEIGHBORHOOD_META).length, 19);
   assert.ok(E.IMJANG_NEIGHBORHOOD_META.yeomchang.exits.includes('1·2번'));
   assert.ok(E.IMJANG_NEIGHBORHOOD_META.yeongdeungpo_gucheong.exits.includes('포레나당산'));
 });
@@ -1879,6 +1879,335 @@ test('[v3 R1/R5] 자치구 중복제외 단서·왕십리 30~35분·#26 15%·#37
   assert.ok(sCx01.infoNotes.some((n) => n.includes('경계 구간')));
   const sYouth = E.analyzePropertySafety({ propertyType: 'youth_private', officialPrice: 200000000, deposit: 90000000 });
   assert.ok(sYouth.warnings.some((w) => w.includes('제7항') && w.includes('2026.7.1')));
+});
+
+// 56. [v4] 서울 25개 전 자치구 전수 감사표(25구 · Tier S3/A5/B10/C7) 및 비서울 경계 함정(광명·성남) 검증
+test('[v4] SEOUL_25_GU_AUDIT 25개 고유 자치구 (S3/A5/B10/C7) & NON_SEOUL_BORDER_TRAPS (광명·성남)', () => {
+  assert.strictEqual(E.SEOUL_25_GU_AUDIT.length, 25);
+  const names = new Set(E.SEOUL_25_GU_AUDIT.map((g) => g.name));
+  assert.strictEqual(names.size, 25, '25 unique Seoul districts');
+  const tiers = { 'Tier S': 0, 'Tier A': 0, 'Tier B': 0, 'Tier C': 0 };
+  E.SEOUL_25_GU_AUDIT.forEach((g) => {
+    tiers[g.tier] += 1;
+  });
+  assert.deepStrictEqual(tiers, { 'Tier S': 3, 'Tier A': 5, 'Tier B': 10, 'Tier C': 7 });
+  assert.strictEqual(E.NON_SEOUL_BORDER_TRAPS.length, 2);
+  assert.ok(E.NON_SEOUL_BORDER_TRAPS.some((t) => t.area.includes('광명')));
+  assert.ok(E.NON_SEOUL_BORDER_TRAPS.some((t) => t.area.includes('성남')));
+});
+
+// 57. [v4] 7호선 6대 축 · 선릉확장 6대 축 · 선릉 0환승 직통버스 13개 & 미경유 오해 노선 배제 검증
+test('[v4] LINE7(6) · SEOLLEUNG_EXT(6) 권역 & SEOLLEUNG_DIRECT_BUSES(13, 4312 포함, 242/3412 제외)', () => {
+  assert.strictEqual(E.LINE7_CORRIDORS.length, 6);
+  assert.strictEqual(E.SEOLLEUNG_EXT_CORRIDORS.length, 6);
+  assert.strictEqual(E.SEOLLEUNG_DIRECT_BUSES.length, 13);
+  const routes = new Set(E.SEOLLEUNG_DIRECT_BUSES.map((b) => b.route));
+  ['360', '341', '146', '740', '472', '4312', '333', '6411', '3414', '3426', 'N13', 'N31', 'N61'].forEach((r) => {
+    assert.ok(routes.has(r), `Direct bus ${r} must exist`);
+  });
+  ['242', '3411', '3412', '301', '350', '401', '420', '143', '3422', '4319'].forEach((bad) => {
+    assert.ok(!routes.has(bad), `Non-stopping bus ${bad} must NOT be in SEOLLEUNG_DIRECT_BUSES`);
+    assert.ok(E.SEOLLEUNG_NON_STOPPING_BUSES.includes(bad), `Non-stopping bus ${bad} must be documented`);
+  });
+});
+
+// 58. [v4] P14 3대 공공·정책주택 5트랙 비교 데이터 (차량 4,542만↓ 완화 · 2025.7.1 무이자 종료 · SOCO 공식번호)
+test('[v4] PUBLIC_HOUSING_BIG3_COMPARISON 5트랙 정합성 (4,542만 차량 허용 · 2025.7.1 무이자 종료)', () => {
+  assert.strictEqual(E.PUBLIC_HOUSING_BIG3_COMPARISON.length, 5);
+  const socoPriv = E.PUBLIC_HOUSING_BIG3_COMPARISON.find((x) => x.id === 'soco_private');
+  const socoPub = E.PUBLIC_HOUSING_BIG3_COMPARISON.find((x) => x.id === 'soco_public');
+  assert.ok(socoPriv.rentLevel.includes('2025.7.1'));
+  assert.ok(socoPriv.carRule.includes('4,542만') && socoPub.carRule.includes('4,542만'));
+  assert.ok(socoPriv.agency.includes('1600-3456') && socoPriv.agency.includes('02-793-0765'));
+});
+
+// 59. [v4] 통합 57개 실제 단지 카탈로그 (CX 21 + L7 18 + SL 18 = 57, S15/A25/B14/X3, 중복 0건)
+test('[v4] ALL_COMPLEX_IMJANG_CATALOG 57선 (S15/A25/B14/X3) ID·단지명 중복 0건', () => {
+  assert.strictEqual(E.LINE7_COMPLEX_IMJANG_CATALOG.length, 18);
+  assert.strictEqual(E.SEOLLEUNG_COMPLEX_IMJANG_CATALOG.length, 18);
+  assert.strictEqual(E.ALL_COMPLEX_IMJANG_CATALOG.length, 57);
+  const all = E.filterRealComplexCatalog({ catalogScope: 'ALL' });
+  assert.deepStrictEqual(all.counts, { total: 57, S: 15, A: 25, B: 14, X: 3 });
+
+  const idSet = new Set(E.ALL_COMPLEX_IMJANG_CATALOG.map((x) => x.id));
+  const nameSet = new Set(E.ALL_COMPLEX_IMJANG_CATALOG.map((x) => x.name));
+  assert.strictEqual(idSet.size, 57, '57 unique complex IDs');
+  assert.strictEqual(nameSet.size, 57, '57 unique complex names');
+  E.ALL_COMPLEX_IMJANG_CATALOG.forEach((item) => {
+    assert.ok(E.IMJANG_NEIGHBORHOOD_META[item.neighborhoodId], `${item.id} valid neighborhoodId`);
+  });
+});
+
+// 60. [v4] P12 디스크 제3-1장 마스터 표 L7-01~18 ID·등급 1:1 동기화 검증
+test('[v4] P12 디스크 제3-1장 L7-01~18 ID 및 등급(S4/A9/B5/X0) 1:1 일치 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const p12Path = path.resolve(__dirname, E.PERSONA_FILES.P12);
+  assert.ok(fs.existsSync(p12Path), 'P12 file must exist');
+  const md = fs.readFileSync(p12Path, 'utf8');
+  const sec3 = md.split('### 3-1.')[1].split('### 3-2.')[0];
+  const parsed = [];
+  sec3.split('\n').forEach((line) => {
+    if (line.startsWith('| `L7-')) {
+      const parts = line.trim().replace(/^\||\|$/g, '').split('|').map((s) => s.trim());
+      const id = parts[0].replace(/`/g, '');
+      const m = parts[9].match(/\*\*([SABX])\*\*/);
+      assert.ok(m, `Verdict missing on ${id}`);
+      parsed.push({ id, verdict: m[1] });
+    }
+  });
+  assert.strictEqual(parsed.length, 18);
+  parsed.forEach((row, idx) => {
+    assert.strictEqual(E.LINE7_COMPLEX_IMJANG_CATALOG[idx].id, row.id);
+    assert.strictEqual(E.LINE7_COMPLEX_IMJANG_CATALOG[idx].verdict, row.verdict);
+  });
+});
+
+// 61. [v4] P13 디스크 제3-1장 마스터 표 SL-01~18 ID·등급 1:1 동기화 검증
+test('[v4] P13 디스크 제3-1장 SL-01~18 ID 및 등급(S5/A8/B4/X1) 1:1 일치 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const p13Path = path.resolve(__dirname, E.PERSONA_FILES.P13);
+  assert.ok(fs.existsSync(p13Path), 'P13 file must exist');
+  const md = fs.readFileSync(p13Path, 'utf8');
+  const sec3 = md.split('### 3-1.')[1].split('### 3-2.')[0];
+  const parsed = [];
+  sec3.split('\n').forEach((line) => {
+    if (line.startsWith('| `SL-')) {
+      const parts = line.trim().replace(/^\||\|$/g, '').split('|').map((s) => s.trim());
+      const id = parts[0].replace(/`/g, '');
+      const m = parts[9].match(/\*\*([SABX])\*\*/);
+      assert.ok(m, `Verdict missing on ${id}`);
+      parsed.push({ id, verdict: m[1] });
+    }
+  });
+  assert.strictEqual(parsed.length, 18);
+  parsed.forEach((row, idx) => {
+    assert.strictEqual(E.SEOLLEUNG_COMPLEX_IMJANG_CATALOG[idx].id, row.id);
+    assert.strictEqual(E.SEOLLEUNG_COMPLEX_IMJANG_CATALOG[idx].verdict, row.verdict);
+  });
+});
+
+// 62. [v4] filterRealComplexCatalog catalogScope & leaseFilter 조합 검증
+test('[v4] filterRealComplexCatalog catalogScope(ALL/CORE21/LINE7/SEOLLEUNG) & leaseFilter(JEONSE/WOLSE/PUBLIC)', () => {
+  assert.strictEqual(E.filterRealComplexCatalog({}).items.length, 21, 'Default scope remains CORE21');
+  assert.strictEqual(E.filterRealComplexCatalog({ catalogScope: 'ALL' }).items.length, 57);
+  assert.strictEqual(E.filterRealComplexCatalog({ catalogScope: 'LINE7' }).items.length, 18);
+  assert.strictEqual(E.filterRealComplexCatalog({ catalogScope: 'SEOLLEUNG' }).items.length, 18);
+  assert.strictEqual(E.filterRealComplexCatalog({ catalogScope: 'ALL', verdict: 'X' }).items.length, 3);
+  assert.ok(E.filterRealComplexCatalog({ catalogScope: 'ALL', leaseFilter: 'JEONSE' }).items.length >= 15);
+  assert.ok(E.filterRealComplexCatalog({ catalogScope: 'ALL', leaseFilter: 'WOLSE' }).items.length >= 40);
+  assert.ok(E.filterRealComplexCatalog({ catalogScope: 'ALL', leaseFilter: 'PUBLIC' }).items.length >= 15);
+});
+
+// 63. [v4] 신규 36선 slotPreset + altSlotPreset 전수 평가 · L7-18 노원 통근점수 열위 · SL-03 CONTRACT_FORBIDDEN
+test('[v4] 신규 36선(L7+SL) slotPreset & altSlotPreset 전수 평가 · L7-18<L7-04 통근 · SL-03 CONTRACT_FORBIDDEN', () => {
+  const prof = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 45000000,
+    emergencyReserve: 2000000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+    ybdWeightPct: 50,
+    commutePriority: 'balanced',
+  };
+  const new36 = E.LINE7_COMPLEX_IMJANG_CATALOG.concat(E.SEOLLEUNG_COMPLEX_IMJANG_CATALOG);
+  new36.forEach((item) => {
+    const rMain = E.evaluateImjangProperty(item.slotPreset, prof);
+    assert.ok(Number.isFinite(rMain.totalImjangScore), `${item.id} main finite score`);
+    assert.ok(Number.isFinite(rMain.netMonthlyHousingCost), `${item.id} main finite cost`);
+    assert.ok(rMain.commuteWeightedMin > 0, `${item.id} real corridor commuteWeightedMin`);
+    if (item.verdict === 'X') {
+      assert.strictEqual(rMain.isDisqualified, true, `${item.id} X must be disqualified`);
+      assert.strictEqual(rMain.finalGrade, 'CONTRACT_FORBIDDEN', `${item.id} X must be CONTRACT_FORBIDDEN`);
+    } else if (item.verdict === 'S') {
+      assert.strictEqual(rMain.isDisqualified, false, `${item.id} S must not be disqualified`);
+    }
+    if (item.altSlotPreset) {
+      const rAlt = E.evaluateImjangProperty(item.altSlotPreset, prof);
+      assert.ok(Number.isFinite(rAlt.totalImjangScore), `${item.id} alt finite score`);
+    }
+  });
+
+  const rL704 = E.evaluateImjangProperty(E.LINE7_COMPLEX_IMJANG_CATALOG[3].slotPreset, prof);
+  const rL718 = E.evaluateImjangProperty(E.LINE7_COMPLEX_IMJANG_CATALOG[17].slotPreset, prof);
+  assert.ok(
+    rL718.scores.commuteScore < rL704.scores.commuteScore,
+    `L7-18 Nowon commuteScore(${rL718.scores.commuteScore}) must be < L7-04 Sinpung(${rL704.scores.commuteScore})`
+  );
+});
+
+// 64. [v4] L7/SL 공공임대(public_rental) 0원 가드 & 일반 오피스텔 #03 반전세(5,000만→3,500만·1.3%) 검증
+test('[v4] L7-01/02·SL-02/04/08 public_rental 0원 보증료 & L7-03/SL-01/06/14 #03 반전세 정밀도', () => {
+  const prof = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 30000000,
+    emergencyReserve: 2000000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+  };
+  ['L7-01', 'L7-02', 'SL-02', 'SL-04', 'SL-08'].forEach((id) => {
+    const item = E.ALL_COMPLEX_IMJANG_CATALOG.find((x) => x.id === id);
+    const r = E.evaluateImjangProperty(item.slotPreset, prof);
+    assert.strictEqual(r.safety.isPublicRental, true, `${id} public_rental`);
+    assert.strictEqual(r.safety.totalOutOfPocketFee, 0, `${id} 0 private HUG fee`);
+    assert.strictEqual(r.safety.seoulSupportRefund, 0, `${id} 0 refund`);
+  });
+
+  ['L7-03', 'SL-01', 'SL-06', 'SL-14'].forEach((id) => {
+    const item = E.ALL_COMPLEX_IMJANG_CATALOG.find((x) => x.id === id);
+    const rAlt = E.evaluateImjangProperty(item.altSlotPreset, prof);
+    assert.strictEqual(rAlt.loanTrackType, 'bosung_wolse', `${id} alt must use #03 bosung_wolse`);
+    assert.strictEqual(rAlt.estimatedLoan, 35000000, `${id} alt 5,000만×70%=3,500만`);
+    assert.strictEqual(rAlt.loanRatePct, 1.3, `${id} alt rate 1.3%`);
+  });
+});
+
+// 65. [v4] web/ 코드 전반 금지 문자열(vertexaisearch·서울주택도시공사·http://·iamywl.github.io·GitHub Pages) 0건 검증
+test('[v4] web/engine.js · web/app.js · web/index.html 금지 패턴 및 GitHub Pages 잔존 0건 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const targets = ['engine.js', 'app.js', 'index.html'];
+  const banned = ['vertexaisearch', 'grounding-api-redirect', '서울주택도시공사', 'http://', 'iamywl.github.io', 'GitHub Pages'];
+  targets.forEach((fname) => {
+    const src = fs.readFileSync(path.resolve(__dirname, fname), 'utf8');
+    banned.forEach((bad) => {
+      assert.ok(!src.includes(bad), `Banned substring "${bad}" found in web/${fname}`);
+    });
+  });
+});
+
+// 66. [v4] P1~P14 전수 페르소나 문서 및 APPLICATION_GUIDE.md 디스크 실존 검증
+test('[v4] PERSONA_FILES 14종(P1~P14) 및 APPLICATION_GUIDE.md 디스크 실존 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  assert.strictEqual(Object.keys(E.PERSONA_FILES).length, 14);
+  Object.entries(E.PERSONA_FILES).forEach(([k, rel]) => {
+    const abs = path.resolve(__dirname, rel);
+    assert.ok(fs.existsSync(abs), `${k} missing on disk: ${abs}`);
+  });
+  assert.ok(fs.existsSync(path.resolve(__dirname, '../APPLICATION_GUIDE.md')), 'APPLICATION_GUIDE.md must exist');
+});
+
+// 67. [v4] web/index.html 필수 DOM ID(57선 필터·25구·버스·3대 공공주택) 존재 검증
+test('[v4] web/index.html 필수 DOM ID 정합성 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const html = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf8');
+  [
+    'cxCatalogScope',
+    'cxLeaseFilter',
+    'cxNeighborhood',
+    'cxVerdict',
+    'cxSearch',
+    'big3PublicHousingTableBody',
+    'seoul25GuTableBody',
+    'seolleungBusTableBody',
+    'borderTrapsBox',
+    'nonStoppingBusNotice',
+  ].forEach((id) => {
+    assert.ok(html.includes(`id="${id}"`), `Missing DOM id="${id}" in web/index.html`);
+  });
+});
+
+// 68. [v4] P12/P13/P14/APPLICATION_GUIDE.md 차량 4,542만↓ 완화 · #03 4,500만 · SOCO 공식번호 교차 정합성 검증
+test('[v4] P12/P13/P14/APPLICATION_GUIDE.md 핵심 2026 정책 팩트 교차 정합성 검증', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const guide = fs.readFileSync(path.resolve(__dirname, '../APPLICATION_GUIDE.md'), 'utf8');
+  const p14 = fs.readFileSync(path.resolve(__dirname, E.PERSONA_FILES.P14), 'utf8');
+  const p12 = fs.readFileSync(path.resolve(__dirname, E.PERSONA_FILES.P12), 'utf8');
+  const p13 = fs.readFileSync(path.resolve(__dirname, E.PERSONA_FILES.P13), 'utf8');
+  [guide, p14, p12, p13].forEach((doc, idx) => {
+    assert.ok(doc.includes('4,542만'), `Doc ${idx} must include 4,542만 car standard`);
+    assert.ok(!doc.includes('www.nhis.go.kr'), `Doc ${idx} must not use NXDOMAIN nhis.go.kr`);
+    assert.ok(!doc.includes('02-2133-6283'), `Doc ${idx} must not use wrong 모아주택과 phone`);
+  });
+  assert.ok(guide.includes('4,500만') && guide.includes('1600-3456') && guide.includes('02-793-0765'));
+});
+
+// 69. [v4.1] 개별 역 단위 commuteOverride 정밀도 & 서울시 이자지원 HF-HUG 미스매치 방어 경고 검증
+test('[v4.1] 개별 단지 commuteOverride(L7-17>L7-18, SL-12/16/18) 정밀도 및 seoul_interest HF-HUG 미스매치 경고', () => {
+  const prof = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    seedMoney: 45000000,
+    emergencyReserve: 2000000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+    ybdWeightPct: 50,
+    commutePriority: 'balanced',
+  };
+  const byId = (id) => E.ALL_COMPLEX_IMJANG_CATALOG.find((x) => x.id === id);
+  const rL717 = E.evaluateImjangProperty(byId('L7-17').slotPreset, prof);
+  const rL718 = E.evaluateImjangProperty(byId('L7-18').slotPreset, prof);
+  const rSL12 = E.evaluateImjangProperty(byId('SL-12').slotPreset, prof);
+  const rSL16 = E.evaluateImjangProperty(byId('SL-16').slotPreset, prof);
+  const rSL18 = E.evaluateImjangProperty(byId('SL-18').slotPreset, prof);
+
+  assert.strictEqual(rL717.commuteYbdMin, 46);
+  assert.strictEqual(rL717.commuteGbdMin, 30);
+  assert.strictEqual(rL718.commuteYbdMin, 60);
+  assert.strictEqual(rL718.commuteGbdMin, 43);
+  assert.ok(
+    rL717.scores.commuteScore > rL718.scores.commuteScore,
+    `L7-17 Sangbong (${rL717.scores.commuteScore}) must outscore L7-18 Nowon (${rL718.scores.commuteScore})`
+  );
+  assert.strictEqual(rSL12.commuteYbdMin, 37);
+  assert.strictEqual(rSL12.commuteGbdMin, 45);
+  assert.strictEqual(rSL16.commuteYbdMin, 11);
+  assert.strictEqual(rSL16.commuteGbdMin, 42);
+  assert.strictEqual(rSL18.commuteYbdMin, 30);
+  assert.strictEqual(rSL18.commuteGbdMin, 8);
+
+  // seoul_interest HF-HUG mismatch warning check
+  const seoulProp = E.evaluateImjangProperty(byId('SL-18').slotPreset, { ...prof, seedMoney: 10000000 });
+  assert.strictEqual(seoulProp.loanTrackType, 'seoul_interest');
+  const joinedWarn = seoulProp.loanWarnings.join(' ');
+  assert.ok(joinedWarn.includes('HF-HUG 미스매치'), 'seoul_interest must include HF-HUG mismatch warning');
+  assert.ok(joinedWarn.includes('14일 전'), 'seoul_interest must require 14-day pre-check');
+});
+
+// 70. [v4.1] PUBLIC 필터 공공혼합 단지 완결성(CX-13/14, L7-04/08/10/18, SL-11) & R1 2026 정책 문구 정합 검증
+test('[v4.1] PUBLIC 필터 공공혼합 단지 완결성(≥25건) 및 R1 2026 정책 문구(소득금액증명원·4구간·드림 2.2~3.5%/3,600만) 검증', () => {
+  const pubItems = E.filterRealComplexCatalog({ catalogScope: 'ALL', leaseFilter: 'PUBLIC' }).items;
+  const pubIds = new Set(pubItems.map((x) => x.id));
+  assert.ok(pubItems.length >= 25, `Expected ≥25 PUBLIC complexes, got ${pubItems.length}`);
+  ['CX-13', 'CX-14', 'L7-04', 'L7-08', 'L7-10', 'L7-18', 'SL-11'].forEach((id) => {
+    assert.ok(pubIds.has(id), `PUBLIC filter must include ${id}`);
+  });
+
+  const prof = {
+    baseYear: 2026,
+    age: 29,
+    annualSalary: 45000000,
+    mealNonTaxMonthly: 200000,
+    joinTiming: '2026_hired_full',
+    companyType: 'sme_eligible',
+    targetDeposit: 10000000,
+    targetRent: 550000,
+  };
+  const pay = E.calculatePayrollAndTax(prof);
+  const el = E.evaluateEligibility(prof, pay);
+  const seoulRent = el.items.find((x) => x.id === 'seoul_rent');
+  const dream = el.items.find((x) => x.id === 'dream_housing');
+  const rec = E.recommendNeighborhoodsAndPersonas(prof, el);
+  const sillim = rec.neighborhoods.find((n) => n.id === 'sillim');
+  const ledger12 = E.POLICY_UNIVERSE_LEDGER.find((x) => x.id === '#12');
+
+  assert.ok(seoulRent.cutoffText.includes('소득금액증명원'), 'seoul_rent cutoffText must cite 소득금액증명원');
+  assert.ok(sillim.caution.includes('4구간'), 'sillim caution must cite 4구간');
+  assert.ok(dream.cutoffText.includes('3,600만') && dream.cutoffText.includes('2.2~3.5%'));
+  assert.ok(dream.detail.includes('3,600만') && dream.detail.includes('2.2~3.5%'));
+  assert.ok(ledger12.detail.includes('2.2~3.5%') && ledger12.detail.includes('2026.10'));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);

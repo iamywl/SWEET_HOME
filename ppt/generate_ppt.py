@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-SWEET_HOME 16-Slide Executive PowerPoint Generator
+SWEET_HOME 23-Slide Executive PowerPoint Generator
 Generates: ppt/SWEET_HOME_서울청년주거_임장_종합전략_브리핑.pptx
-Source of truth: P01~P11, ROADMAP.md, COVERAGE_COMPLETENESS_PROOF.md (2026-12-20 verified)
+Source of truth: APPLICATION_GUIDE.md, P01~P14, ROADMAP.md, COVERAGE_COMPLETENESS_PROOF.md (2026-12-21 verified)
 """
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ C_RED_BD = RGBColor(254, 202, 202)
 
 C_SLATE_BG = RGBColor(226, 232, 240)
 
-TOTAL_SLIDES = 16
+TOTAL_SLIDES = 23
 
 
 def set_run_font(run, size_pt: float, bold: bool = False, color: RGBColor = C_BODY, font_name: str = FONT_NAME):
@@ -377,17 +377,17 @@ def build_presentation(output_path: Path):
     add_rect(s1, 0.24, 0, 0.06, 7.5, fill=RGBColor(96, 165, 250))
     # Subtle geometric right accent card
     add_rect(s1, 8.95, 0.55, 3.92, 4.35, fill=C_NAVY_2, border=RGBColor(51, 65, 85), border_pt=1.0, rounded=True)
-    add_badge(s1, 0.72, 0.65, 3.65, 0.38, "SWEET_HOME  ·  2026-12-20 최종 검증판",
+    add_badge(s1, 0.72, 0.65, 3.85, 0.38, "SWEET_HOME  ·  2026-12-21 최종 검증판",
               bg=C_BLUE_DARK, fg=C_WHITE, border=RGBColor(96, 165, 250), size_pt=10.0)
 
     add_textbox(s1, 0.72, 1.25, 7.95, 1.85,
-                "2026·2027 서울 청년 주거·금융·절세\n& 여의도×선릉 실제 단지 21선\nAI 자율 온라인 임장 종합 브리핑",
-                size_pt=29.5, bold=True, color=C_WHITE, line_spacing=1.18)
+                "2026·2027 서울 청년 주거·금융·절세\n& 25개 구 · 57개 실제 단지 전세·월세\nAI 자율 임장 & 실전 신청 종합 브리핑",
+                size_pt=28.0, bold=True, color=C_WHITE, line_spacing=1.18)
 
     add_textbox(s1, 0.72, 3.35, 7.90, 0.85,
                 "1997년생(만 29→30세) · 미혼 무주택 1인가구 · 중소기업 신규 입사 · 연봉 4,500만 원\n"
-                "서울 여의도(5·9호선) × 선릉(2·수인분당·선정릉 9급행) 양방향 출퇴근 맞춤형 전략서",
-                size_pt=12.5, bold=False, color=C_LIGHT_TEXT, line_spacing=1.35)
+                "서울 여의도(YBD) × 선릉(GBD) 0·1환승 전수 교통망 & 3대 공공주택 완전해부 전략서",
+                size_pt=12.2, bold=False, color=C_LIGHT_TEXT, line_spacing=1.35)
 
     # Right Profile & Verification Summary Card
     add_textbox(s1, 9.20, 0.78, 3.45, 0.35, "■ 분석 기준 프로필 (확정 스펙)", size_pt=12.0, bold=True, color=RGBColor(147, 197, 253))
@@ -395,47 +395,47 @@ def build_presentation(output_path: Path):
         ("세전 / 과세 급여", "연 4,500만 / 과세 4,260만 (월 355만)"),
         ("2026 4대보험", "월 344,950원 (연 4,139,400원)"),
         ("월 실수령 기준", "RIR 보수 330만 (실질 337~339만)"),
-        ("주요 정책대출", "버팀목 2.60% · 서울이자 2.47%"),
-        ("핵심 주의 변경", "25.7.1 청년안심 무이자 신규 종료"),
-        ("검증 품질 게이트", "6인 교차검토 + 로그감사 + 신빙성 98~99"),
+        ("주요 정책대출", "버팀목 2.60% · 서울이자 2.47% · #03 1.3%"),
+        ("2026 핵심 정정", "무이자 25.7.1 종료 · 안심차량 4,542만↓ 허용"),
+        ("검증 품질 게이트", "14대 페르소나 · 6인 검토+감사 · 98~99점"),
     ]
     py = 1.26
     for k, v in prof_rows:
         add_textbox(s1, 9.20, py, 3.45, 0.22, k, size_pt=8.8, bold=True, color=RGBColor(148, 163, 184))
-        add_textbox(s1, 9.20, py + 0.20, 3.45, 0.26, v, size_pt=10.2, bold=True, color=C_WHITE)
+        add_textbox(s1, 9.20, py + 0.20, 3.45, 0.26, v, size_pt=9.8, bold=True, color=C_WHITE)
         py += 0.56
 
     # Bottom 4 KPI Proof Tiles
     cover_kpis = [
         ("111개 전수 정책", "5대 계층 × 6대 수단 30셀\n적격 69/69 (100.00%) 증명", RGBColor(59, 130, 246)),
-        ("21개 실제 단지 실사", "7대 권역 × 3곳 = S6 · A8 · B5 · X2\n1원 단위 python3 Decimal 검산", RGBColor(16, 185, 129)),
-        ("보증사고 0% 방어", "도림브라보·사당 코브 민간 X 분리\nHUG 126%/90%/60%·특약 5종", RGBColor(245, 158, 11)),
-        ("라이브 웹 & PPT 제공", "포트 불필요 · GitHub Pages\n웹 PPT + 7대 탭 시뮬레이터", RGBColor(139, 92, 246)),
+        ("25개 구 · 57개 실제 단지", "CX 21 + L7 18 + SL 18 (S15·A25·B14·X3)\n전세·월세 1원 단위 Decimal 검산", RGBColor(16, 185, 129)),
+        ("보증사고 0% 방어", "도림·코브·잠실센트럴 X 3곳 격리\nHUG 126%/90%/60%·특약 5종", RGBColor(245, 158, 11)),
+        ("마크다운 신청 매뉴얼", "APPLICATION_GUIDE · P01~P14\n23장 PPTX & 70개 자동 검산 테스트", RGBColor(139, 92, 246)),
     ]
     kx = 0.72
     for title_k, desc_k, accent_c in cover_kpis:
         add_rect(s1, kx, 5.25, 2.86, 1.52, fill=C_NAVY_2, border=RGBColor(51, 65, 85), border_pt=1.0, rounded=True)
         add_rect(s1, kx + 0.04, 5.27, 2.78, 0.06, fill=accent_c)
-        add_textbox(s1, kx + 0.16, 5.42, 2.55, 0.34, title_k, size_pt=12.5, bold=True, color=C_WHITE)
-        add_textbox(s1, kx + 0.16, 5.82, 2.55, 0.80, desc_k, size_pt=9.6, bold=False, color=C_LIGHT_TEXT, line_spacing=1.28)
+        add_textbox(s1, kx + 0.16, 5.42, 2.55, 0.34, title_k, size_pt=12.0, bold=True, color=C_WHITE)
+        add_textbox(s1, kx + 0.16, 5.82, 2.55, 0.80, desc_k, size_pt=9.4, bold=False, color=C_LIGHT_TEXT, line_spacing=1.28)
         kx += 3.05
 
     add_linked_footer_bar(
         s1, 0.72, 6.96, 12.15, 0.34,
         [
-            ("GitHub 저장소: ", None, RGBColor(148, 163, 184)),
+            ("GitHub 아카이브: ", None, RGBColor(148, 163, 184)),
             ("https://github.com/iamywl/SWEET_HOME", "https://github.com/iamywl/SWEET_HOME", RGBColor(147, 197, 253)),
-            ("   |   웹 PPT: ", None, RGBColor(148, 163, 184)),
-            ("https://iamywl.github.io/SWEET_HOME/ppt/", "https://iamywl.github.io/SWEET_HOME/ppt/", RGBColor(147, 197, 253)),
-            ("   |   시뮬레이터: ", None, RGBColor(148, 163, 184)),
-            ("https://iamywl.github.io/SWEET_HOME/web/", "https://iamywl.github.io/SWEET_HOME/web/", RGBColor(147, 197, 253)),
+            ("   |   신청 매뉴얼: ", None, RGBColor(148, 163, 184)),
+            ("APPLICATION_GUIDE.md", "https://github.com/iamywl/SWEET_HOME/blob/main/APPLICATION_GUIDE.md", RGBColor(147, 197, 253)),
+            ("   |   14대 페르소나: ", None, RGBColor(148, 163, 184)),
+            ("personas/README.md", "https://github.com/iamywl/SWEET_HOME/blob/main/personas/README.md", RGBColor(147, 197, 253)),
         ],
         size_pt=8.9,
     )
 
     set_notes(s1,
-              "표지 슬라이드. 본 브리핑은 2026-12-20 기준 11개 페르소나(P01~P11), 10대 심화 리서치, 111건 정책 100% 커버리지 증명서, "
-              "7대 권역 21개 실제 단지 AI 자율 온라인 임장 실사 결과를 16장으로 집약한 최종 전략서입니다.\n"
+              "표지 슬라이드. 본 브리핑은 2026-12-21 기준 14대 페르소나(P01~P14), APPLICATION_GUIDE.md, 111건 정책 100% 커버리지 증명서, "
+              "서울 25개 전 자치구 및 57개 실제 단지(CX 21 + L7 18 + SL 18) 전세·월세 실사 결과를 23장으로 집약한 최종 전략서입니다.\n"
               "공식 출처: https://github.com/iamywl/SWEET_HOME | https://nhuf.molit.go.kr | https://housing.seoul.go.kr | https://soco.seoul.go.kr/youth/main/main.do")
 
     # =========================================================================
@@ -463,7 +463,7 @@ def build_presentation(output_path: Path):
          C_RED,
          [("[종료] 25.7.1 무이자 종료: ", "청년안심 보증금 0% 무이자 지원은 2025.7.1 신규 신청 공식 종료 (기존 연장만 유지)"),
           ("[보존] 생애 1회 카드 보호: ", "서울시 이자지원(생애 1회·공공 이사 시 중단)을 단기 브릿지에 절대 소진 금지"),
-          ("[차단] 민간 사고 단지 회피: ", "도림브라보·사당 코브 민간임대분(X) 100% 계약 금지")]),
+          ("[차단] 민간 사고 단지 회피: ", "도림브라보(CX-06)·사당 코브(CX-09)·잠실 센트럴파크(SL-03) 민간임대분(X) 100% 계약 금지")]),
     ]
     dx = 0.42
     for d_title, d_accent, d_items in decisions:
@@ -549,12 +549,12 @@ def build_presentation(output_path: Path):
     el_rows = [
         ["① 청년전용 버팀목 (+중기우대)", "통과", "연 5,000만 · 순자산 3.45억 · 보증 3억↓", "여유 +740만 · 연 2.60%(4년) · 재직 1년↓ 2천만 제한 사전확인"],
         ["② 서울시 청년 임차보증금 이자지원", "통과", "미혼 연 5,000만(26.6 완화) · 3억/월 90↓", "최대 2억(90%)·추정 2.47% · 생애 1회·하나은행 소득차등 심사"],
-        ["③ SH 서울주택도시개발공사 공공 120%", "통과", "120% 월 4,576,036원 · 자산 2.51억(일자리 3.45억) · 차량 4,542만↓", "월 +102.6만 여유 · 행복·안심·매입 3순위(경쟁률 40~140:1)"],
-        ["④ 공공 100% 엄격 (전세임대·특공1순위)", "경계", "100% 월 3,813,363원 · 자산 2.51억 · 차량 4,542만↓", "월 +26.3만 경계 (상여 시 2순위 이동 · 구 무이자 25.7.1 종료)"],
-        ["⑤ 서울시 월세 · 중개/이사비 40만", "조건부", "중위 150% 월 3,846,357원 · 월세: 재산 1.3억(보증포함)·차 2,500만 미만·8천/60↓", "건보 +1.1만 · 월세 4구간(15%) 추첨 · 이사비: 거래 2억↓(재산무관)"],
+        ["③ SH 서울주택도시개발공사 공공 120%", "통과", "120% 월 4,576,036원 · 자산 2.51억(일자리 3.45억) · 차량 4,542만↓(안심 23.6 완화)", "월 +102.6만 여유 · 행복·안심·매입 3순위(경쟁률 40~140:1)"],
+        ["④ 공공 100% 엄격 (전세임대·특공1순위)", "경계", "100% 월 3,813,363원 · 자산 2.51억 · 차량 4,542만↓(주차 협소·유료 확인)", "월 +26.3만 경계 (상여 시 2순위 이동 · 구 무이자 25.7.1 종료)"],
+        ["⑤ 서울시 월세 · 중개/이사비 40만", "조건부", "중위 150% 월 3,846,357원 · 월세 2026: 소득금액증명원·환산율 4.5% 합계 90만↓(재산 1.3억·차 2,500만↓)", "월세 4구간 추첨(입주 0~2개월 예외) · 이사비: 거래 2억↓(재산무관)"],
         ["⑥ 국토부 청년월세 지원 (상시화)", "소거", "현행 중위 60% 월 1,538,543원", "월 201만 초과 원천 소거 (27 예산안 중위 100% 273.6만도 초과)"],
         ["⑦ HUG 60% 할인 + 서울시 40만 환급", "통과", "무주택 연 5,000만↓ · 보증 3억↓ · 40만 환급: 만 19~39세(동일구 2년 제한)", "전세 2.3억↓ 반환보증료 실부담 0원 (등록임대·민간안심 제외)"],
-        ["⑧ 드림청약 & 중기 풀패키지 (9·10)", "통과", "드림 연 7,000만↓(26.11.30) · 중기 만 34↓", "월 25만(연 4.5%·공제 120만) + 소득세 90% + 우대저축 + 특공"],
+        ["⑧ 드림청약 & 중기 풀패키지 (9·10)", "통과", "드림 연 7,000만↓(26.10 상향·비과세는 총급여 3,600만↓ 한정) · 중기 만 34↓", "월 25만(세후 3.807%·공제 120만) + 소득세 90% + 우대저축(3/5년·4은행)"],
     ]
     el_hl = {}
     for idx, row in enumerate(el_rows):
@@ -572,7 +572,7 @@ def build_presentation(output_path: Path):
                      cell_highlights=el_hl)
 
     set_notes(s3,
-              "급여·4대보험·세법·10대 자격 판정 정밀 보정. web/engine.js 55개 단위테스트와 1원 오차 없이 일치합니다.\n"
+              "급여·4대보험·세법·10대 자격 판정 정밀 보정. web/engine.js 70개 단위테스트와 1원 오차 없이 일치합니다.\n"
               "출처: https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp | https://housing.seoul.go.kr/site/main/home | https://www.nhis.or.kr")
 
     # =========================================================================
@@ -582,7 +582,7 @@ def build_presentation(output_path: Path):
     add_header_footer(s4, 4, "03 · 100% 커버리지 증명",
                       "대한민국 111개 청년 정책 100% 커버리지 방법론 증명",
                       "단순 키워드 검색의 한계를 넘어 법치행정 30셀 완전 분할 × 2단계 적대적 포획-재포획(Capture-Recapture)으로 폐쇄했습니다.",
-                      "근거: COVERAGE_COMPLETENESS_PROOF.md (신빙성 57 → 99/100) · 웹 시뮬레이터 탭 6 (111건 필터 원장)")
+                      "근거: COVERAGE_COMPLETENESS_PROOF.md (신빙성 57 → 99/100) · 로컬 web/ 오프라인 검산 엔진 탭 6 (111건 필터 원장)")
 
     # Top Left: 5x6 Matrix Summary
     add_card(s4, 0.42, 1.02, 6.95, 3.65, title="■ 5대 법정 발행 계층(L1~L5) × 6대 정책 수단(I1~I6) = 30셀 완전 분할 (111건)",
@@ -647,7 +647,7 @@ def build_presentation(output_path: Path):
 
     set_notes(s4,
               "대한민국 청년 정책 100% 커버리지 증명. 헌법상 예산법률주의·조세법률주의·지방자치 조례주의에 의해 모든 공적 지원은 5대 발행 계층 × 6대 수단 30셀 공식 원장에 등재됩니다.\n"
-              "상세 111건 원장: COVERAGE_COMPLETENESS_PROOF.md 및 https://iamywl.github.io/SWEET_HOME/web/ 탭 6")
+              "상세 111건 원장: COVERAGE_COMPLETENESS_PROOF.md 및 web/ 오프라인 검산 엔진 탭 6 (https://github.com/iamywl/SWEET_HOME)")
 
     # =========================================================================
     # SLIDE 5: 2-YEAR TOTAL COST & SME 90% TAX TRAP
@@ -829,72 +829,78 @@ def build_presentation(output_path: Path):
               "출처: https://www.ydp.go.kr | https://www.dongjak.go.kr | https://www.sd.go.kr | https://www.gwanak.go.kr | https://www.gangnam.go.kr")
 
     # =========================================================================
-    # SLIDE 8: AI AUTONOMOUS IMJANG OVERVIEW (21 COMPLEXES & X ALERTS)
+    # SLIDE 8: AI AUTONOMOUS IMJANG OVERVIEW (57 COMPLEXES & 3 X ALERTS)
     # =========================================================================
     s8 = prs.slides.add_slide(blank)
     add_header_footer(s8, 8, "07 · AI 온라인 임장 총괄",
-                      "AI 자율 온라인 임장 총괄: 21개 실제 단지 판독 & 보증사고 경보",
-                      "7대 권역 × 3개 실존 단지(CX-01~CX-21)의 주소·준공·세대수·시세·HUG 보증사고 이력을 원장 대조로 완결했습니다.",
-                      "근거: P11 제1~2장 · SOCO/SH 공식 모집공고 · 서울시 팩트브리핑(2026.03.19 · 11.12 · 12.18) · 36개 공식 URL 실측")
+                      "AI 자율 온라인 임장 총괄: 통합 57개 실제 단지 & 보증사고 경보(X 3곳)",
+                      "핵심 7권역(CX 21) + 7호선 전구간(L7 18) + 선릉 확장(SL 18) = 총 57개 실존 단지의 전세·월세·HUG 사고 이력을 완결했습니다.",
+                      "근거: P11·P12·P13 · SOCO/SH 공식 모집공고 · 서울시 팩트브리핑(2026.03.19·11.12·12.18) · 서울동부지법 2025타경51068")
 
     # Top 4 KPI Tiles
     k8 = [
-        ("21개 실존 단지", "7대 권역 × 각 3곳 전수 대조\n공고확정 vs 2026 참고범위 분리", C_BLUE, C_BLUE_SOFT),
-        ("S 최우선 6곳 · A 우수 8곳", "S: CX-01·04·07·13·14·19\nA: CX-02·03·08·11·12·16·18·20", C_GREEN, C_GREEN_BG),
-        ("B 조건부·제약 5곳", "역 이격·3억/90만 캡 이탈·RIR 34%+\nCX-05·10·15·17·21", C_AMBER, C_AMBER_BG),
-        ("X 보증사고 경보 2곳", "CX-06 도림브라보 · CX-09 사당 코브\n민간임대분 절대 금지 (SH 공공 분리)", C_RED, C_RED_BG),
+        ("57개 실존 단지 전수", "CX 21 + L7 18 + SL 18 (25개 구)\n공고확정 vs 2026 참고범위 분리", C_BLUE, C_BLUE_SOFT),
+        ("S 최우선 15 · A 우수 25", "추천권 총 40곳 (전세·월세·공공)\n1원 단위 python3 Decimal 검산", C_GREEN, C_GREEN_BG),
+        ("B 조건부·제약 14곳", "자본 5~8천·월세 RIR 34%+\n노원 72~78분 통근 컷오프 포함", C_AMBER, C_AMBER_BG),
+        ("X 보증사고 경보 3곳", "CX-06 도림 · CX-09 코브 · SL-03 잠실\n민간임대분 100% 금지 (SH 분리)", C_RED, C_RED_BG),
     ]
     kx = 0.42
     for kt, kd, kc, kbg in k8:
-        add_rect(s8, kx, 1.00, 2.98, 1.08, fill=kbg, border=kc, border_pt=0.9, rounded=True)
-        add_textbox(s8, kx + 0.12, 1.06, 2.74, 0.30, kt, size_pt=10.8, bold=True, color=kc)
-        add_textbox(s8, kx + 0.12, 1.38, 2.74, 0.64, kd, size_pt=8.4, bold=False, color=C_BODY, line_spacing=1.18)
+        add_rect(s8, kx, 1.00, 2.98, 1.06, fill=kbg, border=kc, border_pt=0.9, rounded=True)
+        add_textbox(s8, kx + 0.12, 1.05, 2.74, 0.28, kt, size_pt=10.5, bold=True, color=kc)
+        add_textbox(s8, kx + 0.12, 1.36, 2.74, 0.64, kd, size_pt=8.3, bold=False, color=C_BODY, line_spacing=1.18)
         kx += 3.17
 
     # Left: 5 Real Fact Corrections + Rating Cutoff Table
-    add_card(s8, 0.42, 2.22, 6.82, 4.74, title="■ AI 자율 실사 5대 팩트 교정 & 정량 등급 판정 기준",
-             accent_top=C_BLUE, title_size=10.8)
-    add_rich_bullets(s8, 0.56, 2.66, 6.54, 2.18, [
-        ("① CX-18 BX201 최인접 역 교정: ", "법정동은 봉천동이나 실제 최인접 역은 2호선 서울대입구역 1·2번 1~2분"),
-        ("② CX-01 효성해링턴 위치 확정: ", "선유도역이 아닌 2·9호선 당산역 11번 출구 도보 1~2분(734실)"),
-        ("③ CX-04 포레나당산 노선 교정: ", "9호선 당산역이 아닌 2·5호선 영등포구청역 6번 출구 146m"),
-        ("④ 염창·가양 실존·적격 대체: ", "염창 미존재 단지 → CX-10 투웨니퍼스트 / 가양 3.7억 초과 → CX-12 동양트레벨스카이"),
-        ("⑤ CX-20 모아엘가 준공일 확정: ", "건축물대장 사용승인 2023.01.13 (P10·P11 100% 정합)"),
-    ], size_pt=8.7, space_after_pt=3.2, line_spacing=1.14)
+    add_card(s8, 0.42, 2.20, 6.72, 4.76, title="■ AI 자율 실사 핵심 팩트 교정 & 통합 57선 등급 판정 기준",
+             accent_top=C_BLUE, title_size=10.5)
+    add_rich_bullets(s8, 0.56, 2.62, 6.44, 2.18, [
+        ("① 역·위치 팩트 교정: ", "BX201→서울대입구 1·2번 / 효성해링턴→당산 11번 / 포레나당산→영등포구청 6번 / 상도 휴엔하임→장승배기 4번"),
+        ("② 선릉 버스 반전 교정: ", "360번이 진짜 여의도↔선릉 직통 · 341 강동 직통 · 242/3412/420 선릉 미정차"),
+        ("③ 7호선·수인분당 비서울 차단: ", "광명(철산·광명사거리) & 성남(복정 2번·가천대~모란) 연 330~400만 손실 분리"),
+        ("④ 청년안심 차량·무이자 최신화: ", "차량 전면금지 2023.6 폐지(4,542만↓ 허용·주차 확인) / 보증금 무이자 2025.7.1 종료"),
+        ("⑤ 초기 미가입 해소 분리: ", "더포디엄 830(L7-13)·세이지움 개봉·도곡 더써밋 가입 해소(1년 갱신 증권 재확인)"),
+    ], size_pt=8.3, space_after_pt=2.8, line_spacing=1.12)
 
-    g_headers = ["등급", "통근 · 비용 컷오프", "권리·보증 판정 로직"]
+    g_headers = ["등급 (57선)", "통근 · 비용 컷오프", "권리·보증 판정 로직"]
     g_rows = [
-        ["S (6곳)", "양방향 35분↓/무환승 & 월 ≤70만(RIR ≤21%)", "SH 공공(0원) 또는 대단지 KB시세·공공비율 45%+ 신축"],
-        ["A (8곳)", "초근접+1환승 & 월 ≤85만(RIR ≤26%)", "HUG 90%/126%·임대보증서 검증 통과 시 즉시 대안"],
-        ["B (5곳)", "도보 10분+ / 3억·90만 초과 / RIR ≥27%", "정책효율·저축률 저하로 조건부 보류 비교군"],
-        ["X (2곳)", "입지 무관 — 권리 결함 단독 즉시 컷오프", "보증 미갱신·강제경매 실증 사고 단지 (민간 100% 금지)"],
+        ["S (15곳)", "양방향 35분↓/무환승 & 월 ≤70만(RIR ≤21%)", "SH·LH 공공(0원) 또는 KB시세 대단지·공공비율 45%+ 신축"],
+        ["A (25곳)", "초근접+1환승 & 월 ≤85만(RIR ≤26%)", "HUG 90%/126%·#03 반전세·임대보증서 검증 통과 시 대안"],
+        ["B (14곳)", "자본 5~8천 / 90만 캡 이탈 / D2D 50~78분", "정책효율·저축률·통근 컷오프(L7-18 노원 등) 조건부 비교군"],
+        ["X (3곳)", "입지 무관 — 권리 결함 단독 즉시 격리", "보증 미갱신·강제경매 실증 사고 단지 (민간 100% 금지)"],
     ]
     g_hl = {(0, 0): grade_hl("S"), (1, 0): grade_hl("A"), (2, 0): grade_hl("B"), (3, 0): grade_hl("X")}
-    add_styled_table(s8, 0.56, 4.92, 6.54, 1.90, g_headers, g_rows,
-                     col_widths=[0.88, 2.68, 2.98], header_size=8.3, body_size=7.9,
+    add_styled_table(s8, 0.56, 4.92, 6.44, 1.90, g_headers, g_rows,
+                     col_widths=[0.95, 2.55, 2.94], header_size=8.2, body_size=7.8,
                      col_aligns=[PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.LEFT], cell_highlights=g_hl)
 
-    # Right: Two High-Contrast Crimson Alert Cards for X Complexes
-    add_card(s8, 7.42, 2.22, 5.49, 2.28, title="[경보 1 · X] CX-06 도림브라보 (가입 후 HUG 갱신 거절형)",
-             fill=C_RED_BG, border=C_RED_BD, accent_top=C_RED, title_color=C_RED, title_size=10.3)
-    add_rich_bullets(s8, 7.56, 2.66, 5.22, 1.76, [
-        ("단지 구조: ", "영등포구 도신로 59 (총 99세대 = SH 공공 18 + 민간 81)"),
-        ("사고 실증: ", "민간 41세대(일부 보도 43)가 1년 단위 보증 갱신 시 임대인 재정 악화로 HUG 거절 → 26.1월 과태료 3천만·일부 경매 개시"),
-        ("분리 판정: ", "민간임대분 100% 계약 금지(X) / SH 서울주택도시개발공사 공공 18세대만 안전 분리"),
-    ], size_pt=8.7, space_after_pt=3.5, line_spacing=1.16)
-
-    add_card(s8, 7.42, 4.66, 5.49, 2.30, title="[경보 2 · X] CX-09 사당역 코브 (당초 미가입·강제경매형)",
-             fill=C_RED_BG, border=C_RED_BD, accent_top=C_RED, title_color=C_RED, title_size=10.3)
-    add_rich_bullets(s8, 7.56, 5.10, 5.22, 1.78, [
-        ("단지 구조: ", "동작구 남부순환로269길 8 (총 152세대 = SH 공공 24 + 민간 128)"),
-        ("사고 실증: ", "민간 85세대(약 104억) 선순위 근저당·가압류 강제경매 → 80명 사기피해 인정 (사당 코브 10명 선지급 / 서울시 전체 누적 163명·197억)"),
-        ("분리 판정: ", "민간임대분 100% 계약 금지(X) / SH 서울주택도시개발공사 공공 24세대만 안전 분리"),
-    ], size_pt=8.7, space_after_pt=3.5, line_spacing=1.16)
+    # Right: Three High-Contrast Crimson Alert Cards for X Complexes (CX-06, CX-09, SL-03)
+    x_cards = [
+        ("[경보 1 · X] CX-06 도림브라보 (가입 후 갱신 거절형)",
+         "영등포구 도신로 59 (SH 공공 18 + 민간 81)\n"
+         "• 민간 41세대(일부 보도 43)가 1년 갱신 시 HUG 거절 → 26.1 과태료·일부 경매\n"
+         "• 판정: 민간 81세대 100% 계약 금지(X) / SH 공공 18세대만 안전 분리"),
+        ("[경보 2 · X] CX-09 사당역 코브 (당초 미가입·경매형)",
+         "동작구 남부순환로269길 8 (SH 공공 24 + 민간 128)\n"
+         "• 민간 85세대(약 104억) 선순위 근저당·강제경매 → 80명 사기피해·선지급 10명\n"
+         "• 판정: 민간 128세대 100% 계약 금지(X) / SH 공공 24세대만 안전 분리"),
+        ("[경보 3 · X] SL-03 잠실 센트럴파크 (238억 최대 경매형)",
+         "송파구 잠실새내역 4번 3~5분 (SH 공공 71 + 민간 146)\n"
+         "• 민간 142세대 약 238억 강제경매(2025타경51068 · 2차 27.02.01 · 후순위 ~6% 배제)\n"
+         "• 판정: 민간 146세대 100% 금지(X) / SH 공공 71세대 분리(공용부 관리 확인)"),
+    ]
+    xy = 2.20
+    for xt, xb in x_cards:
+        add_card(s8, 7.32, xy, 5.59, 1.50, title=xt,
+                 fill=C_RED_BG, border=C_RED_BD, accent_top=C_RED, title_color=C_RED, title_size=9.5)
+        add_textbox(s8, 7.45, xy + 0.42, 5.34, 1.02, xb, size_pt=8.0, bold=False, color=C_BODY, line_spacing=1.18)
+        xy += 1.63
 
     set_notes(s8,
-              "AI 자율 온라인 임장 21개 실제 단지 총괄 및 2개 보증사고 경보(X) 실증. "
-              "서울시 팩트브리핑 2026.03.19(mediahub 2017517), 2026.11.12(mediahub 2020050), 2026.12.18(mediahub 2020407) 공식 확인.\n"
-              "출처: https://mediahub.seoul.go.kr/archives/2020050 | https://mediahub.seoul.go.kr/archives/2020407 | https://mediahub.seoul.go.kr/archives/2017517")
+              "AI 자율 온라인 임장 통합 57개 실제 단지 총괄 및 3대 보증사고 경보(X) 실증. "
+              "서울시 팩트브리핑 2026.03.19(mediahub 2017517), 2026.11.12(mediahub 2020050), 2026.12.18(mediahub 2020407) 공식 확인. "
+              "보충 인접 X 경보: 광진 옥산그린타워(등록말소)·도봉 에드가쌍문(약 117가구 경매).\n"
+              "출처: https://mediahub.seoul.go.kr/archives/2020050 | https://mediahub.seoul.go.kr/archives/2020407")
 
     # =========================================================================
     # SLIDE 9: COMPLEXES 1 (CX-01 ~ CX-06)
@@ -1074,43 +1080,450 @@ def build_presentation(output_path: Path):
               "출처: https://www.gangnam.go.kr | https://www.i-sh.co.kr | https://soco.seoul.go.kr/youth/main/main.do")
 
     # =========================================================================
-    # SLIDE 13: WEEKEND 4-HOUR OFFLINE IMJANG 3 COURSES & 30-ITEM CHECKLIST
+    # SLIDE 13: BIG-3 PUBLIC & POLICY HOUSING (5 TRACKS) & APPLICATION MANUAL
+    # =========================================================================
+    s13_new = prs.slides.add_slide(blank)
+    add_header_footer(s13_new, 13, "12 · 3대 공공주택 & 신청",
+                      "3대 공공·정책주택 (매입임대 · 행복주택 · 청년안심) 5트랙 & 실전 신청 매뉴얼",
+                      "연봉 4,500만(3순위 120% 적격)이 추첨 열세를 뒤집는 4대 합격 치트키와 A-to-Z 서류·등기·상호전환 절차입니다.",
+                      "근거: P14 · APPLICATION_GUIDE.md (신빙성 99/100) · soco.seoul.go.kr (menuNo=400039/400019 · boardId=6253) · SH·LH 공고 원문")
+
+    b3_headers = ["트랙 (기관 · 포털)", "소득·자산·자동차 기준", "임대료 · 최장 거주", "본 프로필(연 4,500만) 합격 전략"]
+    b3_rows = [
+        ["① 청년 매입임대 (일반)\nLH 청약플러스 · SH 공사", "3순위 본인 120%(457.6만↓)\n자산 2.51억↓ · 차량 4,542만↓", "시세 40~50%\n보 100~200/월 20~45만 · 최장 10년", "LH·SH 동시 지원 가능 · 타지역 전입/청약 가점 확보 · SH 등기우편 서류 필수"],
+        ["② 청년 매입임대 (특화)\nLH·SH 위탁운영사", "3순위 120%(457.6만↓)\n자산 2.51억↓ (일부 무차량 규정)", "시세 40~50%\n예: L7-02 780~1,290/21~34만", "★추첨 배제 → 자소서·활동계획서·면접 정성평가로 3순위 단번 역전!"],
+        ["③ 행복주택 (청년 계층)\nSH 서울주택도시개발공사", "본인 100%(가산 120% 457.6만↓)\n자산 2.51억↓ · 차량 4,542만↓", "시세 68~72%\n보 4~9천/월 15~35만 · 최장 10년*", "★여의도(영등포)·선릉(강남) 직장 소재지 우선공급 1순위 + SH 6% 전환!"],
+        ["④ 청년안심주택 (공공)\nSH 서울주택도시개발공사", "3순위 120%(457.6만↓)\n자산 2.51억↓ · 차량 4,542만↓*", "시세 30~50%\n보 2,600~8,800/월 9~31만 · 10년", "SH 직접임대 보증사고 0% 안전(X단지도 SH 분리) · 연 3~4회 정기+재공급"],
+        ["⑤ 청년안심주택 (민간)\nSOCO (1600-3456)", "특공 1순위 100%(381.3만 경계)\n일공 소득무관(서울이자 5천↓)", "특공 75% / 일공 85% (8~10년)\n※ 무이자 0%는 25.7.1 신규종료", "단지별 선착순 공실로 즉시입주 가능 · 일부보증 거부 + HUG 1년 갱신 확인"],
+    ]
+    b3_hl = {
+        (1, 3): (C_GREEN_BG, C_GREEN, True),
+        (2, 3): (C_BLUE_SOFT, C_BLUE, True),
+        (3, 3): (C_GREEN_BG, C_GREEN, True),
+        (4, 2): (C_AMBER_BG, C_AMBER, True),
+    }
+    add_styled_table(s13_new, 0.42, 1.00, 12.49, 3.30, b3_headers, b3_rows,
+                     col_widths=[2.35, 2.75, 2.85, 4.54], header_size=8.6, body_size=8.0,
+                     col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
+                     cell_highlights=b3_hl)
+
+    # Bottom Left: Critical 2026 Updates & Car Rule Relaxation
+    add_card(s13_new, 0.42, 4.44, 6.12, 2.52, title="★ 2026 최신 규정 정정 & 실전 합격 치트키 (P14)",
+             accent_top=C_BLUE, title_size=10.3)
+    add_rich_bullets(s13_new, 0.56, 4.86, 5.84, 2.02, [
+        ("*청년안심 차량 전면금지 폐지(2023.6): ", "공공·민간 모두 차량·이륜차 4,542만 원 이하 허용! (단 주차장 협소·월 7~16만 유료주차 확인 / LH 특화 L7-02 등 개별 무차량 규정 별도)"),
+        ("*행복주택 최장 10년(2024.11 개정): ", "기존 6년→10년 확대 · 영등포구(여의도)·강남구(선릉) 재직증명서로 1순위 우선공급 공략"),
+        ("공식 문의처 정정: ", "SOCO 1600-3456 · 안심주택 종합지원센터 02-793-0765 · 다산콜 120 · 건강보험 nhis.or.kr"),
+        ("중복 청약 전략: ", "LH 청약플러스 + SH 공사 + SOCO 민간 선착순 공실 3트랙 동시 병행 (계약 전 취소 페널티 없음)"),
+    ], size_pt=8.1, space_after_pt=3.0, line_spacing=1.14)
+
+    # Bottom Right: APPLICATION_GUIDE.md Step-by-Step Procedure
+    add_card(s13_new, 6.76, 4.44, 6.15, 2.52, title="■ 실전 신청 4대 핵심 프로세스 (APPLICATION_GUIDE.md)",
+             accent_top=C_GREEN, title_size=10.3)
+    add_rich_bullets(s13_new, 6.90, 4.86, 5.88, 2.02, [
+        ("1. 필수 서류 12종 발급 옵션: ", "등본·초본(주소이력 포함·주민번호 뒷자리 공개) · 가족관계(상세) · 건강보험 자격득실/납부(nhis.or.kr) · 소득금액증명원(홈택스)"),
+        ("2. SH·LH 등기우편 3철칙: ", "서류대상자 발표 직후 3~5일 내 '발송 소인' 기준 준수 · 주민번호 뒷자리 누락/미서명 시 즉시 탈락"),
+        ("3. SH 상호전환 + 버팀목 4단계: ", "① 기본계약서 체결 → ② SH 추가납부고지서·전환확인서로 은행 버팀목 선심사 → ③ 잔금·전환금 완납 → ④ SH 수정계약서 은행 사후 제출"),
+        ("4. D-45 대출 & 현금지원: ", "잔금 45~30일 전 기금e든든·하나은행 신청 / 전입 당일 확정일자(익일 0시 대항력) + 홈택스 월세 현금영수증 중복공제 체크 해제"),
+    ], size_pt=8.1, space_after_pt=3.0, line_spacing=1.14)
+
+    set_notes(s13_new,
+              "3대 공공·정책주택(청년 매입임대·행복주택·청년안심주택) 5트랙 비교 및 APPLICATION_GUIDE.md 핵심 절차.\n"
+              "출처: https://soco.seoul.go.kr/youth/main/main.do | https://www.i-sh.co.kr | https://apply.lh.or.kr | https://www.nhis.or.kr")
+
+    # =========================================================================
+    # SLIDE 14: SEOUL 25 DISTRICTS COMPLETE AUDIT (25/25)
+    # =========================================================================
+    s14_new = prs.slides.add_slide(blank)
+    add_header_footer(s14_new, 14, "13 · 서울 25개구 전수감사",
+                      "서울 25개 전 자치구 전수 감사 (25/25): 통근 · 시세 · 자치구 고유 지원금",
+                      "기존 7대 권역(8개 구)을 넘어 서울시 25개 모든 자치구의 통근·전세/월세 시세·자치구 청년 주거정책을 100% 감사했습니다.",
+                      "근거: P12 제1장 · 다방여지도 2026.10~11(서울 원룸 월 70만·전세 2.14억) · 한국부동산원 2026.3Q(오피스텔 전세 2.24억·월 96만)")
+
+    # Top 4 Tier KPI Tiles
+    t14_kpis = [
+        ("Tier S · 핵심 코어 (3구)", "영등포 · 동작 · 성동\n양방향 12~45분 · 7/2/5/9급 핵심", C_GREEN, C_GREEN_BG),
+        ("Tier A · 우수 확장 (5구)", "광진 · 강서 · 관악 · 강남 · 서초\n7호선 동부·9급·2호선 직통·신규 광진월세", C_BLUE, C_BLUE_SOFT),
+        ("Tier B · 조건부 선택 (10구)", "구로·금천·중랑·송파·강동·동대문·마포·양천·용산·중구\n편측 강세·신규 중구 이사비 6억↓", C_AMBER, C_AMBER_BG),
+        ("Tier C · 통근 컷오프 (7구)", "종로·서대문·은평·성북·노원·강북·도봉\n왕복 2~2.5h+ / 서대문 120% 조례 탈락", C_RED, C_RED_BG),
+    ]
+    tx = 0.42
+    for kt, kd, kc, kbg in t14_kpis:
+        add_rect(s14_new, tx, 1.00, 2.98, 0.94, fill=kbg, border=kc, border_pt=0.85, rounded=True)
+        add_textbox(s14_new, tx + 0.11, 1.04, 2.76, 0.25, kt, size_pt=9.6, bold=True, color=kc)
+        add_textbox(s14_new, tx + 0.11, 1.30, 2.76, 0.58, kd, size_pt=7.7, bold=False, color=C_BODY, line_spacing=1.15)
+        tx += 3.17
+
+    # Middle Left & Right Split Tables covering ALL 25 districts (13 left + 12 right)
+    gu_left_rows = [
+        ["영등포 (S)", "O", "여 12~24 / 선 35~46", "월 79만 / 전 2.22억", "#93 만29 중개감면(9,500↓)"],
+        ["동작 (S)", "O", "여 12~34 / 선 28~44", "월 65~72 / 전 2.20억", "#89 추첨 월200/이자150(중복X)"],
+        ["성동 (S)", "X", "여 38~45 / 선 18~24", "월 75만 / 전 2.15억", "#90 월세240 · #101 이음이사"],
+        ["광진 (A)", "O", "여 40~49 / 선 24~31", "월 77만 / 전 2.33억", "★광진형 월세 240만(신규발굴)"],
+        ["강서 (A)", "X", "여 17~22 / 선 38~43", "월 73~74 / 전 1.98억", "#99 안심홈 · 9급 버팀목축"],
+        ["관악 (A)", "X", "여 30~42 / 선 26~31", "월 60~70 / 전 1.76억", "#91 월세240 · #92 개선20만"],
+        ["강남 (A)", "O", "여 26~35 / 선 8~20", "월 97만 / 전 2.54억", "#87 시중이자 180 · STAY.G"],
+        ["서초 (A)", "O", "여 20~31 / 선 16~31", "월 77~90 / 전 2.67억", "#88 시중이자 100 · 보디가드"],
+        ["구로 (B)", "O", "여 29~45 / 선 34~56", "월 58~68 / 전 1.59억", "안심장비(2.5억↓) · 구디 2호선"],
+        ["금천 (B)", "O", "여 30~35 / 선 45~48", "월 83만 / 전 1.82억", "SH·LH G밸리 공공·매입 집중"],
+        ["중랑 (B)", "O", "여 53~59 / 선 37~40", "월 68~78 / 전 1.88억", "상봉 SH 382 · 선릉 마지노선"],
+        ["송파 (B)", "X", "여 38~48 / 선 14~26", "월 65~74 / 전 2.15억", "26신설 전세피해 50 · 안심4억"],
+        ["강동 (B)", "X", "여 40~48 / 선 28~36", "월 65~73 / 전 2.30억", "안심홈 환산 5억↓(서울최고)"],
+    ]
+    gu_right_rows = [
+        ["동대문 (B)", "X", "여 37~42 / 선 25~33", "월 70만 / 전 2.05억", "안심홈 2.5억↓ · 5호선 여의도"],
+        ["마포 (B)", "X", "여 14~22 / 선 38~48", "월 75만 / 전 2.24억", "#102 안심장비 · 2호선 직통"],
+        ["양천 (B)", "X", "여 18~24 / 선 44~50", "월 74만 / 전 2.02억", "안심홈 3.5억↓ · 5호선 여의도"],
+        ["용산 (B)", "X", "여 24~32 / 선 30~38", "월 93만 / 전 2.29억", "안심홈 3억↓ · 월세2위 고시세"],
+        ["중구 (B)", "X", "여 28~34 / 선 31~38", "월 68~75 / 전 2.31억", "★내편청년 이사비 40(6억↓!)"],
+        ["종로 (C)", "X", "여 28~35 / 선 38~46", "월 65~73 / 전 1.83억", "안심홈 · 신축 소형 공급 희소"],
+        ["서대문 (C)", "X", "여 25~33 / 선 44~52", "월 52~65 / 전 1.65억", "27 중개조례(중위120↓ 탈락!)"],
+        ["은평 (C)", "X", "여 36~48 / 선 52~64", "월 58~68 / 전 1.70억", "★은평형 월세 120만(선릉 컷)"],
+        ["성북 (C)", "X", "여 42~52 / 선 40~49", "월 60~71 / 전 1.75억", "도전숙 · 양방향 40~52분 피로"],
+        ["노원 (C)", "O", "여 62~78+ / 선 46~60", "월 46만 / 전 1.22억", "최저시세 · 여의도 D2D 컷오프"],
+        ["강북 (C)", "X", "여 55~66 / 선 48~58", "월 59만 / 전 1.23억", "안심꾸러미 · 양방향 50~66분"],
+        ["도봉 (C)", "O", "여 76~82 / 선 58~64", "월 48~52 / 전 1.44억", "안심장비 · 왕복 2.5h+ 컷오프"],
+    ]
+    g14_h = ["자치구(등급)", "7", "YBD / GBD D2D", "2026 시세(원룸)", "자치구 고유 정책·판정"]
+    gl_hl = {(0, 0): (C_GREEN_BG, C_GREEN, True), (1, 0): (C_GREEN_BG, C_GREEN, True), (2, 0): (C_GREEN_BG, C_GREEN, True),
+             (3, 4): (C_BLUE_SOFT, C_BLUE, True)}
+    gr_hl = {(4, 4): (C_BLUE_SOFT, C_BLUE, True), (6, 4): (C_RED_BG, C_RED, True), (7, 4): (C_AMBER_BG, C_AMBER, True),
+             (9, 0): (C_RED_BG, C_RED, True), (10, 0): (C_RED_BG, C_RED, True), (11, 0): (C_RED_BG, C_RED, True)}
+
+    add_styled_table(s14_new, 0.42, 2.04, 6.16, 4.18, g14_h, gu_left_rows,
+                     col_widths=[1.02, 0.28, 1.38, 1.38, 2.10], header_size=7.6, body_size=7.1,
+                     col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
+                     cell_highlights=gl_hl)
+    add_styled_table(s14_new, 6.75, 2.04, 6.16, 4.18, g14_h, gu_right_rows,
+                     col_widths=[1.02, 0.28, 1.38, 1.38, 2.10], header_size=7.6, body_size=7.1,
+                     col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
+                     cell_highlights=gr_hl)
+
+    # Bottom Discovery Banner
+    add_rect(s14_new, 0.42, 6.32, 12.49, 0.66, fill=C_NAVY, rounded=True)
+    add_textbox(s14_new, 0.56, 6.36, 12.20, 0.58,
+                "★ 17개 신규 자치구 전수 감사 3대 발굴 + 1대 함정 차단:   ① 광진형 청년월세 240만(중위150%↓·8천/60↓·중복X)   |   "
+                "② 중구 내편청년 중개·이사비 40만(임대차 6억↓ — 서울시 2억 초과 전세 시 압승!)   |   ③ 은평형 월세 120만   |   "
+                "④ 서대문 2027 중개조례는 중위 120%(307.7만↓)라 월 355만 초과 탈락!",
+                size_pt=8.4, bold=True, color=C_WHITE, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.20)
+
+    set_notes(s14_new,
+              "서울 25개 전 자치구 전수 감사표(25/25). 7호선 통과 10개 구(구로·금천·영등포·동작·서초·강남·광진·중랑·노원·도봉) 포함 전수 조사 완료.\n"
+              "출처: P12 제1장 | https://www.gwangjin.go.kr | https://www.junggu.seoul.kr | https://www.ep.go.kr")
+
+    # =========================================================================
+    # SLIDE 15: SEOLLEUNG 0/1-TRANSFER SUBWAY & BUS COMPLETE NETWORK
+    # =========================================================================
+    s15_new = prs.slides.add_slide(blank)
+    add_header_footer(s15_new, 15, "14 · 선릉 0·1환승 교통망",
+                      "선릉역(GBD) 0환승·1환승 지하철 & 검증 직통버스 13개 전수 교통망",
+                      "2호선(43역)·수인분당선 0환승 축과 서울시 bus.go.kr 실측 선릉 정차 버스 13개를 검증하고, 미경유 오해 노선을 전수 교정했습니다.",
+                      "근거: P13 제1장 · 서울시 TOPIS/bus.go.kr · 코레일 수인분당선 시간표 · 테헤란로(23-259/218)·선릉로(23-276/214) 실측")
+
+    # Left: Subway 0-transfer & 1-transfer Matrix
+    add_card(s15_new, 0.42, 1.00, 5.75, 4.90, title="■ 선릉역 지하철 0환승 (2대축) & 1회 환승 (서울 25구 100% 연결)",
+             accent_top=C_BLUE, title_size=10.2)
+    sub_rows = [
+        ["0환승\n2호선 본선\n(43역)", "동부: 잠실·구의·건대·성수·왕십리 (5~22분)\n도심·서북: 을지로4·충정로·신촌·합정 (26~44분)\n서남: 서초·사당·신림·구디·당산 (5~37분)"],
+        ["0환승\n수인분당선", "북측: 선정릉·강남구청·서울숲·왕십리 (2~11분)\n남측: 한티·도곡·수서·복정 (2~16분)\n⚠ 청량리 직결 평일 ~9회 제한! 복정 2번은 성남!"],
+        ["1환승\n7 · 9급행", "7호선(강남구청 2정거장): 광진·동작·신풍·중랑\n9급행(선정릉 1정거장): 당산·노량진·염창·석촌"],
+        ["1환승\n5 · 8호선", "5호선(왕십리·을지로4·충정로): 여의도 0환승 꿀축!\n8호선(잠실·복정): 문정·석촌·천호 (남위례~모란 성남)"],
+        ["1환승\n3·4·6·1·신림", "3(교대·수서) · 4(사당·동대문) · 6(합정·신당)\n※ GTX-A는 2026 삼성역 미개통(연신내 단축 X)"],
+    ]
+    sub_hl = {(0, 0): (C_GREEN_BG, C_GREEN, True), (1, 0): (C_GREEN_BG, C_GREEN, True)}
+    add_styled_table(s15_new, 0.56, 1.44, 5.47, 4.32, ["구분 · 노선", "선릉 도달 권역 · 소요 · 핵심 실무 단서"], sub_rows,
+                     col_widths=[1.18, 4.29], header_size=8.2, body_size=7.9,
+                     col_aligns=[PP_ALIGN.CENTER, PP_ALIGN.LEFT], cell_highlights=sub_hl)
+
+    # Right: Verified 13 Direct Buses Table
+    add_card(s15_new, 6.35, 1.00, 6.56, 4.90, title="■ 선릉역 정류장 진짜 0환승 직통버스 13개 노선 (실측 검증)",
+             accent_top=C_GREEN, title_size=10.2)
+    bus_rows = [
+        ["360", "테헤란", "O", "복정·문정·잠실↔선릉↔노량진·여의도 (★여의도 0환승!)"],
+        ["341", "테헤란", "O", "길동·강동·천호·잠실↔선릉 (★강동 유일 주간 직통!)"],
+        ["146", "테헤란", "O", "노원·태릉·군자·건대·청담↔선릉 (동북 7호선 대안)"],
+        ["740", "테헤란", "O", "DMC·신촌·공덕·삼각지·서초↔선릉 (여의도·고터 X!)"],
+        ["472", "선릉로", "O", "개포↔선릉↔한남·을지로·충정로·신촌 (은평 X!)"],
+        ["4312", "선릉로", "O", "구 4412 · 가락·헬리오·대치↔선릉↔강남구청·신사"],
+        ["333", "테헤란", "편도", "문정·수서→선릉(23-259) 출근만 정차! 퇴근 미경유"],
+        ["6411", "선릉로", "회차", "양천 신정·구로·신풍·노량진→선릉 7번 회차"],
+        ["3414·3426", "선릉로", "O", "3414 오금·방이·잠실 / 3426 장지·수서↔선릉"],
+        ["N13·31·61", "테헤란", "심야", "N13 청량리(유일 직통) · N31 강동 · N61 신림·건대"],
+    ]
+    bus_hl = {(0, 0): (C_GREEN_BG, C_GREEN, True), (1, 0): (C_GREEN_BG, C_GREEN, True),
+              (3, 0): (C_BLUE_SOFT, C_BLUE, True), (6, 2): (C_AMBER_BG, C_AMBER, True)}
+    add_styled_table(s15_new, 6.49, 1.44, 6.28, 4.32, ["노선", "축", "방향", "실제 경유 권역 & 팩트 정정 포인트"], bus_rows,
+                     col_widths=[0.88, 0.68, 0.56, 4.16], header_size=8.1, body_size=7.6,
+                     col_aligns=[PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.LEFT],
+                     cell_highlights=bus_hl)
+
+    # Bottom Red Fact-Correction Banner
+    add_rect(s15_new, 0.42, 6.02, 12.49, 0.94, fill=C_RED_BG, border=C_RED_BD, border_pt=0.9, rounded=True)
+    add_textbox(s15_new, 0.56, 6.08, 12.20, 0.82,
+                "[팩트 정정 · 선릉역 미경유 오해 노선 10개]  242 · 3411 · 3412 · 301 · 350 · 401 · 420 · 143 · 3422 · 4319번은 선릉역에 정차하지 않습니다!\n"
+                "• 강동 직통은 3411·3412가 아니라 '341번'  |  여의도↔선릉 직통은 740이 아니라 '360번'  |  동대문(답십리·청량리)↔선릉 주간 직통버스 없음(심야 N13만 직통)",
+                size_pt=8.7, bold=True, color=C_RED, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.22)
+
+    set_notes(s15_new,
+              "선릉역 0·1환승 지하철 및 검증 0환승 직통버스 13개 전수 교통망.\n"
+              "출처: P13 제1장 | https://topis.seoul.go.kr | https://bus.go.kr | https://info.korail.com")
+
+    # =========================================================================
+    # SLIDE 16: LINE 7 FULL CORRIDOR & NON-SEOUL BORDER TRAPS
+    # =========================================================================
+    s16_new = prs.slides.add_slide(blank)
+    add_header_footer(s16_new, 16, "15 · 7호선 종단 & 비서울 함정",
+                      "7호선 전 구간(41역 중 25역) 종단 통근·혼잡 & 광명·성남 비서울 경계 함정",
+                      "7호선은 9급행 최혼잡(190%)을 피하면서 강남구청·보라매·군자 환승으로 양방향을 연결하지만, 광명·성남 비서울 경계를 반드시 걸러야 합니다.",
+                      "근거: P12 제1-2장·제2장 · P13 제1-1장 · 서울교통공사 7호선 운행시분·혼잡도(2024~2025) · 서울주거포털")
+
+    # Left: Line 7 6-Corridor Matrix + Transfer Overhead
+    add_card(s16_new, 0.42, 1.00, 6.72, 5.96, title="■ 7호선 6대 구간 종단 소요시간(순수) · 환승 오버헤드 · 혼잡도",
+             accent_top=C_BLUE, title_size=10.3)
+    l7c_rows = [
+        ["① 구로·금천\n온수·천왕·가산·대림", "22~35분", "28~48분", "대림 2호선 직통 · 가산 출근혼잡 1위(147%)\n천왕 도보 13분 시 선릉 D2D 63~66분 초과"],
+        ["② 신풍·보라매\n신대방삼거리", "17~21분", "34~38분", "보라매 신림선→샛강 9분(환승 3분 우수)\n신풍 0분 직결·골드타워 공공 49.7% 황금축"],
+        ["③ 동작 중앙\n장승배기·상도·이수", "16~27분", "24~32분", "이수(4→동작 9급 16분 · 선릉 24분) 최강\n숭실대: 보라매↔고터 균형 최상"],
+        ["④ 서초·강남\n고터·반포·논현·강남구청", "12~27분", "6~22분", "강남구청→선릉 2정거장 6분 · 고터 9급 12분\n고비용 구간 → 공공·청년안심 한정 진입"],
+        ["⑤ 광진 동부\n자양·건대·군자", "32~41분", "16~21분", "군자 5호선 여의도 직통(고터 막장환승 0%)\n건대 2호선 선릉 17분 · 하행 혼잡 142%"],
+        ["⑥ 중랑·노원\n사가정·상봉~노원·도봉", "43~68분", "27~50분", "상봉까지 마지노선(여의도 D2D 54~59분)\n★태릉·노원(69~78분+)·도봉 완전 컷오프!"],
+    ]
+    l7c_hl = {(1, 0): (C_GREEN_BG, C_GREEN, True), (2, 0): (C_GREEN_BG, C_GREEN, True),
+              (4, 0): (C_BLUE_SOFT, C_BLUE, True), (5, 3): (C_RED_BG, C_RED, True)}
+    add_styled_table(s16_new, 0.56, 1.44, 6.44, 3.88, ["7호선 6대 구간", "여의도", "선릉", "핵심 환승·혼잡·컷오프 판정 (D2D=+10분)"],
+                     l7c_rows, col_widths=[1.48, 0.80, 0.80, 3.36], header_size=8.1, body_size=7.6,
+                     col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.LEFT],
+                     cell_highlights=l7c_hl)
+
+    add_rect(s16_new, 0.56, 5.44, 6.44, 1.38, fill=C_BLUE_SOFT, border=C_BLUE_BORDER, border_pt=0.8, rounded=True)
+    add_textbox(s16_new, 0.68, 5.50, 6.20, 1.26,
+                "■ 7호선 핵심 환승역 실측 도보·대기 오버헤드\n"
+                "• 고속터미널 (7↔9급): 도보 6~7분(300m+) 막장환승 → 피크 최소 +10~12분 가산\n"
+                "• 강남구청 (7↔분당): 도보 3~4분 + 선릉 2정거장 → 도착 후 총 +11분\n"
+                "• 보라매 (7↔신림) +3분(우수) · 군자 (7↔5) +3~4분(여의도 직통) · 대림 (7↔2) 고저차 4~6분+",
+                size_pt=8.0, bold=False, color=C_NAVY, line_spacing=1.20)
+
+    # Right: Non-Seoul Border Traps (Gwangmyeong & Seongnam)
+    add_card(s16_new, 7.32, 1.00, 5.59, 4.02, title="▲ 비서울 함정 ① 7호선 광명시 (철산 · 광명사거리)",
+             fill=C_RED_BG, border=C_RED_BD, accent_top=C_RED, title_color=C_RED, title_size=10.0)
+    gm_rows = [
+        ["서울시 이자지원", "연 최대 400만(2%·8년)", "원천 불가 (광명 60~70만·버팀목 제외)"],
+        ["서울시 청년월세", "생애 240만 (중위150↓)", "원천 불가 (국토부 60%↓ 초과 탈락)"],
+        ["서울시 이사비", "최대 40만 (2억↓)", "원천 불가 (광명 상시사업 미확인)"],
+        ["안심계약 동행", "25구 야간·토요 무료", "광명시 소재 주택 동행 불가"],
+        ["기후동행카드", "지하철+서울버스 100%", "지하철만 O / 광명 마을·일반버스 X!"],
+        ["중앙 버팀목·HUG", "동등 적격 (전국 공통)", "동등 적격 (유일하게 유지되는 영역)"],
+    ]
+    gm_hl = {(0, 2): (C_RED_BG, C_RED, True), (1, 2): (C_RED_BG, C_RED, True), (5, 2): (C_GREEN_BG, C_GREEN, True)}
+    add_styled_table(s16_new, 7.46, 1.44, 5.31, 2.75, ["혜택 항목", "서울 7호선 10개 구", "경기 광명(철산·광명사거리)"],
+                     gm_rows, col_widths=[1.25, 1.75, 2.31], header_size=7.9, body_size=7.4,
+                     col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT], cell_highlights=gm_hl)
+    add_textbox(s16_new, 7.46, 4.26, 5.31, 0.68,
+                "▶ 결론: 철산 월세가 월 5~10만 싸 보여도 서울 혜택 상실로 연 최대 330~400만 손실!\n"
+                "   (광명 거주 시 기후동행 대신 K-패스 청년 30% / The 경기패스 우회 필수)",
+                size_pt=8.0, bold=True, color=C_RED, line_spacing=1.18)
+
+    add_card(s16_new, 7.32, 5.14, 5.59, 1.82, title="▲ 비서울 함정 ② 수인분당 · 8호선 성남·구리 경계",
+             fill=C_AMBER_BG, border=C_AMBER_BD, accent_top=C_AMBER, title_color=C_AMBER, title_size=9.8)
+    add_rich_bullets(s16_new, 7.46, 5.56, 5.31, 1.32, [
+        ("복정역 함정: ", "역사는 송파구 장지동이나 2번 출구 원룸촌(동서울대·복정동)과 다음 역 가천대~모란은 경기도 성남시!"),
+        ("8호선 비서울: ", "남위례~모란(성남) 및 장자호수공원~별내(구리·남양주)는 서울시·SH 지원 전액 배제 → 계약 전 지번 '서울특별시' 필수 확인!"),
+    ], size_pt=8.1, space_after_pt=3.2, line_spacing=1.16)
+
+    set_notes(s16_new,
+              "7호선 6대 구간 종단 실측 및 광명(철산·광명사거리)·성남(복정 2번·가천대~모란) 비서울 경계 함정.\n"
+              "출처: P12 제1-2장·제2장 | P13 제1-1장 | https://housing.seoul.go.kr")
+
+    # =========================================================================
+    # SLIDE 17: LINE 7 18 REAL COMPLEXES (L7-01 ~ L7-18)
+    # =========================================================================
+    s17_new = prs.slides.add_slide(blank)
+    add_header_footer(s17_new, 17, "16 · 7호선 실제 단지 18선",
+                      "7호선 전 구간 전세·월세 실제 단지 18선 (L7-01~L7-18 · S4 / A9 / B5)",
+                      "구로·가산부터 신풍·보라매·이수·강남·건대·군자·상봉·노원까지 전세와 월세를 무차별 병렬 수집·1원 검산했습니다.",
+                      "근거: P12 제3~4장 (python3 Decimal 1원 검산 · 공용관리비 기준 · 보증사고 0건, L7-13 더포디엄 25.06.25 가입 해소)")
+
+    l7_headers = ["ID · 구간", "실제 단지명 (유형)", "전세(고보증) / 월세(저보증) 핵심 조건", "대표 월 실질비 (RIR)", "핵심 실사 판독 & 등급"]
+    l7_rows = [
+        ["L7-02 ①금천", "에스키스 가산 (LH 특화 매입)", "1,000/27만 · 최대 1,290/21만 (무대출)", "33.2만 (27.2만)", "S · 보증0원·무차량 필수·면접 역전"],
+        ["L7-04 ②신풍", "신풍역 비스타동원 (청년안심)", "특공 100% 1.3억/0 · 30% 4,800/48만", "32.1만 (9.7%)", "S · 2번 0분 직결·버팀목 30.5만"],
+        ["L7-06 ②동작", "신대방삼거리 골드타워 (청년안심)", "특공 4,800/31 · 일공 7,800/27 · SH 164", "46.4만 (14.1%)", "S · 공공 49.7% 최상·1분 평지"],
+        ["L7-14 ⑤광진", "리마크빌 군자 (KT 청년안심)", "특공 5,900/35 · 일공 7,000/42만", "54.6만 (16.5%)", "S · 여의도 5호선 직통+선릉 21분"],
+        ["L7-01 ①구로", "천왕이펜하우스 7 (SH 행복)", "기본 4,500/17 · 6% 증액 6,500/7만", "33.5만 (27.1만)", "A · SH 안전·선릉 D2D 63~66분"],
+        ["L7-03 ①금천", "가산 센트럴 푸르지오 (1,454실)", "월 1,000/60 · #03 5,000/35 · 전 1.05억", "67.2만 (#03 46.0)", "A · 전세 KB 90%(1.053억) 엄수"],
+        ["L7-07 ③동작", "상도 휴엔하임 (장승배기 1분)", "월 1,000/63 · 협상전세 1.15~1.20억", "71.7만 (전 31.9↓)", "A · 상도역 아닌 장승배기 4번 1분"],
+        ["L7-08·09 ③", "이수 스타팰리스 / 브릭스 방배", "스타 8,500/37 · 브릭스 1.57억/44만", "62.6 / 81.3만", "A · 26~27 초신축·브릭스 공공45%"],
+        ["L7-10·13 ④⑤", "리스트 강남 / 건대 더포디엄 830", "리스트 8,600/41 · 포디엄 7,600/51만", "65.3 / 76.3만", "A · 포디엄 25.6.25 보증해소 재확인"],
+        ["L7-16·17 ⑥", "세이지움 상봉 / 상봉 베스트원", "세이지움 SH 382 · 베스트원 전 1.835억", "32.2 / 42.1만", "A · 동북 마지노선(여의도 53~59분)"],
+    ]
+    l7_hl = {(i, 4): grade_hl(l7_rows[i][4][0]) for i in range(len(l7_rows))}
+    add_styled_table(s17_new, 0.42, 1.00, 8.78, 5.96, l7_headers, l7_rows,
+                     col_widths=[1.12, 2.02, 2.26, 1.32, 2.06], header_size=8.0, body_size=7.4,
+                     col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.RIGHT, PP_ALIGN.LEFT],
+                     cell_highlights=l7_hl)
+
+    # Right Side: B-Grade Benchmarks (5) & Nowon Cutoff Proof Card
+    add_card(s17_new, 9.36, 1.00, 3.55, 3.16, title="■ B등급 조건부·고비용 비교군 (5곳)",
+             accent_top=C_AMBER, title_color=C_AMBER, title_size=9.7)
+    add_rich_bullets(s17_new, 9.48, 1.42, 3.32, 2.66, [
+        ("L7-05 보라매 프리센트(B): ", "26신축 전 2.8억(자본 8천·53.7만) / 월 135만 RIR 44%"),
+        ("L7-11 반포센트럴자이 SH(B): ", "59㎡ 2.29억/89.7만(월 141만·3.185억은 버팀목 3억 초과)"),
+        ("L7-12 강남구청 SK허브블루(B): ", "0분 직결 · 전 2.8억(자본 8천) / 월 140만 RIR 46.4%"),
+        ("L7-15 건대입구역자이엘라(B): ", "복층 전 2.58억(자본 5.8천) / 월 120만 RIR 39%"),
+        ("L7-18 해링턴 노원(B): ", "특공 6,500/39(58.7만) — 통근 컷오프 실증!"),
+    ], size_pt=7.8, space_after_pt=3.2, line_spacing=1.14)
+
+    add_card(s17_new, 9.36, 4.30, 3.55, 2.66, title="▲ 노원 통근한계 실증 (L7-18 vs L7-14)",
+             fill=C_RED_BG, border=C_RED_BD, accent_top=C_RED, title_color=C_RED, title_size=9.5)
+    add_textbox(s17_new, 9.48, 4.72, 3.32, 2.16,
+                "• 노원역(L7-18): 여의도 D2D 72~78분+ / 선릉 56~60분 (왕복 2시간 30분!)\n"
+                "• 충격 비교: 군자(L7-14 · 월 54.6만)보다 노원(58.7만)이 월 +4.2만 더 비싸면서 여의도 편도 +28분·선릉 +25분 손해!\n\n"
+                "▶ 결론: 7호선 동북 마지노선은 '상봉역(L7-16·17)'까지! 태릉·노원·도봉은 명확히 컷오프.",
+                size_pt=8.0, bold=False, color=C_BODY, line_spacing=1.20)
+
+    set_notes(s17_new,
+              "7호선 전 구간 실제 단지 18선(L7-01~L7-18) 실사 요약. S4(L7-02/04/06/14), A9(L7-01/03/07/08/09/10/13/16/17), B5(L7-05/11/12/15/18), X0.\n"
+              "출처: P12 제3~4장 | https://soco.seoul.go.kr/youth/main/main.do | https://www.i-sh.co.kr | https://apply.lh.or.kr")
+
+    # =========================================================================
+    # SLIDE 18: SEOLLEUNG 0/1-TRANSFER EXTENDED 18 COMPLEXES (SL-01 ~ SL-18)
+    # =========================================================================
+    s18_new = prs.slides.add_slide(blank)
+    add_header_footer(s18_new, 18, "17 · 선릉 확장 18선",
+                      "선릉 0·1환승 비7호선 6대 광역권 실제 단지 18선 (SL-01~SL-18 · S5 / A8 / B4 / X1)",
+                      "송파·강동·구의/동대문·마포/서대문/은평·용산/중구/성북·양천/구디/서초 18곳의 전세·월세를 실사해 서울 57선을 완결했습니다.",
+                      "근거: P13 제3~4장 (python3 Decimal 1원 검산 · 일반 OT #03 보증부월세 1.3% · 서울동부지법 2025타경51068) · *SH 공공분(민간: 용산 38.5·서초 71.8만)")
+
+    sl_headers = ["ID · 광역권", "실제 단지명 (유형)", "전세(고보증) / 월세(저보증) 핵심 조건", "대표 월 실질비 (RIR)", "핵심 실사 판독 & 등급"]
+    sl_rows = [
+        ["SL-02 ①송파", "문정역 마에스트로 (청년안심)", "SH 8,300/25 · 민간최대 1.37억/15만", "48.2만 (민간 50.1)", "S · 문정 2분·360 0환승(333 편도)"],
+        ["SL-04 ②강동", "천호역 효성해링턴 (900세대)", "SH 4,357/19.2 · 특공 5,350/37만", "34.5만 (특 55.0)", "S · 5호선 여의도 0환승·341 직통"],
+        ["SL-07 ③광진", "리마크빌 구의 (KT 26신축)", "특공 6,900/40 · 20% 3,500/53만", "61.5만 (18.6%)", "S · 구의 8m·선릉 15분·전부보증"],
+        ["SL-08 ③동대문", "장안동 하트리움 (25신축)", "SH 4,200/18 · 특공 9,600/27만", "32.5만 (특 52.7)", "S · 공공 48.9%·5호선 여의도 직통"],
+        ["SL-17 ⑥구디", "구디 유벤투스 240 (26신축)", "특공 6,100/25 · 일공 9,500/42만", "44.4만 (13.5%)", "S · 2호선 선릉 24분·전부보증 완료"],
+        ["SL-01·06 ①②", "송파푸르지오 / 천호 한강푸르지오", "전 2.0억·1.57억 / #03 5천·60/45만", "47.5 / 37.0만", "A · KB 90% 통과 한정·불통과 시 #03"],
+        ["SL-05·09 ②③", "길동생활(567) / 퀸즈W 청량리(26)", "길동 6,500/41 · 퀸즈W 9,200/38만", "60.7 / 65.4만", "A · 25~26 신축 전부보증·분당 9회"],
+        ["SL-11·13 ④⑤", "어바니엘 충정로 / 용산 베르디움", "충정로 5,310/32 · 용산 SH 2,600/9", "48.0 / 21.2만*", "A · 양방향 최강·28~29 만료 유의"],
+        ["SL-14·18 ⑤⑥", "충무로 엘크루2차 / 서초꽃마을", "충무로 전 1.75억 / 서초 SH 2,500/8", "39.6 / 23.0만*", "A · 중구 6억↓·선릉 7분·29.04만료"],
+    ]
+    sl_hl = {(i, 4): grade_hl(sl_rows[i][4][0]) for i in range(len(sl_rows))}
+    add_styled_table(s18_new, 0.42, 1.00, 8.78, 5.96, sl_headers, sl_rows,
+                     col_widths=[1.12, 2.02, 2.26, 1.32, 2.06], header_size=8.0, body_size=7.4,
+                     col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.RIGHT, PP_ALIGN.LEFT],
+                     cell_highlights=sl_hl)
+
+    # Right Side: B-Grade (4) + SL-03 X-Alert Card
+    add_card(s18_new, 9.36, 1.00, 3.55, 2.86, title="■ B등급 조건부 비교군 (4곳)",
+             accent_top=C_AMBER, title_color=C_AMBER, title_size=9.7)
+    add_rich_bullets(s18_new, 9.48, 1.42, 3.32, 2.36, [
+        ("SL-10 공덕 푸르지오(B): ", "여의도 6분이나 전세가율 92%(KB 2.56억↑)·월세 105만(RIR 34.7%)"),
+        ("SL-12 불광 호반(B): ", "977세대 수영장 최상이나 선릉 D2D 50~55분·직통버스 부재"),
+        ("SL-15 미아 헤리츠(B): ", "26신축 리츠이나 양방향 42~50분·보증단가 열위"),
+        ("SL-16 목동 현대드림(B): ", "여의도 10분이나 2000년식 업무혼재·선릉 46~50분"),
+    ], size_pt=7.8, space_after_pt=3.2, line_spacing=1.14)
+
+    add_card(s18_new, 9.36, 4.00, 3.55, 2.96, title="[경보 · X] SL-03 잠실 센트럴파크",
+             fill=C_RED_BG, border=C_RED_BD, accent_top=C_RED, title_color=C_RED, title_size=9.7)
+    add_textbox(s18_new, 9.48, 4.42, 3.32, 2.46,
+                "• 위치: 2호선 잠실새내 4번 3~5분 (선릉 5~7분 최상 입지)\n"
+                "• 사고 팩트: 시행사 공사대금 미지급 + HUG 미가입 → 민간 142세대 약 238억 강제경매 (서울동부지법 2025타경51068 · 2차 2027.02.01)\n"
+                "• 교훈: 선순위(94%)는 서울시 선지급 구제 중이나 후순위 ~6% 배제!\n"
+                "▶ 민간 146세대 100% 금지(X) / SH 71세대(7,700/33만·55.2만)만 안전 분리.",
+                size_pt=7.9, bold=False, color=C_BODY, line_spacing=1.18)
+
+    set_notes(s18_new,
+              "선릉 0·1환승 확장 18선(SL-01~SL-18) 실사 요약. *표기 SH 공공분 기준(민간: 용산 38.5만, 서초 71.8만).\n"
+              "출처: P13 제3~4장 | https://mediahub.seoul.go.kr/archives/2020407 | https://soco.seoul.go.kr/youth/main/main.do")
+
+    # =========================================================================
+    # SLIDE 19: INTEGRATED 57-COMPLEX 2-STAGE DECISION TREE
+    # =========================================================================
+    s19_new = prs.slides.add_slide(blank)
+    add_header_footer(s19_new, 19, "18 · 통합 57선 의사결정 트리",
+                      "통합 57개 실제 단지 전세 vs 월세 2단 의사결정 트리 (CX 21 + L7 18 + SL 18)",
+                      "출근 비중(5:5 · 선릉 · 여의도)과 실보유 총현금(부대현금 100~220만 포함)으로 57개 단지를 10초 만에 압축합니다.",
+                      "근거: P11·P12·P13 제5장 통합 매트릭스 · 공용관리비 기준(개별 공과금 평균 +9만·계약 부대현금 100~220만 별도)")
+
+    dt_headers = ["출근 비중 & 실보유 총현금", "Track A: 자력 즉시입주형 (입사 0~3개월 내 확정)", "Track B: 청약 대기형 (SH·LH·청년안심 병행)", "절대 회피 (X 3대 단지)"]
+    dt_rows = [
+        ["양방향 5:5 균형\n총현금 1,200~3,500만",
+         "• 1,200만 월세: L7-03 가산(67.2만) · L7-07 상도(71.7만)\n"
+         "• 2,000만 전세(서울이자): SL-14 충무로(1.75억·41.8만) · CX-01 당산(1.9억·47.2만)\n"
+         "• 3,700만↑(서울이자 보존): SL-14 버팀목(39.6만) · CX-01 버팀목(44.3만)",
+         "• 전세형 1픽: L7-04 신풍 비스타동원 특공(1.3억/0 · 32.1만)\n"
+         "• SH·LH: CX-04 포레나(36.7만) · L7-02 에스키스(33.2만 무대출)\n"
+         "• 신축특공: SL-17 구디 유벤투스(44.4만) · L7-06 골드타워(46.4만) · SL-11 충정로(48.0만) · L7-14 군자(54.6만)",
+         "① CX-06 도림브라보\n   민간 81세대\n   (HUG 갱신거절·경매)"],
+        ["선릉(GBD) 7:3~8:2\n총현금 1,500~5,500만",
+         "• 1,600만 반전세 #03(1년↓ 가심사): SL-06 천호(57.0만) · SL-01 송파(72.5만)\n"
+         "• 2,100~3,900만 전세: L7-17 상봉(1.835억 · 서울 44.4 / 버팀목 42.1만) · SL-06(1.57억 · 37.0만)\n"
+         "• 5,200만: SL-01 송파(2.0억 KB≥2.22억 한정 · 버팀목 42.8만)",
+         "• SH 대단지: SL-04 천호(34.5만) · SL-08 장안 하트리움(32.5만)\n"
+         "• 송파·광진: SL-02 문정 마에스트로(48.2만) · SL-07 리마크빌 구의(61.5만)\n"
+         "• 강남·서초: CX-19 삼성(56.1만) · SL-18 서초꽃마을(SH 23.0만)",
+         "② CX-09 사당역 코브\n   민간 128세대\n   (104억 강제경매)"],
+        ["여의도(YBD) 7:3~8:2\n총현금 1,200~5,500만",
+         "• 1,200만 월세: CX-12 가양(500/55 · 62.2만) · L7-03 가산(#03 46.0만)\n"
+         "• 2,000~4,200만 전세: CX-12 가양(9천 · 24.2만) · CX-01 당산(1.9억 · 44.3만)\n"
+         "• 3,200~5,300만(KB 90% 한정): SL-10 공덕(2.3억·52.7만) · SL-16 목동(2.5억·52.7만)",
+         "• 초근접 공공: CX-07 노량진 더써밋 SH(33.1~40.2만) · L7-02 가산 LH(27.2~33.2만)\n"
+         "• 용산 랜드마크: SL-13 용산 베르디움(SH 21.2만 / 민간 38.5만 — 경쟁 극심·29.02 만료)",
+         "③ SL-03 잠실 센트럴\n   민간 146세대\n   (238억 경매·25타경51068)\n   ※ 3곳 모두 SH만 분리"],
+    ]
+    dt_hl = {(0, 3): (C_RED_BG, C_RED, True), (1, 3): (C_RED_BG, C_RED, True), (2, 3): (C_RED_BG, C_RED, True)}
+    add_styled_table(s19_new, 0.42, 1.00, 12.49, 4.62, dt_headers, dt_rows,
+                     col_widths=[1.78, 4.18, 4.42, 2.11], header_size=8.3, body_size=7.6,
+                     col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
+                     cell_highlights=dt_hl)
+
+    # Bottom 5 Field Traps Box
+    add_rect(s19_new, 0.42, 5.76, 12.49, 1.20, fill=C_AMBER_BG, border=C_AMBER_BD, border_pt=0.9, rounded=True)
+    add_textbox(s19_new, 0.56, 5.82, 12.20, 0.28, "▲ 통합 57선 최종 계약 전 5대 현장 함정 체크박스", size_pt=9.8, bold=True, color=C_AMBER)
+    add_textbox(s19_new, 0.56, 6.10, 12.20, 0.80,
+                "① 생애 1회 서울이자 보존: 단기 브릿지·6,500만↓ 소액(L7-06·SL-07 저보증 등)은 무대출 또는 버팀목 HF 우선, 1.5~2.0억 본거주에만 서울이자 투입!\n"
+                "② 재직 1년 미만 기금(#01·#03) 2,000만 제한 사전 은행 가심사   |   ③ 333번 출근 편도만 정차 · 청량리 수인분당선 평일 ~9회 제한\n"
+                "④ 1세대 청년안심(SL-11 28.02 · SL-13 29.02 · SL-18 29.04) 8년 임대의무 만료 유의   |   ⑤ 개별 공과금 월 7~12만 & 계약 부대현금 100~220만 별도",
+                size_pt=8.0, bold=False, color=C_BODY, line_spacing=1.22)
+
+    set_notes(s19_new,
+              "통합 57개 실제 단지(CX 21 + L7 18 + SL 18) 전세 vs 월세 2단 의사결정 트리.\n"
+              "출처: P11 제1장 | P12 제5장 | P13 제5장")
+
+    # =========================================================================
+    # SLIDE 20: WEEKEND 4-HOUR OFFLINE IMJANG COURSES (A~G) & 30-ITEM CHECKLIST
     # =========================================================================
     s13 = prs.slides.add_slide(blank)
-    add_header_footer(s13, 13, "12 · 오프라인 실전 임장",
-                      "최종 후보 2~3곳 주말 반나절(4시간) 임장 3대 코스 & 30대 체크리스트",
-                      "AI 온라인 실사로 압축한 최종 2~3개 단지를 주말 4시간(주간 240분 + 1순위 야간 재점검)으로 직접 확인합니다.",
-                      "근거: P10 제3~5장 · 웹 시뮬레이터 탭 7 스코어카드(RF-01~05 + CK-01~25) 1:1 연동")
+    add_header_footer(s13, 20, "19 · 오프라인 실전 임장",
+                      "최종 후보 2~3곳 주말 반나절(4시간) 임장 코스 (A~G) & 30대 체크리스트",
+                      "AI 온라인 실사 57선에서 압축한 최종 2~3개 단지를 권역별 Course A~G(단일 자치구 동행)와 30대 체크리스트로 검증합니다.",
+                      "근거: P10 제3~5장 · P12 Course D~E · P13 Course F~G · web/ 오프라인 스코어카드(RF-01~05 + CK-01~25) 1:1 연동")
 
-    # Top: 3 Course Cards
+    # Top: 3 Course Cards (Expanded to summarize Course A~G)
     courses = [
-        ("Course A · 버팀목 · 여의도축 (4h)", C_BLUE,
-         "염창역(1·2번) → 당산역(11번) → 영등포구청(6번)\n"
-         "• 13:00~14:05 염창·가양 평지/공항대로 방음\n"
-         "• 14:30~15:35 당산 CX-01·02 2호선 고가·관리비\n"
-         "• 15:50~17:00 포레나당산·영등포 중개감면 확인\n"
-         "※ 안심계약 동행은 단일구(영등포 2권역)로 압축"),
-        ("Course B · 신축 · 양방향 무환승 (4h)", C_INDIGO,
-         "노량진역(4·6번) → 왕십리역(1·2·6번)\n"
-         "• 13:00~14:35 더써밋·한강더퍼스트 1호선 소음\n"
-         "• 14:35~15:20 9급→선정릉→분당 환승 실체감\n"
-         "• 15:20~17:00 라봄성동·청아진 승강장 도보 실측\n"
-         "※ 최종 1순위 1개 권역만 야간 귀갓길 재점검"),
-        ("Course C · 최저비 · 브릿지축 (4h)", C_GREEN,
-         "신림역(1·2·7·8번) → 서울대입구(1·2번)\n"
-         "• 13:00~14:50 신림 최강타워·도림천 차수판 실물\n"
-         "• 15:05~17:00 BX201·봉천 평지 vs 국사봉 경사\n"
-         "• 다가구 계량기 개수·5개년 확정일자 협조 점검\n"
-         "★ 관악 단일 자치구 → 토요 안심계약 동행 최적!"),
+        ("Course A · B · C · 핵심 7권역 (P10·P11)", C_BLUE,
+         "• Course A (영등포·강서): 염창(1·2) → 당산 CX-01·02 → 포레나당산\n"
+         "• Course B (동작·성동): 노량진 더써밋 → 9급 환승 실측 → 왕십리 CX-13·14\n"
+         "• Course C (관악 단일구): 신림 최강타워(도림천) → 서울대입구 BX201\n"
+         "※ 토요 안심계약 동행은 단일 자치구(관악·영등포 등)로 묶어 예약!"),
+        ("Course D · E · 7호선 종단축 (P12)", C_INDIGO,
+         "• Course D (동작 단일구 3곳): 보라매 신림선(3분) → 신대방 L7-06\n"
+         "  → 장승배기 L7-07(4번 1분) → 이수 L7-08 (서초 L7-09 별도 분리)\n"
+         "• Course E (광진 단일구): 건대입구 5·6번 L7-13·15 → 군자 1번 L7-14\n"
+         "  (중랑 상봉 L7-16·17 별도 연장 · L7-13 보증증권 평일 유선 선조회)"),
+        ("Course F · G · 선릉 확장축 (P13)", C_GREEN,
+         "• Course F (송파·강동 동남): 문정 SL-02·01(360 정류장) → 잠실새내\n"
+         "  SL-03 경매 현장 교훈 → 천호 SL-04·06(341·5호선 여의도 동선)\n"
+         "• Course G (2·5호선 0환승): 구의 SL-07 → 충무로 SL-14 → 충정로 SL-11\n"
+         "  → 구로디지털 SL-17 (기입주 내부 불가 시 평일 08:00 출근 체험 병행)"),
     ]
     cx = 0.42
     for ct, cc, cb in courses:
-        add_card(s13, cx, 1.00, 4.02, 2.38, title=ct, accent_top=cc, title_color=cc, title_size=10.3)
-        add_textbox(s13, cx + 0.12, 1.44, 3.78, 1.86, cb, size_pt=8.4, bold=False, color=C_BODY, line_spacing=1.20)
+        add_card(s13, cx, 1.00, 4.02, 2.38, title=ct, accent_top=cc, title_color=cc, title_size=10.0)
+        add_textbox(s13, cx + 0.12, 1.44, 3.78, 1.86, cb, size_pt=8.1, bold=False, color=C_BODY, line_spacing=1.20)
         cx += 4.23
 
     # Bottom Left: 30-Item Scorecard Rules (RF-01~05 + CK-01~25)
-    add_card(s13, 0.42, 3.52, 6.42, 3.44, title="★ P10 · 웹 탭 7 현장 30대 체크리스트 (RF 5종 + CK 25항목×4점)",
+    add_card(s13, 0.42, 3.52, 6.42, 3.44, title="★ P10 · 오프라인 탭 7 현장 30대 체크리스트 (RF 5종 + CK 25항목×4점)",
              accent_top=C_RED, title_size=10.4)
     add_rect(s13, 0.56, 3.94, 6.14, 1.32, fill=C_RED_BG, border=C_RED_BD, border_pt=0.8, rounded=True)
     add_textbox(s13, 0.66, 3.99, 5.94, 1.22,
@@ -1143,17 +1556,17 @@ def build_presentation(output_path: Path):
     ], size_pt=8.4, space_after_pt=4.2, line_spacing=1.16)
 
     set_notes(s13,
-              "주말 4시간 오프라인 임장 3대 코스, 30대 체크리스트(RF-01~05 + CK-01~25), 서울시 무료 전문가 2종.\n"
-              "출처: https://1in.seoul.go.kr | https://housing.seoul.go.kr | P10 제3~5장")
+              "주말 4시간 오프라인 임장 Course A~G, 30대 체크리스트(RF-01~05 + CK-01~25), 서울시 무료 전문가 2종.\n"
+              "출처: https://1in.seoul.go.kr | https://housing.seoul.go.kr | P10·P12·P13")
 
     # =========================================================================
-    # SLIDE 14: JEONSE FRAUD 0% DEFENSE
+    # SLIDE 21: JEONSE FRAUD 0% DEFENSE
     # =========================================================================
     s14 = prs.slides.add_slide(blank)
-    add_header_footer(s14, 14, "13 · 전세사기 0% 방어",
+    add_header_footer(s14, 21, "20 · 전세사기 0% 방어",
                       "전세사기 0% 방어: HUG 게이트 · 가계약 3중 방어 · 본계약 필수 특약 5종",
                       "전세사기피해자법은 2025.5.31 이전 최초 계약 한정 → 2026·2027년 신규 계약자는 '사전 HUG 반환보증'이 유일한 방패입니다.",
-                      "근거: P08 · P10 제4장 · P11 제2-3장 · 주택임대차보호법 · 민간임대주택법 §45②/§49③")
+                      "근거: P08 · P10~P13 · 주택임대차보호법 §3①(전입 익일 0시 대항력) · 민간임대주택법 §45②/§49③")
 
     # Top Left: General Officetel / Villa 6 Safety Gates
     add_card(s14, 0.42, 1.00, 6.12, 2.75, title="■ 일반 오피스텔 · 빌라 · 다가구 6대 안전 게이트",
@@ -1162,21 +1575,21 @@ def build_presentation(output_path: Path):
         ("① HUG 담보한도 + 선순위 60%: ", "1순위 KB 하위×90%(미제공 시 기준시가/공시가×126%) AND 선순위 ≤ 주택가×60%"),
         ("② 다가구 80% + 공실 5,500만: ", "5개년 확정일자·1층 상가임대차·전입세대확인서(도로명+지번)로 80% 검증"),
         ("③ 등기부(말소포함)·대장: ", "신탁(원칙 회피)·압류·임차권등기·위반건축물·근생·호수 불일치 0건"),
-        ("④ 오피스텔 '주거용·전입 가능': ", "업무용·전입불가 특약 시 대항력·최우선변제·세액공제 전부 소멸"),
+        ("④ 오피스텔 '주거용·전입 가능': ", "업무용·전입불가 특약 시 대항력(익일 0시)·최우선변제·세액공제 전부 소멸"),
         ("⑤ 임대인 세금 체납 검증: ", "계약 전 국세·지방세 납세증명서 + 보증 1천 초과 개시 전 단독 열람"),
         ("⑥ HF–HUG 미스매치 차단: ", "서울이자(HF) 대출 시 시작 14일 전 HUG 사전한도심사 필수 (다가구·법인·외국인 제외 → 자가검증+특약 ①)"),
     ], size_pt=7.9, space_after_pt=2.2, line_spacing=1.11)
 
-    # Top Right: Private Youth Safe Housing / Registered Landlord 5 Gates
-    add_card(s14, 6.76, 1.00, 6.15, 2.75, title="▲ 민간 청년안심주택 · 등록임대 5대 안전 게이트 (CX-06/09 교훈)",
-             accent_top=C_RED, title_size=10.5, title_color=C_RED)
-    add_rich_bullets(s14, 6.90, 1.42, 5.88, 2.26, [
+    # Top Right: Private Youth Safe Housing / Registered Landlord 5 Gates + 1st-Gen Expiry
+    add_card(s14, 6.76, 1.00, 6.15, 2.75, title="▲ 민간 청년안심주택 · 등록임대 5대 게이트 & 1세대 만료 (CX-06/09 · SL-03)",
+             accent_top=C_RED, title_size=10.1, title_color=C_RED)
+    add_rich_bullets(s14, 6.90, 1.40, 5.88, 2.28, [
         ("① 일부보증·미가입 동의서 절대 거부: ", "민특법 §49③·⑦상 할인 조건이 붙어도 100% 서명 거부"),
-        ("② 1년 갱신 공백 차단 (CX-06 교훈): ", "HUG(1566-9009) 보증서 만기 확인 + 만료 30일 전 재확인 · 미갱신 시 §45② 계약해제권 행사"),
-        ("③ 계약 직전 등기부 처분제한·PF 확인: ", "가압류 등기 후 계약 시 보증 불가 · 신축 PF 공동근저당 한도 확인"),
-        ("④ 75:25 분담 & 40만 환급 제외: ", "임대인 75% : 임차인 25% 법정 분담 (등록임대는 서울시 40만 환급 제외)"),
-        ("⑤ 2026.7.1 부채비율 90% 전환 감시: ", "법인 신용 BB+↓ 시 요율 0.33~0.89% 급등·갱신 거절 전조 점검"),
-    ], size_pt=8.3, space_after_pt=3.0, line_spacing=1.14)
+        ("② 1년 갱신 공백 차단 (CX-06 교훈): ", "HUG(1566-9009) 보증서 만기·만료 30일 전 재확인 · 미갱신 시 §45② 해제권"),
+        ("③ 계약 직전 등기부·PF·75:25 분담: ", "가압류·신축 PF 확인 · 임차인 25% 분담 (등록임대는 서울시 40만 환급 제외)"),
+        ("④ 2026.7.1 부채비율 90% 전환 감시: ", "법인 신용 BB+↓ 시 요율 0.33~0.89% 급등·갱신 거절 전조 점검"),
+        ("⑤ 1세대 8년 임대의무 만료 (SL-11/13/18): ", "2028~2029 만료 후 연 5% 상한 해제·의무보증 소멸 가능·우선 분양권 부재(SH 공공 안전 분리)"),
+    ], size_pt=7.9, space_after_pt=2.4, line_spacing=1.12)
 
     # Bottom Left: 3-Layer Pre-Contract Defense
     add_card(s14, 0.42, 3.88, 4.45, 3.08, title="■ 가계약금 송금 전 3중 절대 방어",
@@ -1188,7 +1601,7 @@ def build_presentation(output_path: Path):
     ], size_pt=8.3, space_after_pt=4.0, line_spacing=1.15)
     add_rect(s14, 0.56, 6.10, 4.18, 0.76, fill=C_NAVY, rounded=True)
     add_textbox(s14, 0.66, 6.13, 3.98, 0.70,
-                "☎ 긴급 검증·상담 핫라인\nHUG 1566-9009 · 전세피해 1533-8119\n렌트홈 1670-8004 · 서울전월세 02-2133-1200",
+                "☎ 긴급 검증·상담 핫라인\nHUG 1566-9009 · 전세피해 1533-8119\nSOCO 1600-3456 · 안심센터 02-793-0765",
                 size_pt=7.7, bold=True, color=C_WHITE, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.18)
 
     # Bottom Right: 5 Essential Main-Contract Clauses
@@ -1206,31 +1619,31 @@ def build_presentation(output_path: Path):
                      col_aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT])
 
     set_notes(s14,
-              "전세사기 0% 방어 체계. 잔금 익일 24시 권리변동 금지 특약은 채권적 효력이므로 잔금 송금 직전 등기부+등기신청사건 처리현황(접수 중 0건) 직접 조회와 당일 전입신고가 필수입니다.\n"
+              "전세사기 0% 방어 체계. 잔금 익일 24시 권리변동 금지 특약은 채권적 효력이므로 잔금 송금 직전 등기부+등기신청사건 처리현황(접수 중 0건) 직접 조회와 당일 전입신고(주임법 §3① 익일 0시 대항력)가 필수입니다.\n"
               "출처: https://www.khug.or.kr/jeonse/ | https://www.iros.go.kr | https://www.eais.go.kr | https://www.renthome.go.kr")
 
     # =========================================================================
-    # SLIDE 15: 5-YEAR WEALTH & LIFE-STAGE PIVOTS (RAISE / JOB / MARRIAGE)
+    # SLIDE 22: 5-YEAR WEALTH & LIFE-STAGE PIVOTS (RAISE / JOB / MARRIAGE)
     # =========================================================================
     s15 = prs.slides.add_slide(blank)
-    add_header_footer(s15, 15, "14 · 5년 자산·생애변수",
+    add_header_footer(s15, 22, "21 · 5년 자산·생애변수",
                       "5년 내 집 마련 자산형성 엔진 & 연봉 5천·이직·결혼 미리내집 전환",
                       "주거비를 월 40~50만 원대로 눌러 절감한 현금을 4대 정책·비과세 자산 엔진에 투입하고 3대 생애변수에 선제 대응합니다.",
-                      "근거: P05 · P09 · ROADMAP.md §2-3 · 주택도시기금 기한연장 기준(2026.10.19 시행) · SH 서울주택도시개발공사 미리내집 공고")
+                      "근거: P05 · P09 · APPLICATION_GUIDE.md · ROADMAP.md §2-3 · 주택도시기금(2026.10.19 시행) · SH 미리내집 공고")
 
     # Left: 4 Asset Building Engines
     add_card(s15, 0.42, 1.00, 5.95, 5.96, title="■ 입사 1~5년차 4대 자산형성 · 내집마련 엔진 (P5)",
              accent_top=C_BLUE, title_size=10.8)
     engines = [
         ("① 청년주택드림 청약통장 → 드림대출 (최대 3억)", C_BLUE_SOFT, C_BLUE,
-         "• 연 7,000만↓(26.11.30 상향) · 월 25만(연 4.5%·소득공제 120만)\n"
-         "• 가입 1년+·납입 1,000만+ 시 드림대출(기본 2.40~4.15%, 연 4~7천 3.35~3.50% · 미혼 3억/신혼 4억 · LTV 70% · 6억/85㎡↓ · 만 39세↓)"),
+         "• 연 7,000만↓(26.10 상향) · 월 25만(연 4.5% · 이자 비과세는 총급여 3,600만↓ 한정 → 4,260만은 일반과세 세후 3.807%·소득공제 120만)\n"
+         "• 가입 1년+·납입 1,000만+ 시 드림대출(2.2~3.5%, 본 구간 3.35~3.50% · 미혼 3억/신혼 4억 · LTV 70% · 6억/85㎡↓)"),
         ("② 청년미래적금 3년 (2027 1Q 3차 모집 · 월 50만)", C_GREEN_BG, C_GREEN,
          "• 이자 비과세 + 정부기여금 일반 6% / 중기 29개월 우대형 15%(27 예산 확정)\n"
          "• 3년 만기 예상 약 2,050~2,290만 원 (2030년 청약 계약금 핵심 재원)"),
-        ("③ 중기 재직자 우대 저축공제 3년형 (기업 +20%)", C_BLUE_SOFT, C_INDIGO,
-         "• 근로자 월 50만 + 기업지원금 월 10만 + 최고 연 4.5% · 청년 소득세 90% 감면\n"
-         "• 3년형(25.9 출시) 만기 세전 약 2,298만 → 36개월 만기 직후 이직 안전!"),
+        ("③ 중기 재직자 우대 저축공제 3년형·5년형 (기업 +20%)", C_BLUE_SOFT, C_INDIGO,
+         "• 근로자 월 50만 + 기업 월 10만 + 최고 연 4.5% · 4개 협약은행(IBK기업·하나·KB국민·NH농협)\n"
+         "• 3년형(25.9.25 신설) 만기 세전 약 2,298만 → 36개월 만기 직후 이직 안전!"),
         ("④ 서민형 ISA(400만 비과세) + 중기 장기근속 특공", C_AMBER_BG, C_AMBER,
          "• 서민형 ISA(총급여 5천↓): 비과세 400만 + 초과 9.9% 분리과세 (유동성 확보)\n"
          "• 중기 특공(산학인): 합산 5년/동일 3년 · 만 30세(2027) 무주택기간 기산 시작"),
@@ -1238,8 +1651,8 @@ def build_presentation(output_path: Path):
     ey = 1.46
     for et, ebg, ec, eb in engines:
         add_rect(s15, 0.56, ey, 5.67, 1.24, fill=ebg, border=ec, border_pt=0.7, rounded=True)
-        add_textbox(s15, 0.68, ey + 0.06, 5.44, 0.26, et, size_pt=9.6, bold=True, color=ec)
-        add_textbox(s15, 0.68, ey + 0.34, 5.44, 0.84, eb, size_pt=8.2, bold=False, color=C_BODY, line_spacing=1.18)
+        add_textbox(s15, 0.68, ey + 0.05, 5.44, 0.25, et, size_pt=9.4, bold=True, color=ec)
+        add_textbox(s15, 0.68, ey + 0.31, 5.44, 0.89, eb, size_pt=7.8, bold=False, color=C_BODY, line_spacing=1.15)
         ey += 1.35
 
     # Right: 3 Dynamic Life Variables (P9)
@@ -1270,17 +1683,17 @@ def build_presentation(output_path: Path):
 
     set_notes(s15,
               "5년 자산형성 엔진(P05)과 3대 생애·경력 변수 대응(P09). "
-              "미리내집은 서울시 신혼부부 이자지원과 중복 불가하므로 70/30 분할납부제 또는 출산 시 신생아 특례 버팀목(최대 2.4억)을 활용합니다.\n"
+              "우대저축공제는 3년형(2025.9.25 신설)/5년형 중 선택, 4개 협약은행(IBK기업·하나·KB국민·NH농협)에서 가입합니다.\n"
               "출처: https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020307.jsp | https://www.smes.go.kr/sanhakin | https://www.sbcplan.or.kr")
 
     # =========================================================================
-    # SLIDE 16: IMMEDIATE ACTION CHECKLIST & LIVE WEB PORTAL
+    # SLIDE 23: IMMEDIATE ACTION CHECKLIST & GITHUB MARKDOWN ARCHIVE
     # =========================================================================
     s16 = prs.slides.add_slide(blank)
-    add_header_footer(s16, 16, "15 · 즉시 실행 & 라이브 웹",
-                      "즉시 실행 체크리스트 (입사 첫 주 · 48시간) & 라이브 웹 포털",
-                      "원격 서버 포트 개방 없이 스마트폰·PC에서 바로 접속할 수 있는 GitHub Pages 웹 PPT와 7대 탭 시뮬레이터를 제공합니다.",
-                      "근거: SWEET_HOME 전체 저장소(P01~P11 · 111건 원장 · 21개 실제 단지 · 55개 자동 검산 테스트) 2026-12-20 최종본")
+    add_header_footer(s16, 23, "22 · 즉시 실행 & 아카이브",
+                      "즉시 실행 체크리스트 (입사 첫 주 · 48시간) & GitHub 마크다운 아카이브",
+                      "별도 웹 호스팅 없이 GitHub 저장소에서 모든 마크다운 신청 매뉴얼·14대 페르소나·23장 PPTX 원본을 바로 열람할 수 있습니다.",
+                      "근거: SWEET_HOME 전체 저장소(APPLICATION_GUIDE · P01~P14 · 111건 원장 · 57개 실제 단지 · 70개 자동 검산 테스트) 2026-12-21 최종본")
 
     # Top Left: First Week HR 6 Questions
     add_card(s16, 0.42, 1.00, 6.12, 3.32, title="■ 입사 첫 주 HR(인사팀) 필수 확인 6문항",
@@ -1290,7 +1703,7 @@ def build_presentation(output_path: Path):
         ("② 감면 적격 주업종코드: ", "금융·보험·전문서비스·부동산 등 제외 업종 해당 여부 확인"),
         ("③ 비과세 식대 월 20만 분리: ", "급여명세서 식대 분리로 과세 월 355만·연 4,260만 고정"),
         ("④ 법인사택 · 저리 주택대여: ", "사택 비과세·주거보조·주택자금 대여 복지 여부 확인(ε1 폐쇄)"),
-        ("⑤ 우대 저축공제 3년형 협약: ", "기업 월 10만 부담 협약 가능 여부(IBK기업·하나은행)"),
+        ("⑤ 우대 저축공제 3년형·5년형: ", "기업 월 10만 협약 가능 여부 (4개 은행: IBK·하나·KB·NH)"),
         ("⑥ 첫 만근 직인 급여명세서: ", "발급 시점 확정 → Step 0 수탁은행·하나은행 가심사 돌입"),
     ]
     add_rich_bullets(s16, 0.56, 1.46, 5.84, 2.78, hr_items, size_pt=9.0, space_after_pt=4.5, line_spacing=1.16)
@@ -1299,42 +1712,42 @@ def build_presentation(output_path: Path):
     add_card(s16, 6.76, 1.00, 6.15, 3.32, title="★ 이번 주 48시간 즉시 실행 액션 5단계",
              accent_top=C_GREEN, title_size=10.8)
     act_items = [
-        ("1. 드림청약 가입/전환: ", "기존 청약통장 전환 후 월 25만 자동이체(소득공제 120만 + 연 4.5%)"),
-        ("2. 4대 공식 공고 알림 등록: ", "SH(i-sh.co.kr) · SOCO(soco.seoul.go.kr) · 서울주거포털 · 청년몽땅"),
-        ("3. 종잣돈별 후보 2~3곳 압축: ", "1천(CX-04·12) / 3천(CX-01·12) / 5천(CX-01·11·14) 확정"),
-        ("4. 목요일 오전 사전 예약: ", "중개소 1곳·매물 2~3곳 지번 확보 + 안심계약(1in.seoul.go.kr) 예약"),
-        ("5. 가계약 전 웹 탭 2·7 검산: ", "HUG 126%/90%/60% + RF 5종 0건 + 본계약 특약 5종 확인 후 진행"),
+        ("1. 드림청약 가입/전환: ", "기존 청약통장 전환 후 월 25만 자동이체(소득공제 120만 + 세후 3.807%)"),
+        ("2. 4대 공식 공고 알림 등록: ", "SH(i-sh.co.kr) · LH 청약플러스 · SOCO(soco.seoul.go.kr) · 서울주거포털"),
+        ("3. 통합 57선에서 2~3곳 압축: ", "출근비중·종잣돈별 자력 1픽 + 청약 1픽 확정 (X 3곳 100% 배제)"),
+        ("4. 목요일 오전 사전 예약: ", "중개소 1곳·매물 2~3곳 지번 확보 + 안심계약(1in.seoul.go.kr) 단일구 예약"),
+        ("5. APPLICATION_GUIDE 대조: ", "12종 서류·등기우편·SH 추가납부고지서·본계약 특약 5종 체크 후 계약"),
     ]
     add_rich_bullets(s16, 6.90, 1.46, 5.88, 2.78, act_items, size_pt=9.0, space_after_pt=4.5, line_spacing=1.16)
 
-    # Bottom Full-Width Dark Navy Live Portal Banner
+    # Bottom Full-Width Dark Navy GitHub Markdown Archive Banner
     add_rect(s16, 0.42, 4.48, 12.49, 2.48, fill=C_NAVY, border=C_BLUE, border_pt=1.2, rounded=True)
     add_textbox(s16, 0.64, 4.62, 12.0, 0.36,
-                "■ 서버 포트 불필요! 지금 바로 스마트폰·PC에서 열어보는 SWEET_HOME 라이브 포털 (GitHub Pages)",
+                "■ GitHub에서 바로 읽는 SWEET_HOME 마크다운 아카이브 & 23장 PPTX 원본",
                 size_pt=12.0, bold=True, color=RGBColor(147, 197, 253))
 
     portal_cards = [
-        ("[WEB PPT] 16장 브라우저 슬라이드 뷰어", "브라우저에서 16장 바로 열람 · PDF 인쇄", "https://iamywl.github.io/SWEET_HOME/ppt/", RGBColor(59, 130, 246)),
-        ("[SIMULATOR] 7대 탭 웹 시뮬레이터 (21선)", "자격·HUG·실부담·111건·21개 단지 A/B/C 비교", "https://iamywl.github.io/SWEET_HOME/web/", RGBColor(16, 185, 129)),
-        ("[GITHUB] 전체 11개 페르소나 & .pptx 원본", "P01~P11 · 111건 증명서 · .pptx 원본 저장소", "https://github.com/iamywl/SWEET_HOME", RGBColor(245, 158, 11)),
+        ("[MANUAL] 실전 신청 A-to-Z 매뉴얼", "12종 서류·3대 공공주택·대출·지원금 단계별", "github.com/iamywl/SWEET_HOME\n→ APPLICATION_GUIDE.md ↗", "https://github.com/iamywl/SWEET_HOME/blob/main/APPLICATION_GUIDE.md", RGBColor(16, 185, 129)),
+        ("[PERSONAS] 14대 페르소나 & 57개 단지", "P01~P14 (25개 구·7호선·선릉·3대 공공주택)", "github.com/iamywl/SWEET_HOME\n→ personas/README.md ↗", "https://github.com/iamywl/SWEET_HOME/blob/main/personas/README.md", RGBColor(59, 130, 246)),
+        ("[ARCHIVE] GitHub 전체 저장소 & 23장 PPTX", "111건 증명서 · 23장 PPTX · 70개 검산 테스트", "https://github.com/iamywl/SWEET_HOME ↗", "https://github.com/iamywl/SWEET_HOME", RGBColor(245, 158, 11)),
     ]
     pcx = 0.64
-    for pt, pd, purl, pac in portal_cards:
+    for pt, pd, plabel, purl, pac in portal_cards:
         add_rect(s16, pcx, 5.10, 3.86, 1.34, fill=C_NAVY_2, border=RGBColor(71, 85, 105), border_pt=0.9, rounded=True)
         add_rect(s16, pcx + 0.04, 5.12, 3.78, 0.05, fill=pac)
-        add_textbox(s16, pcx + 0.14, 5.24, 3.58, 0.30, pt, size_pt=10.2, bold=True, color=C_WHITE)
-        add_textbox(s16, pcx + 0.14, 5.56, 3.58, 0.34, pd, size_pt=8.4, bold=False, color=C_LIGHT_TEXT)
-        add_textbox(s16, pcx + 0.14, 5.96, 3.58, 0.36, purl, size_pt=8.4, bold=True, color=RGBColor(147, 197, 253), hyperlink_url=purl)
+        add_textbox(s16, pcx + 0.14, 5.22, 3.58, 0.28, pt, size_pt=10.0, bold=True, color=C_WHITE)
+        add_textbox(s16, pcx + 0.14, 5.52, 3.58, 0.30, pd, size_pt=8.3, bold=False, color=C_LIGHT_TEXT)
+        add_textbox(s16, pcx + 0.14, 5.88, 3.58, 0.48, plabel, size_pt=8.2, bold=True, color=RGBColor(147, 197, 253), hyperlink_url=purl, line_spacing=1.18)
         pcx += 4.08
 
     add_textbox(s16, 0.64, 6.54, 12.0, 0.32,
-                "※ 본 브리핑의 법령·금리·공고 기준은 2026-12-20 검증 완료판이며, 최종 계약·대출 전 반드시 수탁은행 사전 가심사와 당해 회차 공식 공고문 원문을 재확인하세요.",
+                "※ 본 브리핑의 법령·금리·공고 기준은 2026-12-21 검증 완료판이며, 최종 계약·대출 전 반드시 수탁은행 사전 가심사와 당해 회차 공식 공고문 원문을 재확인하세요.",
                 size_pt=8.4, bold=False, color=RGBColor(148, 163, 184))
 
     set_notes(s16,
-              "최종 실행 체크리스트 및 GitHub Pages 라이브 접속 안내.\n"
-              "웹 PPT: https://iamywl.github.io/SWEET_HOME/ppt/\n"
-              "웹 시뮬레이터: https://iamywl.github.io/SWEET_HOME/web/\n"
+              "최종 실행 체크리스트 및 GitHub 마크다운 아카이브 안내.\n"
+              "실전 신청 매뉴얼: https://github.com/iamywl/SWEET_HOME/blob/main/APPLICATION_GUIDE.md\n"
+              "14대 페르소나: https://github.com/iamywl/SWEET_HOME/blob/main/personas/README.md\n"
               "GitHub 원본 저장소: https://github.com/iamywl/SWEET_HOME")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

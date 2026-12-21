@@ -807,6 +807,29 @@ th {
   border-color: var(--primary);
 }
 
+.cx-alt-btns {
+  align-items: center;
+}
+
+.cx-alt-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cx-load-alt {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-color: var(--warn-border);
+}
+
+.cx-load-alt:hover {
+  background: var(--warn-text);
+  color: #ffffff;
+  border-color: var(--warn-text);
+}
+
 .tr-danger {
   background: #fff5f5;
 }
